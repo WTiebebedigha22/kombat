@@ -102,5 +102,4 @@ class ArenaComponent extends Component3D {
       scale: Vector3.all(scale),
     ));
   }
-  }
 }
