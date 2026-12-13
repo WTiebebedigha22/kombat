@@ -4,6 +4,7 @@ import 'package:flame_3d/model.dart';
 import 'package:flame_3d/parser.dart';
 import 'package:vector_math/vector_math.dart';
 
+import '../../models/character_data.dart';
 import 'fighter_components.dart';
 import 'fighter_state.dart';
 
@@ -11,9 +12,9 @@ import 'fighter_state.dart';
 /// The imported source models are static; combat animation rigging is a later stage.
 class GenericFighter extends FighterComponent {
   double elapsedTime = 0;
-  late final String modelAsset;
+  final CharacterData character;
 
-  GenericFighter({required super.side});
+  GenericFighter({required FighterSide side, required this.character}) : super(side: side);
 
   @override
   Future<void> onLoad() async {
@@ -23,10 +24,12 @@ class GenericFighter extends FighterComponent {
     rotation.setEuler(0, facingRight ? 0 : 3.14159, 0);
     await super.onLoad();
 
-    modelAsset = side == FighterSide.left
-        ? 'assets/models/generic/horus_egyptian_god.glb'
-        : 'assets/models/generic/anubis_warrior.glb';
-    final model = await ModelParser.parse(modelAsset);
+    health = character.health;
+    maxHealth = character.health;
+    speed = character.speed;
+    punchDamage = character.punchDamage;
+    kickDamage = character.kickDamage;
+    final model = await ModelParser.parse(character.modelPath);
     await add(ModelComponent(
       model: model,
       position: Vector3(0, 0, 0),
