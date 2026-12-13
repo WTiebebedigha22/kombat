@@ -6,10 +6,12 @@ on:
       - master
       - feature/asset-import-3d-arenas
       - feature/fighter-animation-combat-foundation
+      - feature/fighter-animation-combat-final
   pull_request:
     branches:
       - master
       - feature/asset-import-3d-arenas
+      - feature/fighter-animation-combat-final
 
 permissions:
   contents: write
