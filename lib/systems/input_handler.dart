@@ -82,9 +82,9 @@ class InputHandler {
     if (pressedKeys.contains(p2Up)) {
       player2.jump();
     } else if (pressedKeys.contains(p2Right)) {
-      player2.moveForward();
-    } else if (pressedKeys.contains(p2Left)) {
       player2.moveBackward();
+    } else if (pressedKeys.contains(p2Left)) {
+      player2.moveForward();
     }
     
     if (!pressedKeys.any((k) => 
