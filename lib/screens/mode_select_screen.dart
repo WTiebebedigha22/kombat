@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../game/kombat_game.dart';
 import '../models/game_mode.dart';
 import '../models/arena_data.dart';
+import '../models/character_data.dart';
 import 'package:flame/game.dart';
 
 class ModeSelectScreen extends StatefulWidget {
@@ -13,6 +14,8 @@ class ModeSelectScreen extends StatefulWidget {
 class _ModeSelectScreenState extends State<ModeSelectScreen> {
   AiDifficulty difficulty = AiDifficulty.adept;
   String arenaId = arenas.first.id;
+  String player1CharacterId = 'horus';
+  String player2CharacterId = 'anubis';
 
   static const modes = <(GameMode, String, String)>[
     (GameMode.arcade, 'ARCADE', 'Fight through a mythic champion ladder.'),
@@ -69,6 +72,27 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                     ),
                   ]),
                   const SizedBox(height: 12),
+                  Row(children: [
+                    const Expanded(child: Text('PLAYER 1', style: TextStyle(color: Colors.white70, letterSpacing: 2))),
+                    DropdownButton<String>(
+                      value: player1CharacterId,
+                      dropdownColor: const Color(0xFF1A1920),
+                      style: const TextStyle(color: Colors.white),
+                      items: [for (final fighter in characterRoster) DropdownMenuItem(value: fighter.id, child: Text(fighter.name))],
+                      onChanged: (value) { if (value != null) setState(() => player1CharacterId = value); },
+                    ),
+                  ]),
+                  Row(children: [
+                    const Expanded(child: Text('PLAYER 2', style: TextStyle(color: Colors.white70, letterSpacing: 2))),
+                    DropdownButton<String>(
+                      value: player2CharacterId,
+                      dropdownColor: const Color(0xFF1A1920),
+                      style: const TextStyle(color: Colors.white),
+                      items: [for (final fighter in characterRoster) DropdownMenuItem(value: fighter.id, child: Text(fighter.name))],
+                      onChanged: (value) { if (value != null) setState(() => player2CharacterId = value); },
+                    ),
+                  ]),
+                  const SizedBox(height: 12),
                   for (final mode in modes)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -80,7 +104,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                           foregroundColor: Colors.white,
                         ),
                         onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => FightScreen(mode: mode.$1, difficulty: difficulty, title: mode.$2, arenaId: arenaId),
+                          builder: (_) => FightScreen(mode: mode.$1, difficulty: difficulty, title: mode.$2, arenaId: arenaId, player1CharacterId: player1CharacterId, player2CharacterId: player2CharacterId),
                         )),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(mode.$2, style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: Color(0xFFE7B15B))),
@@ -104,14 +128,16 @@ class FightScreen extends StatelessWidget {
   final AiDifficulty difficulty;
   final String title;
   final String arenaId;
-  const FightScreen({super.key, required this.mode, required this.difficulty, required this.title, required this.arenaId});
+  final String player1CharacterId;
+  final String player2CharacterId;
+  const FightScreen({super.key, required this.mode, required this.difficulty, required this.title, required this.arenaId, required this.player1CharacterId, required this.player2CharacterId});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(title: Text(title), backgroundColor: const Color(0xFF15131A)),
-      body: GameWidget(game: KombatGame(mode: mode, difficulty: difficulty, arenaId: arenaId)),
+      body: GameWidget(game: KombatGame(mode: mode, difficulty: difficulty, arenaId: arenaId, player1CharacterId: player1CharacterId, player2CharacterId: player2CharacterId)),
     );
   }
 }
