@@ -40,7 +40,9 @@ class CombatAi {
     final distance = dx.abs();
     if (self.state == FighterState.hit || self.state == FighterState.knockedDown ||
         self.state == FighterState.punching || self.state == FighterState.kicking ||
-        self.state == FighterState.jumping) return;
+        self.state == FighterState.jumping) {
+      return;
+    }
     if (_decisionTimer > 0) { _maintainSpacing(distance); return; }
     _decisionTimer = _reactionDelay * (0.8 + _random.nextDouble() * 0.4);
     final threat = opponent.state == FighterState.punching || opponent.state == FighterState.kicking;
