@@ -15,6 +15,10 @@ KomBat takes inspiration from the competitive fighting-game genre: readable roun
 - Five selectable arenas with procedural 3D architecture and imported African / Egyptian landmarks.
 - Ten imported CC0 GLB assets, with source and licence register.
 
+## Combat timing
+
+Punches and kicks now use explicit startup, active and recovery windows on the game update clock. Attack hitboxes are only created during active frames and track the fighter's position. Holding an attack key does not automatically repeat the move; release and press again. Character-specific frame data and cancel routes are planned for the next balancing pass.
+
 ## Controls
 
 Player 1: W/A/D to jump / move back / move forward; J punch; K kick; L block.
