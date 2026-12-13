@@ -1,6 +1,5 @@
 import 'dart:math' show sin;
 
-import 'package:flame_3d/components.dart';
 import 'package:flame_3d/model.dart';
 import 'package:flame_3d/parser.dart';
 import 'package:vector_math/vector_math.dart';
