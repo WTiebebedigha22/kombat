@@ -6,6 +6,7 @@ import '../components/fighters/fighter_state.dart';
 class InputHandler {
   final FighterComponent player1;
   final FighterComponent player2;
+  final bool player2Human;
   
   // Player 1 keys
   static const p1Up = LogicalKeyboardKey.keyW;
@@ -30,11 +31,12 @@ class InputHandler {
   InputHandler({
     required this.player1,
     required this.player2,
+    this.player2Human = true,
   });
   
   void update(double dt) {
     handlePlayer1Input();
-    handlePlayer2Input();
+    if (player2Human) handlePlayer2Input();
   }
   
   void handlePlayer1Input() {
