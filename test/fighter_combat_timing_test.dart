@@ -29,15 +29,15 @@ void main() {
       expect(fighter.state, FighterState.blocking);
     });
 
-    test('unblocked damage enters hit state and clamps health at zero', () {
+    test('lethal damage enters knockout state and clamps health at zero', () {
       final fighter = FighterComponent(side: FighterSide.left);
       fighter.takeDamage(150);
 
       expect(fighter.health, 0);
-      expect(fighter.state, FighterState.hit);
+      expect(fighter.state, FighterState.knockedDown);
     });
 
-    test('round reset restores health, position and combat state', () {
+    test('nonlethal damage enters hit reaction state', () {\n      final fighter = FighterComponent(side: FighterSide.left);\n      fighter.takeDamage(20);\n\n      expect(fighter.health, 80);\n      expect(fighter.state, FighterState.hit);\n    });\n\n    test('round reset restores health, position and combat state', () {
       final fighter = FighterComponent(side: FighterSide.left);
       fighter.takeDamage(35);
       fighter.resetForRound(x: -3);
