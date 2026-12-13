@@ -6,10 +6,13 @@ on:
       - master
       - feature/asset-import-3d-arenas
       - feature/fighter-animation-combat-foundation
+      - feature/fighter-animation-combat-final
+      - feature/blender-rigging-pipeline
   pull_request:
     branches:
       - master
       - feature/asset-import-3d-arenas
+      - feature/fighter-animation-combat-final
 
 permissions:
   contents: write
@@ -39,6 +42,10 @@ jobs:
           fi
           git commit -m "chore: refresh Flutter dependency lockfile"
           git push origin HEAD:$GITHUB_REF_NAME
+      - name: Validate Python tooling syntax
+        run: python3 -m py_compile tool/validate_character_rigs.py tool/blender/rig_static_characters.py
+      - name: Validate Blender rig profile JSON
+        run: python3 -m json.tool tool/blender/rig_profiles.json > /dev/null
       - name: Validate character GLB readiness
         run: python3 tool/validate_character_rigs.py
       - name: Analyze
