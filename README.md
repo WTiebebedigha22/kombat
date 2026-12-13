@@ -11,8 +11,9 @@ KomBat takes inspiration from the competitive fighting-game genre: readable roun
 - CPU opponent with novice, adept and champion reaction profiles.
 - Match lifecycle with round scoring and timed round transitions.
 - Mode-selection screen: Arcade, Versus CPU, Local Versus, Practice, Survival and Time Attack.
-- Data-driven arena catalogue covering Yoruba-inspired, Kushite/Nubian, West African-inspired and East African-inspired environments.
-- Asset source register with licence notes.
+- Six selectable visual fighter prototypes: Horus, Anubis, Maasai Warrior, Zulu Warrior, The Royal Champion and The Pharaoh.
+- Five selectable arenas with procedural 3D architecture and imported African / Egyptian landmarks.
+- Ten imported CC0 GLB assets, with source and licence register.
 
 ## Controls
 
@@ -25,13 +26,9 @@ The mode selector and initial rules are wired. Some mode-specific systems remain
 
 ## Assets
 
-See assets/ASSET_SOURCES.md. Free CC0 African character and environment models have been identified. The current Mint character GLBs are static, unrigged meshes; they cannot be used as animated fighters until rigged and retargeted. External binary assets are not committed yet. Use the download helper:
+See assets/ASSET_SOURCES.md. Ten CC0 GLB binaries are committed under `assets/models/`. The game currently loads Horus and Anubis as the default player visuals and uses the other models for roster selection and arena dressing. The source character models are static, unrigged meshes; they need skeletons, skin weights and retargeted combat animations before they can move like production fighting-game characters.
 
-```bash
-python3 tool/download_assets.py
-```
-
-Then validate GLBs in Blender or another glTF viewer before integrating them into the Flame 3D renderer.
+The reproducible importer is `python3 tool/download_assets.py`. GitHub Actions also downloads and validates the registered files. To preview or edit models, open them in Blender or another glTF viewer.
 
 ## Development
 
@@ -44,12 +41,16 @@ flutter run
 
 ## Planned production milestones
 
-1. Import and rig original African-inspired fighter models.
-2. Build five distinct 3D arenas and their stage lighting / hazards.
+1. Rig and retarget the imported fighter models; add original combat animation sets.
+2. Expand arena dressing, lighting, camera choreography and interactive hazards.
 3. Replace fixed-duration attacks with startup, active and recovery frames.
 4. Add combo routes, special moves, meter, throws, launchers, knockdowns and original finishers.
 5. Complete all six mode-specific session loops.
 6. Add touch/gamepad input, audio, accessibility and Android performance profiling.
+
+## Character roster
+
+The initial selectable visual prototypes are listed in `lib/models/character_data.dart`. They combine Egyptian deities with African cultural warrior references. They are not all deities, and the game must not mislabel historical or cultural archetypes as gods. Next roster expansion should prioritize well-sourced figures from Yoruba, Akan, Fon, Igbo, Kushite, and other distinct traditions.
 
 ## Cultural approach
 
