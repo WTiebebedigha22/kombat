@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../game/kombat_game.dart';
 import '../models/game_mode.dart';
+import '../models/arena_data.dart';
 import 'package:flame/game.dart';
 
 class ModeSelectScreen extends StatefulWidget {
@@ -11,6 +12,7 @@ class ModeSelectScreen extends StatefulWidget {
 
 class _ModeSelectScreenState extends State<ModeSelectScreen> {
   AiDifficulty difficulty = AiDifficulty.adept;
+  String arenaId = arenas.first.id;
 
   static const modes = <(GameMode, String, String)>[
     (GameMode.arcade, 'ARCADE', 'Fight through a mythic champion ladder.'),
@@ -56,6 +58,17 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                     ),
                   ]),
                   const SizedBox(height: 12),
+                  Row(children: [
+                    const Expanded(child: Text('BATTLE ARENA', style: TextStyle(color: Colors.white70, letterSpacing: 2))),
+                    DropdownButton<String>(
+                      value: arenaId,
+                      dropdownColor: const Color(0xFF1A1920),
+                      style: const TextStyle(color: Colors.white),
+                      items: [for (final arena in arenas) DropdownMenuItem(value: arena.id, child: Text(arena.name))],
+                      onChanged: (value) { if (value != null) setState(() => arenaId = value); },
+                    ),
+                  ]),
+                  const SizedBox(height: 12),
                   for (final mode in modes)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -67,7 +80,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                           foregroundColor: Colors.white,
                         ),
                         onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => FightScreen(mode: mode.$1, difficulty: difficulty, title: mode.$2),
+                          builder: (_) => FightScreen(mode: mode.$1, difficulty: difficulty, title: mode.$2, arenaId: arenaId),
                         )),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(mode.$2, style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: Color(0xFFE7B15B))),
@@ -90,14 +103,15 @@ class FightScreen extends StatelessWidget {
   final GameMode mode;
   final AiDifficulty difficulty;
   final String title;
-  const FightScreen({super.key, required this.mode, required this.difficulty, required this.title});
+  final String arenaId;
+  const FightScreen({super.key, required this.mode, required this.difficulty, required this.title, required this.arenaId});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(title: Text(title), backgroundColor: const Color(0xFF15131A)),
-      body: GameWidget(game: KombatGame(mode: mode, difficulty: difficulty)),
+      body: GameWidget(game: KombatGame(mode: mode, difficulty: difficulty, arenaId: arenaId)),
     );
   }
 }
