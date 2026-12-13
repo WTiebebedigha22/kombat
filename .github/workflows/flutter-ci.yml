@@ -5,9 +5,11 @@ on:
     branches:
       - master
       - feature/asset-import-3d-arenas
+      - feature/fighter-animation-combat-foundation
   pull_request:
     branches:
       - master
+      - feature/asset-import-3d-arenas
 
 permissions:
   contents: write
@@ -37,6 +39,8 @@ jobs:
           fi
           git commit -m "chore: refresh Flutter dependency lockfile"
           git push origin HEAD:$GITHUB_REF_NAME
+      - name: Validate character GLB readiness
+        run: python3 tool/validate_character_rigs.py
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Run tests

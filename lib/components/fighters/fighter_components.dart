@@ -2,173 +2,232 @@ import 'package:flame_3d/components.dart';
 import 'package:vector_math/vector_math.dart';
 import 'fighter_state.dart';
 
+/// Shared, frame-rate-independent fighter combat controller.
+///
+/// Attack timings are measured in frames at 60 FPS. Hitboxes are spawned only
+/// during active frames and follow the fighter's local transform.
 class FighterComponent extends Component3D {
   final FighterSide side;
   FighterState state = FighterState.idle;
   double health = 100;
   double maxHealth = 100;
-  
-  // Combat properties
   double punchDamage = 10;
   double kickDamage = 15;
   double speed = 2.5;
   bool isBlocking = false;
   bool facingRight = true;
-  
-  // Hitboxes
-  List<Hitbox> hitboxes = [];
+  final List<Hitbox> hitboxes = [];
   Hitbox? bodyHitbox;
-  
+
+  double _stateElapsed = 0;
+  double _jumpElapsed = 0;
+  bool _attackHitboxSpawned = false;
+
+  static const double _punchStartup = 5 / 60;
+  static const double _punchActive = 3 / 60;
+  static const double _punchRecovery = 12 / 60;
+  static const double _kickStartup = 9 / 60;
+  static const double _kickActive = 4 / 60;
+  static const double _kickRecovery = 18 / 60;
+  static const double _jumpDuration = 0.55;
+
   FighterComponent({required this.side}) {
-    // Set initial facing direction
-    facingRight = side == FighterSide.right;
+    facingRight = side == FighterSide.left;
   }
-  
+
   @override
   Future<void> onLoad() async {
-    // To be overridden by subclasses
-    // Create body hitbox
+    await super.onLoad();
     bodyHitbox = Hitbox(
       position: position,
       size: Vector3(1.0, 2.0, 0.8),
       damage: 0,
-      activeDuration: 0,
+      activeDuration: double.infinity,
       owner: this,
     );
   }
-  
-  void moveForward() {
-    if (state == FighterState.hit || state == FighterState.knockedDown) return;
+
+  bool get _isLocked =>
+      state == FighterState.hit ||
+      state == FighterState.knockedDown ||
+      state == FighterState.punching ||
+      state == FighterState.kicking ||
+      state == FighterState.jumping;
+
+  void moveForward([double dt = 1 / 60]) {
+    if (_isLocked || isBlocking) return;
     state = FighterState.walking;
-    position.x += facingRight ? speed * 0.016 : -speed * 0.016;
-    // Clamp to arena bounds
-    position.x = position.x.clamp(-8, 8);
+    position.x = (position.x + (facingRight ? 1 : -1) * speed * dt)
+        .clamp(-8.0, 8.0);
   }
-  
-  void moveBackward() {
-    if (state == FighterState.hit || state == FighterState.knockedDown) return;
+
+  void moveBackward([double dt = 1 / 60]) {
+    if (_isLocked || isBlocking) return;
     state = FighterState.walking;
-    position.x -= facingRight ? speed * 0.016 : -speed * 0.016;
-    position.x = position.x.clamp(-8, 8);
+    position.x = (position.x - (facingRight ? 1 : -1) * speed * dt)
+        .clamp(-8.0, 8.0);
   }
-  
+
+  void stopMoving() {
+    if (state == FighterState.walking) state = FighterState.idle;
+  }
+
   void jump() {
-    if (state == FighterState.hit || state == FighterState.knockedDown) return;
+    if (_isLocked || isBlocking) return;
+    _stateElapsed = 0;
+    _jumpElapsed = 0;
     state = FighterState.jumping;
-    position.y = 2.0;
-    Future.delayed(Duration(milliseconds: 500), () {
-      position.y = 0;
-      if (state == FighterState.jumping) {
-        state = FighterState.idle;
-      }
-    });
   }
-  
-  void performPunch() {
-    if (state == FighterState.hit ||
-        state == FighterState.knockedDown ||
-        state == FighterState.punching) {
-      return;
-    }
-        
-    state = FighterState.punching;
-    
-    // Create punch hitbox
-    Vector3 offset = facingRight 
-        ? Vector3(1.2, 0.8, 0) 
-        : Vector3(-1.2, 0.8, 0);
-    
-    Hitbox punchBox = Hitbox(
-      position: position + offset,
-      size: Vector3(0.8, 0.5, 0.6),
-      damage: punchDamage,
-      activeDuration: 0.3,
-      owner: this,
+
+  void performPunch() => _startAttack(
+        state: FighterState.punching,
+        damage: punchDamage,
+        startup: _punchStartup,
+        active: _punchActive,
+        recovery: _punchRecovery,
+        offset: Vector3(facingRight ? 1.05 : -1.05, 0.85, 0),
+        size: Vector3(0.85, 0.5, 0.65),
+      );
+
+  void performKick() => _startAttack(
+        state: FighterState.kicking,
+        damage: kickDamage,
+        startup: _kickStartup,
+        active: _kickActive,
+        recovery: _kickRecovery,
+        offset: Vector3(facingRight ? 1.25 : -1.25, 0.35, 0),
+        size: Vector3(0.95, 0.65, 0.7),
+      );
+
+  void _startAttack({
+    required FighterState state,
+    required double damage,
+    required double startup,
+    required double active,
+    required double recovery,
+    required Vector3 offset,
+    required Vector3 size,
+  }) {
+    if (_isLocked || isBlocking || health <= 0) return;
+    this.state = state;
+    _stateElapsed = 0;
+    _attackHitboxSpawned = false;
+    _pendingAttack = _PendingAttack(
+      damage: damage,
+      startup: startup,
+      active: active,
+      recovery: recovery,
+      offset: offset,
+      size: size,
     );
-    hitboxes.add(punchBox);
-    
-    // Reset after animation
-    Future.delayed(Duration(milliseconds: 300), () {
-      if (state == FighterState.punching) {
-        state = FighterState.idle;
-      }
-    });
   }
-  
-  void performKick() {
-    if (state == FighterState.hit ||
-        state == FighterState.knockedDown ||
-        state == FighterState.kicking) {
-      return;
-    }
-        
-    state = FighterState.kicking;
-    
-    Vector3 offset = facingRight 
-        ? Vector3(1.4, 0.3, 0) 
-        : Vector3(-1.4, 0.3, 0);
-    
-    Hitbox kickBox = Hitbox(
-      position: position + offset,
-      size: Vector3(0.7, 0.6, 0.7),
-      damage: kickDamage,
-      activeDuration: 0.4,
-      owner: this,
-    );
-    hitboxes.add(kickBox);
-    
-    Future.delayed(Duration(milliseconds: 400), () {
-      if (state == FighterState.kicking) {
-        state = FighterState.idle;
-      }
-    });
-  }
-  
+
+  _PendingAttack? _pendingAttack;
+
   void block() {
-    if (state == FighterState.hit || state == FighterState.knockedDown) return;
+    if (_isLocked || health <= 0) return;
     isBlocking = true;
     state = FighterState.blocking;
   }
-  
+
   void unblock() {
     isBlocking = false;
-    if (state == FighterState.blocking) {
-      state = FighterState.idle;
-    }
+    if (state == FighterState.blocking) state = FighterState.idle;
   }
-  
+
   void takeDamage(double damage) {
-    double actualDamage = isBlocking ? damage * 0.2 : damage;
-    health -= actualDamage;
-    
-    if (health < 0) health = 0;
-    
-    if (!isBlocking) {
+    if (health <= 0) return;
+    final actualDamage = isBlocking ? damage * 0.2 : damage;
+    health = (health - actualDamage).clamp(0.0, maxHealth);
+    if (!isBlocking && health > 0) {
       state = FighterState.hit;
-      // Knockback
-      position.x += facingRight ? -0.3 : 0.3;
-      
-      Future.delayed(Duration(milliseconds: 200), () {
-        if (state == FighterState.hit) {
-          state = FighterState.idle;
-        }
-      });
+      _stateElapsed = 0;
+      _pendingAttack = null;
+      hitboxes.clear();
+      position.x = (position.x + (facingRight ? -0.3 : 0.3))
+          .clamp(-8.0, 8.0);
     }
   }
-  
+
+  void resetForRound({required double x}) {
+    health = maxHealth;
+    position = Vector3(x, 0, 0);
+    state = FighterState.idle;
+    isBlocking = false;
+    _stateElapsed = 0;
+    _jumpElapsed = 0;
+    _pendingAttack = null;
+    _attackHitboxSpawned = false;
+    hitboxes.clear();
+  }
+
   @override
   void update(double dt) {
     super.update(dt);
-    
-    // Update hitboxes
-    for (var hitbox in hitboxes) {
+    if (dt <= 0) return;
+    _stateElapsed += dt;
+
+    if (state == FighterState.jumping) {
+      _jumpElapsed += dt;
+      final progress = (_jumpElapsed / _jumpDuration).clamp(0.0, 1.0);
+      position.y = 2.0 * 4 * progress * (1 - progress);
+      if (_jumpElapsed >= _jumpDuration) {
+        position.y = 0;
+        state = FighterState.idle;
+        _stateElapsed = 0;
+      }
+    } else if (state == FighterState.hit && _stateElapsed >= 0.2) {
+      state = FighterState.idle;
+      _stateElapsed = 0;
+    } else if (state == FighterState.punching ||
+        state == FighterState.kicking) {
+      _updateAttack();
+    }
+
+    for (final hitbox in hitboxes) {
+      hitbox.position = position + hitbox.localOffset;
       hitbox.update(dt);
     }
-    hitboxes.removeWhere((h) => !h.isActive);
-    
-    // Update body hitbox position
-    if (bodyHitbox != null) {
-      bodyHitbox!.position = position;
+    hitboxes.removeWhere((hitbox) => !hitbox.isActive);
+    if (bodyHitbox != null) bodyHitbox!.position = position;
+  }
+
+  void _updateAttack() {
+    final attack = _pendingAttack;
+    if (attack == null) return;
+    if (!_attackHitboxSpawned && _stateElapsed >= attack.startup) {
+      _attackHitboxSpawned = true;
+      hitboxes.add(Hitbox(
+        position: position + attack.offset,
+        localOffset: attack.offset,
+        size: attack.size,
+        damage: attack.damage,
+        activeDuration: attack.active,
+        owner: this,
+      ));
+    }
+    if (_stateElapsed >= attack.startup + attack.active + attack.recovery) {
+      _pendingAttack = null;
+      _attackHitboxSpawned = false;
+      state = FighterState.idle;
+      _stateElapsed = 0;
     }
   }
+}
+
+class _PendingAttack {
+  final double damage;
+  final double startup;
+  final double active;
+  final double recovery;
+  final Vector3 offset;
+  final Vector3 size;
+  const _PendingAttack({
+    required this.damage,
+    required this.startup,
+    required this.active,
+    required this.recovery,
+    required this.offset,
+    required this.size,
+  });
 }

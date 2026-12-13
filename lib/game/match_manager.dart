@@ -1,6 +1,5 @@
 import 'package:flame/components.dart';
 import '../components/fighters/fighter_components.dart';
-import '../components/fighters/fighter_state.dart';
 
 enum MatchState { ready, fighting, roundEnd, matchEnd }
 
@@ -39,22 +38,14 @@ class MatchManager extends Component {
 
   void startRound() {
     state = MatchState.fighting;
-    fighter1.health = fighter1.maxHealth;
-    fighter2.health = fighter2.maxHealth;
-    fighter1.position = Vector3(-3, 0, 0);
-    fighter2.position = Vector3(3, 0, 0);
-    fighter1.state = FighterState.idle;
-    fighter2.state = FighterState.idle;
-    fighter1.unblock();
-    fighter2.unblock();
-    fighter1.hitboxes.clear();
-    fighter2.hitboxes.clear();
+    fighter1.resetForRound(x: -3);
+    fighter2.resetForRound(x: 3);
   }
 
   void _finishRound() {
     state = MatchState.roundEnd;
     if (fighter1.health <= 0 && fighter2.health <= 0) {
-      // A double knockout is a draw; neither side receives a round.
+      // Double knockout: draw.
     } else if (fighter1.health <= 0) {
       player2Wins++;
     } else {
