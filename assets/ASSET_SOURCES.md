@@ -19,3 +19,7 @@ All seven source models are static meshes without skeletons, skin weights or ani
 ## Import
 
 Run `python3 tool/download_assets.py`. The GitHub Actions workflow `.github/workflows/import-cc0-assets.yml` also downloads and commits validated binaries to the asset-import feature branch after changes to the importer or workflow.
+
+| `assets/models/arena/african_round_hut.glb` | African Round Hut | Village arena dressing | 2,367,452 bytes | [Mint](https://mint.gg/free-3d-models/african-round-hut) · CC0 1.0 |
+| `assets/models/arena/low_poly_baobab.glb` | Low Poly Baobab Tree | Ancestral grove landmark | 1,207,172 bytes | [Mint](https://mint.gg/free-3d-models/low-poly-baobab-tree) · CC0 1.0 |
+| `assets/models/arena/low_poly_acacia.glb` | Low-Poly Savanna Acacia Tree | Rift / savanna environment | 12,180 bytes | [Mint](https://mint.gg/free-3d-models/low-poly-savanna-acacia-tree) · CC0 1.0 |
