@@ -1,0 +1,51 @@
+name: Blender character rig draft export
+
+on:
+  workflow_dispatch:
+    inputs:
+      blender_version:
+        description: Blender version to use
+        required: true
+        default: "4.2.0"
+  push:
+    branches:
+      - feature/blender-rigging-pipeline
+    paths:
+      - "tool/blender/**"
+      - "tool/validate_character_rigs.py"
+      - "assets/models/generic/**"
+      - ".github/workflows/blender-rigging-drafts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rig-drafts:
+    runs-on: ubuntu-24.04
+    env:
+      BLENDER_VERSION: ${{ inputs.blender_version || '4.2.0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          curl -fsSL "https://download.blender.org/release/Blender4.2/blender-${BLENDER_VERSION}-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          mkdir -p /opt/blender
+          tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
+          /opt/blender/blender --version
+      - name: Generate rigged draft GLBs
+        run: |
+          /opt/blender/blender --background --python tool/blender/rig_static_characters.py -- \
+            --input-dir assets/models/generic \
+            --output-dir /tmp/rigged-drafts
+      - name: Require skins and animation clips in generated files
+        run: |
+          python3 tool/validate_character_rigs.py \
+            --model-dir /tmp/rigged-drafts \
+            --require-rigged
+      - name: Upload review-only GLB drafts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kombat-rigged-character-drafts
+          path: /tmp/rigged-drafts/*.glb
+          if-no-files-found: error
+          retention-days: 14
