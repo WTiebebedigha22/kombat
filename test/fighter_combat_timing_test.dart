@@ -1,6 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vector_math/vector_math.dart';
-
 import 'package:kombat/components/fighters/fighter_components.dart';
 import 'package:kombat/components/fighters/fighter_state.dart';
 
