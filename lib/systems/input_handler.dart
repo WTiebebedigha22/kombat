@@ -35,8 +35,8 @@ class InputHandler {
   });
 
   void update(double dt) {
-    _handlePlayer1();
-    if (player2Human) _handlePlayer2();
+    _handlePlayer1(dt);
+    if (player2Human) _handlePlayer2(dt);
     _previousKeys
       ..clear()
       ..addAll(pressedKeys);
@@ -45,7 +45,7 @@ class InputHandler {
   bool _justPressed(LogicalKeyboardKey key) =>
       pressedKeys.contains(key) && !_previousKeys.contains(key);
 
-  void _handlePlayer1() {
+  void _handlePlayer1(double dt) {
     if (_justPressed(p1Punch)) {
       player1.performPunch();
     } else if (_justPressed(p1Kick)) {
@@ -59,15 +59,15 @@ class InputHandler {
     if (pressedKeys.contains(p1Up)) {
       if (! _previousKeys.contains(p1Up)) player1.jump();
     } else if (pressedKeys.contains(p1Right)) {
-      player1.moveForward();
+      player1.moveForward(dt);
     } else if (pressedKeys.contains(p1Left)) {
-      player1.moveBackward();
+      player1.moveBackward(dt);
     } else {
       player1.stopMoving();
     }
   }
 
-  void _handlePlayer2() {
+  void _handlePlayer2(double dt) {
     if (_justPressed(p2Punch)) {
       player2.performPunch();
     } else if (_justPressed(p2Kick)) {
@@ -81,9 +81,9 @@ class InputHandler {
     if (pressedKeys.contains(p2Up)) {
       if (!_previousKeys.contains(p2Up)) player2.jump();
     } else if (pressedKeys.contains(p2Right)) {
-      player2.moveBackward();
+      player2.moveBackward(dt);
     } else if (pressedKeys.contains(p2Left)) {
-      player2.moveForward();
+      player2.moveForward(dt);
     } else {
       player2.stopMoving();
     }
