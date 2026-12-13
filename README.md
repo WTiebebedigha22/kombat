@@ -7,7 +7,7 @@ KomBat takes inspiration from the competitive fighting-game genre: readable roun
 ## Current foundation
 
 - Flutter + Flame 3D.
-- 1v1 fighter components, health, hitboxes, punch, kick, blocking and knockback.
+- 1v1 fighter components with frame-timed startup / active / recovery windows, hitboxes, punch, kick, blocking, jump and knockback.
 - CPU opponent with novice, adept and champion reaction profiles.
 - Match lifecycle with round scoring and timed round transitions.
 - Mode-selection screen: Arcade, Versus CPU, Local Versus, Practice, Survival and Time Attack.
@@ -28,7 +28,7 @@ The mode selector and initial rules are wired. Some mode-specific systems remain
 
 See assets/ASSET_SOURCES.md. Ten CC0 GLB binaries are committed under `assets/models/`. The game currently loads Horus and Anubis as the default player visuals and uses the other models for roster selection and arena dressing. The source character models are static, unrigged meshes; they need skeletons, skin weights and retargeted combat animations before they can move like production fighting-game characters.
 
-The reproducible importer is `python3 tool/download_assets.py`. GitHub Actions also downloads and validates the registered files. To preview or edit models, open them in Blender or another glTF viewer.
+The reproducible importer is `python3 tool/download_assets.py`. Run `python3 tool/validate_character_rigs.py` to inspect each roster GLB for skeletons and animation clips; use `--require-rigged` as a release gate once rigged models are ready. GitHub Actions also downloads and validates the registered files and reports rig readiness. To preview or edit models, open them in Blender or another glTF viewer.
 
 ## Development
 
@@ -41,9 +41,9 @@ flutter run
 
 ## Planned production milestones
 
-1. Rig and retarget the imported fighter models; add original combat animation sets.
+1. Rig and retarget the imported fighter models; add original combat animation sets. The runtime already selects matching GLB clips by fighter state when available, while static meshes use the documented fallback.
 2. Expand arena dressing, lighting, camera choreography and interactive hazards.
-3. Replace fixed-duration attacks with startup, active and recovery frames.
+3. Tune startup, active and recovery frames per character and move; add combo routes and cancel windows.
 4. Add combo routes, special moves, meter, throws, launchers, knockdowns and original finishers.
 5. Complete all six mode-specific session loops.
 6. Add touch/gamepad input, audio, accessibility and Android performance profiling.
