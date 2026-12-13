@@ -1,25 +1,33 @@
-# KomBat asset register
-Only assets with a verified free licence are eligible for inclusion. Keep original source URLs and licence notices beside every imported file.
+# KomBat CC0 3D asset register
 
-| Asset | Intended use | Format | Licence | Source |
-|---|---|---|---|---|
-| Maasai Warrior Character | East African fighter base / visual reference | GLB, static | CC0 1.0 | https://mint.gg/free-3d-models/maasai-warrior-character |
-| Zulu Warrior Character | Southern African fighter base / visual reference | GLB, static | CC0 1.0 | https://mint.gg/free-3d-models/zulu-warrior-character |
-| African King in Royal Robes | West African royal fighter base / visual reference | GLB, static | CC0 1.0 | https://mint.gg/free-3d-models/african-king-in-royal-robes |
-| Ancient Egyptian Pharaoh | Egyptian fighter / NPC base | GLB, static | CC0 1.0 | https://mint.gg/free-3d-models/ancient-egyptian-pharaoh |
-| Ancient Egyptian Temple | Egyptian arena environment | GLB, static | CC0 1.0 | https://mint.gg/free-3d-models/ancient-egyptian-temple |
+Every binary below is a Mint-original GLB published under CC0 1.0 Universal. The published licence permits personal and commercial use, modification and redistribution without attribution. The importer verifies the GLB signature and exact published byte size before writing each file.
 
-Important: the Mint models are static meshes without skeletons or animation clips. They must be rigged, retargeted and tested before use as animated fighters.
+## Fighter prototypes
 
-## Animation and rigging
-- https://evonx.ai/free-game-assets/rigged-3d-characters — CC0 humanoid GLB rigs and sample animation clips. Check skeleton compatibility before shipping.
-- https://www.mixamo.com/ — auto-rigging and animation authoring; verify Adobe terms for redistribution.
+| Repository file | Model | Intended use | Published size | Source |
+|---|---|---|---:|---|
+| `assets/models/generic/horus_egyptian_god.glb` | Horus Egyptian God | Player 1 visual prototype | 2,291,088 bytes | [Mint](https://mint.gg/free-3d-models/horus-egyptian-god) |
+| `assets/models/generic/anubis_warrior.glb` | Anubis Warrior Character | Player 2 visual prototype | 2,112,872 bytes | [Mint](https://mint.gg/free-3d-models/anubis-warrior-character) |
+| `assets/models/generic/maasai_warrior.glb` | Maasai Warrior Character | East African-inspired fighter reference | 1,791,964 bytes | [Mint](https://mint.gg/free-3d-models/maasai-warrior-character) |
+| `assets/models/generic/zulu_warrior.glb` | Zulu Warrior Character | Southern African-inspired fighter reference | 1,711,428 bytes | [Mint](https://mint.gg/free-3d-models/zulu-warrior-character) |
+| `assets/models/generic/african_king.glb` | African King in Royal Robes | West African-inspired fighter / NPC reference | 2,505,560 bytes | [Mint](https://mint.gg/free-3d-models/african-king-in-royal-robes) |
+| `assets/models/generic/egyptian_pharaoh.glb` | Ancient Egyptian Pharaoh | Historical NPC / alternate reference | 1,844,464 bytes | [Mint](https://mint.gg/free-3d-models/ancient-egyptian-pharaoh) |
 
-## Environment, materials and sound
-- https://quaternius.com/ — CC0 game-ready environment and prop packs.
-- https://polyhaven.com/ — CC0 PBR materials, HDRIs and selected models.
-- https://ambientcg.com/ — CC0 PBR materials and HDRIs.
-- https://kenney.nl/assets — CC0 game art, UI and audio packs.
+## Arena and environment models
 
-## Import status
-External GLB binaries are catalogued but have not yet been copied into this repository. Do not change this status until files are downloaded, validated and committed under assets/models/.
+| Repository file | Model | Intended use | Published size | Source |
+|---|---|---|---:|---|
+| `assets/models/arena/egyptian_temple.glb` | Ancient Egyptian Temple | Kingdom of Kush / desert temple backdrop | 3,056,384 bytes | [Mint](https://mint.gg/free-3d-models/ancient-egyptian-temple) |
+| `assets/models/arena/african_round_hut.glb` | African Round Hut | Ile-Ife courtyard / ancestral village set dressing | 2,367,452 bytes | [Mint](https://mint.gg/free-3d-models/african-round-hut) |
+| `assets/models/arena/low_poly_baobab.glb` | Low Poly Baobab Tree | Ancestral grove landmark | 1,207,172 bytes | [Mint](https://mint.gg/free-3d-models/low-poly-baobab-tree) |
+| `assets/models/arena/low_poly_acacia.glb` | Low-Poly Savanna Acacia Tree | Great Rift / savanna environment | 12,180 bytes | [Mint](https://mint.gg/free-3d-models/low-poly-savanna-acacia-tree) |
+
+## Technical caveat
+
+The imported character figures are static meshes without skeletons, skin weights or animation clips. Horus and Anubis are currently loaded as the two in-game visual prototypes, but their attack, idle, hit and knockout animations still need rigging and retargeting. The Maasai, Zulu and African King models remain source references until they receive the same treatment.
+
+Keep original binaries intact. Put Blender-rigged derivatives under `assets/models/rigged/` and retain a record of the source model and derivative export settings.
+
+## Reproducible import
+
+Run `python3 tool/download_assets.py` from the repository root. The `.github/workflows/import-cc0-assets.yml` workflow also downloads, validates and commits the binary files to the asset-import feature branch. All source URLs and file sizes are defined in the script.

@@ -7,12 +7,17 @@ import '../components/fighters/generic_fighter.dart';
 import '../components/fighters/fighter_state.dart';
 import '../components/arena/arena_component.dart';
 import '../models/game_mode.dart';
+import '../models/arena_data.dart';
+import '../models/character_data.dart';
 import '../systems/combat_ai.dart';
 import '../systems/input_handler.dart';
 import 'match_manager.dart';
 
 class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   final GameRules rules;
+  final String arenaId;
+  final String player1CharacterId;
+  final String player2CharacterId;
   late GenericFighter player1;
   late GenericFighter player2;
   late ArenaComponent arena;
@@ -20,16 +25,19 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   late InputHandler inputHandler;
   CombatAi? cpu;
 
-  KombatGame({GameMode mode = GameMode.versusCpu, AiDifficulty difficulty = AiDifficulty.adept})
+  KombatGame({GameMode mode = GameMode.versusCpu, AiDifficulty difficulty = AiDifficulty.adept, this.arenaId = 'ile-ife-courtyard', this.player1CharacterId = 'horus', this.player2CharacterId = 'anubis'})
       : rules = GameRules.forMode(mode, difficulty: difficulty);
 
   @override
   Future<void> onLoad() async {
-    arena = ArenaComponent();
+    final selectedArena = arenas.firstWhere((item) => item.id == arenaId, orElse: () => arenas.first);
+    arena = ArenaComponent(arena: selectedArena);
     await add(arena);
-    player1 = GenericFighter(side: FighterSide.left);
+    final fighter1Data = characterRoster.firstWhere((character) => character.id == player1CharacterId, orElse: () => characterRoster.first);
+    final fighter2Data = characterRoster.firstWhere((character) => character.id == player2CharacterId, orElse: () => characterRoster[1]);
+    player1 = GenericFighter(side: FighterSide.left, character: fighter1Data);
     await add(player1);
-    player2 = GenericFighter(side: FighterSide.right);
+    player2 = GenericFighter(side: FighterSide.right, character: fighter2Data);
     await add(player2);
 
     matchManager = MatchManager(fighter1: player1, fighter2: player2);
