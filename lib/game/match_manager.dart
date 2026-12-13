@@ -1,6 +1,5 @@
 import 'package:flame/components.dart';
 import '../components/fighters/fighter_components.dart';
-import '../components/fighters/fighter_state.dart';
 
 enum MatchState { ready, fighting, roundEnd, matchEnd }
 
