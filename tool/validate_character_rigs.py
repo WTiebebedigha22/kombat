@@ -61,6 +61,12 @@ def inspect_glb(path: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--model-dir",
+        type=Path,
+        default=MODEL_DIR,
+        help="directory containing the six roster GLBs",
+    )
+    parser.add_argument(
         "--require-rigged",
         action="store_true",
         help="fail if any roster model has no skin or animation clips",
@@ -70,7 +76,7 @@ def main() -> int:
     failures = []
     static_models = []
     for filename in CHARACTER_MODELS:
-        path = MODEL_DIR / filename
+        path = args.model_dir / filename
         if not path.is_file():
             failures.append(f"{filename}: missing file")
             continue
