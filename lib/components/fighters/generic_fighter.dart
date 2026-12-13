@@ -14,7 +14,7 @@ class GenericFighter extends FighterComponent {
   double elapsedTime = 0;
   final CharacterData character;
 
-  GenericFighter({required FighterSide side, required this.character}) : super(side: side);
+  GenericFighter({required super.side, required this.character});
 
   @override
   Future<void> onLoad() async {
