@@ -45,7 +45,9 @@ void main() {
       fighter.resetForRound(x: -3);
 
       expect(fighter.health, fighter.maxHealth);
-      expect(fighter.position, Vector3(-3, 0, 0));
+      expect(fighter.position.x, -3);
+      expect(fighter.position.y, 0);
+      expect(fighter.position.z, 0);
       expect(fighter.state, FighterState.idle);
       expect(fighter.isBlocking, isFalse);
       expect(fighter.hitboxes, isEmpty);
