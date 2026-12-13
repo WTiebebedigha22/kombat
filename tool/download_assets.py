@@ -11,14 +11,17 @@ ASSETS = {
     "assets/models/generic/horus_egyptian_god.glb": ("318b23cc1664349c9c375b472bcd38636f959049d7679659954114f83dabd3e1", 2291088),
     "assets/models/generic/anubis_warrior.glb": ("4801bd290bf33baa46def31d543e7d2ad5cee5bb4aa33cf9a7f51ef53306b4c2", 2112872),
     "assets/models/generic/egyptian_pharaoh.glb": ("265181f6a0b5c4e7f5835962504a1444e2eba23245bf456ea99a2ae6471da89a", 1844464),
-    "assets/models/arena/egyptian_temple.glb": ("33ce11de1e8b0c688f3b499e0560feecdf6f182b3bb0733d0dea21cec314540f", 3056384),
+    "assets/models/arena/egyptian_temple.glb": ("https://cdn.mint.gg/owned-artifacts/33ce11de1e8b0c688f3b499e0560feecdf6f182b3bb0733d0dea21cec314540f", 3056384),
+    "assets/models/arena/african_round_hut.glb": ("https://cdn.mint.gg/owned-artifacts/c9a7766cabf2ffb778daa8ec7f02cb0dc6ad447b9e12132487f59e86dbda7ba9", 2367452),
+    "assets/models/arena/low_poly_baobab.glb": ("https://cdn.mint.gg/owned-artifacts/cd70d64f0bd3e2c1cf6b3d30f9cf6b66aa4e2c2575b31e84a1d2fc5dd54e4244", 1207172),
+    "assets/models/arena/low_poly_acacia.glb": ("https://mint.gg/examples/library-imports/low-poly-savanna-acacia-tree.glb", 12180),
 }
 
 def main():
     for relative, (artifact_id, expected_size) in ASSETS.items():
         destination = ROOT / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        url = f"https://cdn.mint.gg/owned-artifacts/{artifact_id}"
+        url = artifact_id if artifact_id.startswith("http") else f"https://cdn.mint.gg/owned-artifacts/{artifact_id}"
         request = Request(url, headers={"User-Agent": "KomBat-CC0-asset-import/1.0"})
         with urlopen(request, timeout=90) as response:
             data = response.read()
