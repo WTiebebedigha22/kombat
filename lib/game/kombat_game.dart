@@ -58,7 +58,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     if (matchManager.state == MatchState.fighting) {
       cpu?.update(dt);
     }
-    matchManager.update(dt);
+    // MatchManager is a child component and is updated by Flame exactly once.
     checkCollisions();
   }
 
