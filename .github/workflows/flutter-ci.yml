@@ -9,6 +9,7 @@ on:
   pull_request:
     branches:
       - master
+      - feature/asset-import-3d-arenas
 
 permissions:
   contents: write
