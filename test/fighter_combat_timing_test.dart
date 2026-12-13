@@ -37,7 +37,15 @@ void main() {
       expect(fighter.state, FighterState.knockedDown);
     });
 
-    test('nonlethal damage enters hit reaction state', () {\n      final fighter = FighterComponent(side: FighterSide.left);\n      fighter.takeDamage(20);\n\n      expect(fighter.health, 80);\n      expect(fighter.state, FighterState.hit);\n    });\n\n    test('round reset restores health, position and combat state', () {
+    test('nonlethal damage enters hit reaction state', () {
+      final fighter = FighterComponent(side: FighterSide.left);
+      fighter.takeDamage(20);
+
+      expect(fighter.health, 80);
+      expect(fighter.state, FighterState.hit);
+    });
+
+    test('round reset restores health, position and combat state', () {
       final fighter = FighterComponent(side: FighterSide.left);
       fighter.takeDamage(35);
       fighter.resetForRound(x: -3);
