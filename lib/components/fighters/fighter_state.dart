@@ -17,39 +17,36 @@ enum FighterSide { left, right }
 
 class Hitbox {
   Vector3 position;
+  final Vector3 localOffset;
   Vector3 size;
   double damage;
   double activeDuration;
   double elapsedTime = 0;
   bool isActive = true;
   final FighterComponent owner;
-  
+
   Hitbox({
     required this.position,
+    Vector3? localOffset,
     required this.size,
     required this.damage,
     required this.activeDuration,
     required this.owner,
-  });
-  
+  }) : localOffset = localOffset ?? Vector3.zero();
+
   bool intersects(Hitbox other) {
-    // AABB collision detection
     return position.x < other.position.x + other.size.x &&
-           position.x + size.x > other.position.x &&
-           position.y < other.position.y + other.size.y &&
-           position.y + size.y > other.position.y &&
-           position.z < other.position.z + other.size.z &&
-           position.z + size.z > other.position.z;
+        position.x + size.x > other.position.x &&
+        position.y < other.position.y + other.size.y &&
+        position.y + size.y > other.position.y &&
+        position.z < other.position.z + other.size.z &&
+        position.z + size.z > other.position.z;
   }
-  
-  void deactivate() {
-    isActive = false;
-  }
-  
+
+  void deactivate() => isActive = false;
+
   void update(double dt) {
     elapsedTime += dt;
-    if (elapsedTime >= activeDuration) {
-      isActive = false;
-    }
+    if (elapsedTime >= activeDuration) isActive = false;
   }
 }
