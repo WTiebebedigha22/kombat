@@ -1,0 +1,35 @@
+name: Import verified CC0 3D assets
+
+on:
+  push:
+    branches:
+      - feature/asset-import-3d-arenas
+    paths:
+      - tool/download_assets.py
+      - .github/workflows/import-cc0-assets.yml
+
+permissions:
+  contents: write
+
+jobs:
+  download-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/asset-import-3d-arenas
+          fetch-depth: 0
+      - name: Download and validate CC0 GLB files
+        run: python3 tool/download_assets.py
+      - name: Commit binary assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/models
+          if git diff --cached --quiet; then
+            echo "No new assets to commit."
+            exit 0
+          fi
+          git commit -m "Import verified CC0 African and Egyptian 3D assets"
+          git push origin HEAD:feature/asset-import-3d-arenas
