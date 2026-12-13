@@ -24,6 +24,7 @@ CHARACTER_MODELS = (
 )
 GLB_MAGIC = 0x46546C67
 JSON_CHUNK = 0x4E4F534A
+REQUIRED_ANIMATIONS = {"idle", "walk", "punch", "kick", "block", "hit", "jump", "knockdown"}
 
 
 def inspect_glb(path: Path) -> dict:
@@ -86,9 +87,12 @@ def main() -> int:
             failures.append(f"{filename}: {error}")
             continue
 
-        rigged = metadata["skins"] > 0 and bool(metadata["animations"])
+        animation_names = {name.lower() for name in metadata["animations"]}
+        missing_clips = REQUIRED_ANIMATIONS - animation_names
+        rigged = metadata["skins"] > 0 and not missing_clips
         if not rigged:
-            static_models.append(filename)
+            missing = ", ".join(sorted(missing_clips)) or "skin"
+            static_models.append(f"{filename} (missing: {missing})")
         print(
             f"{filename}: meshes={metadata['meshes']} nodes={metadata['nodes']} "
             f"skins={metadata['skins']} animations={metadata['animations'] or 'none'}"
@@ -103,10 +107,10 @@ def main() -> int:
     if static_models:
         print(
             f"\nReadiness: {len(static_models)} roster model(s) still need "
-            "skeletons, skin weights and animation clips."
+            "skeletons, skin weights and required animation clips."
         )
         if args.require_rigged:
-            print("Release gate failed: rigged character assets are required.", file=sys.stderr)
+            print("Release gate failed: every model needs a skin and all eight named clips.", file=sys.stderr)
             return 1
     else:
         print("\nReadiness: all roster models contain skins and animation clips.")
