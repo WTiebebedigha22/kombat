@@ -1,4 +1,4 @@
-# game
+# KomBat: An African themed pop arcade game
 
 A new Flutter project.
 
