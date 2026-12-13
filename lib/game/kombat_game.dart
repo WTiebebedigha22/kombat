@@ -7,12 +7,14 @@ import '../components/fighters/generic_fighter.dart';
 import '../components/fighters/fighter_state.dart';
 import '../components/arena/arena_component.dart';
 import '../models/game_mode.dart';
+import '../models/arena_data.dart';
 import '../systems/combat_ai.dart';
 import '../systems/input_handler.dart';
 import 'match_manager.dart';
 
 class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   final GameRules rules;
+  final String arenaId;
   late GenericFighter player1;
   late GenericFighter player2;
   late ArenaComponent arena;
@@ -20,12 +22,13 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   late InputHandler inputHandler;
   CombatAi? cpu;
 
-  KombatGame({GameMode mode = GameMode.versusCpu, AiDifficulty difficulty = AiDifficulty.adept})
+  KombatGame({GameMode mode = GameMode.versusCpu, AiDifficulty difficulty = AiDifficulty.adept, this.arenaId = 'ile-ife-courtyard'})
       : rules = GameRules.forMode(mode, difficulty: difficulty);
 
   @override
   Future<void> onLoad() async {
-    arena = ArenaComponent();
+    final selectedArena = arenas.firstWhere((item) => item.id == arenaId, orElse: () => arenas.first);
+    arena = ArenaComponent(arena: selectedArena);
     await add(arena);
     player1 = GenericFighter(side: FighterSide.left);
     await add(player1);
