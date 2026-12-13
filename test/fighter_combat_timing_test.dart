@@ -29,11 +29,19 @@ void main() {
       expect(fighter.state, FighterState.blocking);
     });
 
-    test('unblocked damage enters hit state and clamps health at zero', () {
+    test('lethal damage enters knockout state and clamps health at zero', () {
       final fighter = FighterComponent(side: FighterSide.left);
       fighter.takeDamage(150);
 
       expect(fighter.health, 0);
+      expect(fighter.state, FighterState.knockedDown);
+    });
+
+    test('nonlethal damage enters hit reaction state', () {
+      final fighter = FighterComponent(side: FighterSide.left);
+      fighter.takeDamage(20);
+
+      expect(fighter.health, 80);
       expect(fighter.state, FighterState.hit);
     });
 

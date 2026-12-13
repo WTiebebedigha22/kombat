@@ -139,8 +139,8 @@ class FighterComponent extends Component3D {
     if (health <= 0) return;
     final actualDamage = isBlocking ? damage * 0.2 : damage;
     health = (health - actualDamage).clamp(0.0, maxHealth);
-    if (!isBlocking && health > 0) {
-      state = FighterState.hit;
+    if (!isBlocking) {
+      state = health <= 0 ? FighterState.knockedDown : FighterState.hit;
       _stateElapsed = 0;
       _pendingAttack = null;
       hitboxes.clear();

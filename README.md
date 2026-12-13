@@ -34,6 +34,10 @@ See assets/ASSET_SOURCES.md. Ten CC0 GLB binaries are committed under `assets/mo
 
 The reproducible importer is `python3 tool/download_assets.py`. Run `python3 tool/validate_character_rigs.py` to inspect each roster GLB for skeletons and animation clips; use `--require-rigged` as a release gate once rigged models are ready. GitHub Actions also downloads and validates the registered files and reports rig readiness. To preview or edit models, open them in Blender or another glTF viewer.
 
+## Blender rigging pipeline
+
+A Blender-based automatic rigging draft tool is available at `tool/blender/rig_static_characters.py`. It builds a starter humanoid skeleton, proximity-based skin weights and eight draft animation clips for the six static prototype models. Run it with Blender 4.2+ using the instructions in `tool/blender/README.md`. Outputs are intentionally ignored by Git under `assets/models/rigged-drafts/` until reviewed. These are blocking-pass rigs, not production-ready character art: inspect deformations, costume/accessory weighting and model-specific anatomy in Blender before promoting any export into the game.
+
 ## Development
 
 ```bash

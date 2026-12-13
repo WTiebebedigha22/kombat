@@ -1,0 +1,31 @@
+{
+  "coordinate_system": "Blender Z-up after glTF import",
+  "template": "humanoid_basic_v1",
+  "models": {
+    "horus_egyptian_god.glb": {
+      "notes": "Falcon-headed humanoid. Inspect head, beak, wings/shoulder deformation and any attached headdress. Do not assume the wings are articulated by the basic humanoid template."
+    },
+    "anubis_warrior.glb": {
+      "notes": "Jackal-headed humanoid. Inspect ears, muzzle, tail and any cloth or armor intersections."
+    },
+    "maasai_warrior.glb": {
+      "notes": "Human warrior reference. Inspect shield/spear accessory meshes and keep rigid props out of deforming body weights."
+    },
+    "zulu_warrior.glb": {
+      "notes": "Human warrior reference. Inspect shield/spear accessory meshes and keep rigid props out of deforming body weights."
+    },
+    "african_king.glb": {
+      "notes": "Royal humanoid reference. Inspect robes, staff and broad garment surfaces for weight bleeding."
+    },
+    "egyptian_pharaoh.glb": {
+      "notes": "Royal humanoid reference. Inspect headdress, skirt and jewelry for weight bleeding."
+    }
+  },
+  "review_required": [
+    "Confirm feet rest on the arena floor and the character faces the camera.",
+    "Inspect shoulder, elbow, hip and knee deformation in all eight generated clips.",
+    "Separate rigid accessories into non-deforming props or assign them to the correct bone.",
+    "Check normals, material assignments, mesh scale and origin.",
+    "Do not replace the original CC0 GLB until an artist approves the rig and clips."
+  ]
+}
