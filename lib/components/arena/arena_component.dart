@@ -65,25 +65,42 @@ class ArenaComponent extends Component3D {
       ));
     }
 
-    // Stage-specific landmark silhouettes, built from simple low-cost meshes.
+    // Stage-specific landmark silhouettes and imported cultural set dressing.
     switch (arena.environment) {
       case 'storm_cliffs':
         for (final x in [-7.5, 7.5]) {
           _box(Vector3(x, 4.8, -5.0), Vector3(0.35, 5.0, 0.35), 0xFF6E8FCB);
         }
+        break;
       case 'baobab_grove':
-        for (final x in [-7.8, 7.8]) {
-          _box(Vector3(x, 3.4, -5.2), Vector3(1.3, 6.8, 1.3), 0xFF49382A);
-          _box(Vector3(x, 7.1, -5.2), Vector3(4.0, 0.8, 2.8), 0xFF35533B);
-        }
+        await _addBackdropModel('assets/models/arena/low_poly_baobab.glb', Vector3(-7.5, 0, -5.2), 2.4);
+        await _addBackdropModel('assets/models/arena/low_poly_baobab.glb', Vector3(7.5, 0, -5.2), 2.4);
+        await _addBackdropModel('assets/models/arena/african_round_hut.glb', Vector3(0, 0, -8.0), 2.0);
+        break;
       case 'rift_valley':
+        await _addBackdropModel('assets/models/arena/low_poly_acacia.glb', Vector3(-7.8, 0, -5.4), 2.5);
+        await _addBackdropModel('assets/models/arena/low_poly_acacia.glb', Vector3(7.8, 0, -5.4), 2.5);
         for (final x in [-8.0, 8.0]) {
           _box(Vector3(x, 2.2, -5.3), Vector3(2.4, 4.4, 1.5), 0xFF744333);
         }
+        break;
       case 'savanna_courtyard':
+        await _addBackdropModel('assets/models/arena/african_round_hut.glb', Vector3(-7.0, 0, -7.0), 1.7);
+        await _addBackdropModel('assets/models/arena/african_round_hut.glb', Vector3(7.0, 0, -7.0), 1.7);
         _box(Vector3(0, 2.5, -5.1), Vector3(4.5, 5.0, 0.45), 0xFF6C452D);
+        break;
       case 'desert_temple':
         break;
     }
+  }
+
+  Future<void> _addBackdropModel(String asset, Vector3 position, double scale) async {
+    final model = await ModelParser.parse(asset);
+    await add(ModelComponent(
+      model: model,
+      position: position,
+      scale: Vector3.all(scale),
+    ));
+  }
   }
 }
