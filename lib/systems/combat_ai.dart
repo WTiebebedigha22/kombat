@@ -32,7 +32,7 @@ class CombatAi {
   void update(double dt) {
     if (!enabled || self.health <= 0 || opponent.health <= 0) return;
     _decisionTimer -= dt;
-    _actionCooldown = max(0, _actionCooldown - dt);
+    _actionCooldown = max(0, _actionCooldown - dt).toDouble();
     final dx = opponent.position.x - self.position.x;
     self.facingRight = dx >= 0;
     final distance = dx.abs();
