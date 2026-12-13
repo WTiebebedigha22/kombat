@@ -36,7 +36,9 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
             constraints: const BoxConstraints(maxWidth: 760),
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Column(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -114,6 +116,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                       ),
                     ),
                 ],
+              ),
               ),
             ),
           ),
