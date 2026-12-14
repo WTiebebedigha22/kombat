@@ -87,9 +87,6 @@ class FighterComponent extends Component3D {
   static const double _kickStartup = 9 / 60;
   static const double _kickActive = 4 / 60;
   static const double _kickRecovery = 18 / 60;
-  static const double _specialStartup = 15 / 60;
-  static const double _specialActive = 6 / 60;
-  static const double _specialRecovery = 30 / 60;
   static const double _jumpDuration = 0.55;
   static const double _launcherStartup = 10 / 60;
   static const double _launcherActive = 5 / 60;
