@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../game/kombat_game.dart';
 import '../components/fighters/fighter_components.dart';
@@ -5,19 +7,45 @@ import '../components/fighters/fighter_state.dart';
 import '../models/game_mode.dart';
 
 /// Side-view schematic of live hurtboxes and active attack hitboxes.
-class HitboxDebugOverlay extends StatelessWidget {
+class HitboxDebugOverlay extends StatefulWidget {
   final KombatGame game;
 
   const HitboxDebugOverlay({super.key, required this.game});
 
   @override
-  Widget build(BuildContext context) {
-    if (!game.showHitboxes || game.rules.mode != GameMode.practice) {
-      return const SizedBox.shrink();
+  State<HitboxDebugOverlay> createState() => _HitboxDebugOverlayState();
+}
+
+class _HitboxDebugOverlayState extends State<HitboxDebugOverlay> {
+  Timer? _timer;
+  bool _visible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.game.rules.mode == GameMode.practice) {
+      _timer = Timer.periodic(const Duration(milliseconds: 33), (_) {
+        if (!mounted) return;
+        final visible = widget.game.showHitboxes;
+        if (visible || visible != _visible) {
+          setState(() => _visible = visible);
+        }
+      });
     }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_visible) return const SizedBox.shrink();
     return IgnorePointer(
       child: CustomPaint(
-        painter: _HitboxPainter(game),
+        painter: _HitboxPainter(widget.game),
         child: const SizedBox.expand(),
       ),
     );
