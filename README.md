@@ -28,7 +28,7 @@ Confirmed hits build super meter (12 points per clean hit, 5 against a block). A
 
 ## Modes
 
-Arcade, Survival and Time Attack progression are implemented in the mode session controller. Practice now runs as an endless training session against a stationary dummy: knockouts reset both fighters without leaving the mode, and the HUD tracks player damage, landed hits and successful throws. The dummy does not attack. Infinite-health toggles, frame-data display, hitbox visualizers, touch controls and gamepad support remain planned.
+Arcade, Survival and Time Attack progression are implemented in the mode session controller. Practice now runs as an endless training session against a stationary dummy: knockouts reset both fighters without leaving the mode, and the HUD tracks player damage, landed hits and successful throws. The dummy does not attack. Infinite-health toggles, frame-data display, hitbox visualizers and gamepad support remain planned.
 
 ## Assets
 
