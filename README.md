@@ -17,7 +17,7 @@ KomBat takes inspiration from the competitive fighting-game genre: readable roun
 
 ## Combat timing
 
-Punches and kicks now use explicit startup, active and recovery windows on the game update clock. Attack hitboxes are only created during active frames and track the fighter's position. Holding an attack key does not automatically repeat the move; release and press again. Character-specific frame data and cancel routes are planned for the next balancing pass.
+Punches, kicks, specials and launchers use explicit startup, active and recovery windows on the game update clock. Attack hitboxes are only created during active frames and track the fighter's position. A live combo tracker counts unblocked consecutive hits inside a 1.15-second link window, totals combo damage, retains the best chain and displays the active window in the HUD. Holding an attack key does not automatically repeat the move; release and press again. Character-specific frame data and cancel routes remain part of the next balancing pass.
 
 ## Controls
 
