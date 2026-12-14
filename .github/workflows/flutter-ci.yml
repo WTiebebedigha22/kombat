@@ -14,6 +14,7 @@ on:
       - feature/advanced-practice-training
       - feature/advanced-combo-and-juggle-systems
       - feature/parry-counter-character-moves
+      - feature/character-signature-specials-v2
       - feature/air-recovery-tech-clean
   pull_request:
     branches:
