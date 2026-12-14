@@ -145,12 +145,61 @@ class _CombatHudState extends State<CombatHud> {
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: const Color(0xFF76502E)),
                   ),
-                  child: Text(
-                    'TRAINING  •  DAMAGE ${widget.game.practiceDamageDealt.toStringAsFixed(0)}'
-                    '  •  HITS ${widget.game.practiceHitsLanded}'
-                    '  •  THROWS ${widget.game.practiceThrowsLanded}',
-                    style: const TextStyle(color: Color(0xFFE7B15B),
-                        fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'TRAINING  •  DAMAGE ${widget.game.practiceDamageDealt.toStringAsFixed(0)}'
+                        '  •  HITS ${widget.game.practiceHitsLanded}'
+                        '  •  THROWS ${widget.game.practiceThrowsLanded}',
+                        style: const TextStyle(color: Color(0xFFE7B15B),
+                            fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextButton.icon(
+                            onPressed: () => setState(() {
+                              widget.game.showHitboxes = !widget.game.showHitboxes;
+                            }),
+                            icon: Icon(
+                              Icons.grid_on,
+                              size: 14,
+                              color: widget.game.showHitboxes
+                                  ? const Color(0xFF42D6FF)
+                                  : Colors.white70,
+                            ),
+                            label: Text(
+                              widget.game.showHitboxes ? 'HITBOXES ON' : 'HITBOXES OFF',
+                              style: const TextStyle(fontSize: 9, letterSpacing: 0.8),
+                            ),
+                            style: TextButton.styleFrom(foregroundColor: Colors.white),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => setState(() {
+                              widget.game.showFrameData = !widget.game.showFrameData;
+                            }),
+                            icon: const Icon(Icons.speed, size: 14),
+                            label: Text(
+                              widget.game.showFrameData ? 'FRAME DATA ON' : 'FRAME DATA OFF',
+                              style: const TextStyle(fontSize: 9, letterSpacing: 0.8),
+                            ),
+                            style: TextButton.styleFrom(foregroundColor: Colors.white),
+                          ),
+                        ],
+                      ),
+                      if (widget.game.showFrameData)
+                        Text(
+                          'P1  ${p1.debugFrameData}\\nP2  ${p2.debugFrameData}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Color(0xFFBCA8FF),
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
