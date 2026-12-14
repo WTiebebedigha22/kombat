@@ -18,6 +18,13 @@ class FighterComponent extends Component3D {
   double incomingDamageMultiplier = 1.0;
   double lastDamageTaken = 0;
   double speed = 2.5;
+  double punchStartupMultiplier = 1.0;
+  double kickStartupMultiplier = 1.0;
+  double parryWindowDuration = 0.16;
+  double counterDamage = 8;
+  double _parryRemaining = 0;
+  double _parryCooldownRemaining = 0;
+  bool get canParry => _parryRemaining > 0;
   bool isBlocking = false;
   bool facingRight = true;
   final SuperMeter superMeter = SuperMeter();
@@ -87,6 +94,7 @@ class FighterComponent extends Component3D {
       state == FighterState.special ||
       state == FighterState.launching ||
       state == FighterState.throwing ||
+      state == FighterState.parrying ||
       state == FighterState.launched ||
       state == FighterState.recovering ||
       state == FighterState.jumping;
@@ -119,7 +127,7 @@ class FighterComponent extends Component3D {
   void performPunch() => _startAttack(
         state: FighterState.punching,
         damage: punchDamage,
-        startup: _punchStartup,
+        startup: _punchStartup * punchStartupMultiplier,
         active: _punchActive,
         recovery: _punchRecovery,
         offset: Vector3(facingRight ? 1.05 : -1.05, 0.85, 0),
@@ -129,7 +137,7 @@ class FighterComponent extends Component3D {
   void performKick() => _startAttack(
         state: FighterState.kicking,
         damage: kickDamage,
-        startup: _kickStartup,
+        startup: _kickStartup * kickStartupMultiplier,
         active: _kickActive,
         recovery: _kickRecovery,
         offset: Vector3(facingRight ? 1.25 : -1.25, 0.35, 0),
@@ -166,6 +174,38 @@ class FighterComponent extends Component3D {
         size: Vector3(1.0, 1.15, 0.75),
         launches: true,
       );
+
+  /// Opens a short, character-tuned parry window.
+  bool performParry() {
+    if (_isLocked || isBlocking || health <= 0 || _parryCooldownRemaining > 0) {
+      return false;
+    }
+    _pendingAttack = null;
+    hitboxes.clear();
+    _cancelWindowRemaining = 0;
+    _parryRemaining = parryWindowDuration;
+    _parryCooldownRemaining = 0.65;
+    _stateElapsed = 0;
+    state = FighterState.parrying;
+    return true;
+  }
+
+  bool tryParry() {
+    if (!canParry) return false;
+    _parryRemaining = 0;
+    state = FighterState.idle;
+    _stateElapsed = 0;
+    return true;
+  }
+
+  void applyCounterStun() {
+    _pendingAttack = null;
+    hitboxes.clear();
+    _cancelWindowRemaining = 0;
+    _parryRemaining = 0;
+    state = FighterState.hit;
+    _stateElapsed = 0;
+  }
 
   /// A simultaneous close-range throw input breaks both attempts without damage.
   void performThrowTech() {
@@ -246,6 +286,7 @@ class FighterComponent extends Component3D {
   void takeDamage(double damage, {bool launch = false, bool knockdown = false}) {
     lastDamageTaken = 0;
     if (health <= 0) return;
+    _parryRemaining = 0;
     final scaledDamage = damage * incomingDamageMultiplier.clamp(0.0, 5.0).toDouble();
     final actualDamage = isBlocking && !knockdown ? scaledDamage * 0.2 : scaledDamage;
     lastDamageTaken = actualDamage;
@@ -279,6 +320,8 @@ class FighterComponent extends Component3D {
     _pendingAttack = null;
     _attackHitboxSpawned = false;
     _cancelWindowRemaining = 0;
+    _parryRemaining = 0;
+    _parryCooldownRemaining = 0;
     hitboxes.clear();
   }
 
@@ -287,6 +330,16 @@ class FighterComponent extends Component3D {
     super.update(dt);
     if (dt <= 0) return;
     _stateElapsed += dt;
+    if (_parryCooldownRemaining > 0) {
+      _parryCooldownRemaining = (_parryCooldownRemaining - dt).clamp(0.0, 0.65).toDouble();
+    }
+    if (state == FighterState.parrying) {
+      _parryRemaining = (_parryRemaining - dt).clamp(0.0, parryWindowDuration).toDouble();
+      if (_parryRemaining <= 0) {
+        state = FighterState.idle;
+        _stateElapsed = 0;
+      }
+    }
     if (_cancelWindowRemaining > 0) {
       _cancelWindowRemaining = (_cancelWindowRemaining - dt).clamp(0.0, 0.28).toDouble();
     }
