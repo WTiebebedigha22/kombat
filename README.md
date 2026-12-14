@@ -21,14 +21,14 @@ Punches and kicks now use explicit startup, active and recovery windows on the g
 
 ## Controls
 
-Player 1: W/A/D to jump / move back / move forward; J punch; K kick; L block; H special.
-Player 2 (Local Versus): Arrow keys to move; Numpad 1 punch; Numpad 2 kick; Numpad 3 block; Numpad 4 special.
+Player 1: W/A/D to jump / move back / move forward; J punch; K kick; L block; H special; Y launcher; U throw.
+Player 2 (Local Versus): Arrow keys to move; Numpad 1 punch; Numpad 2 kick; Numpad 3 block; Numpad 4 special; Numpad 6 launcher; Numpad 5 throw.
 
 Confirmed hits build super meter (12 points per clean hit, 5 against a block). A special costs 50 meter. Each roster fighter has a distinct special name, damage profile and reach; specials use their own startup, active and recovery windows and are available to both human and CPU fighters.
 
 ## Modes
 
-The mode selector and initial rules are wired. Some mode-specific systems remain in development: full arcade ladder and boss progression, endless survival waves, the 99-second time-attack clock, practice reset/infinite-health tools, touch controls and gamepad support. These are not yet represented as finished features.
+Arcade, Survival and Time Attack progression are implemented in the mode session controller. Practice now runs as an endless training session against a stationary dummy: knockouts reset both fighters without leaving the mode, and the HUD tracks player damage, landed hits and successful throws. The dummy does not attack. Infinite-health toggles, frame-data display, hitbox visualizers, touch controls and gamepad support remain planned.
 
 ## Assets
 
@@ -54,7 +54,7 @@ flutter run
 1. Rig and retarget the imported fighter models; add original combat animation sets. The runtime already selects matching GLB clips by fighter state when available, while static meshes use the documented fallback.
 2. Expand arena dressing, lighting, camera choreography and interactive hazards.
 3. Tune startup, active and recovery frames per character and move; add combo routes and cancel windows.
-4. Expand combo routes and cancel windows; add throws, launchers, knockdown recovery and original finishers.
+4. Expand combo routes and cancel windows; add original finishers, throw techs and air-juggle limits.
 5. Complete all six mode-specific session loops.
 6. Add touch/gamepad input, audio, accessibility and Android performance profiling.
 
