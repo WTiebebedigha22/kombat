@@ -11,7 +11,7 @@ class ComboTracker {
   ComboTracker({this.comboWindow = defaultWindow});
 
   bool get isActive => hits > 0 && remaining > 0;
-  double get progress => comboWindow <= 0 ? 0 : (remaining / comboWindow).clamp(0.0, 1.0);
+  double get progress => comboWindow <= 0 ? 0 : (remaining / comboWindow).clamp(0.0, 1.0).toDouble();
 
   void registerHit(double dealtDamage) {
     if (dealtDamage <= 0) return;
@@ -27,7 +27,7 @@ class ComboTracker {
 
   void update(double dt) {
     if (!isActive || dt <= 0) return;
-    remaining = (remaining - dt).clamp(0.0, comboWindow);
+    remaining = (remaining - dt).clamp(0.0, comboWindow).toDouble();
     if (remaining == 0) resetCurrent();
   }
 
