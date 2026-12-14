@@ -25,7 +25,7 @@ class ComboTracker {
   }
 
   double get damageMultiplier =>
-      1 + math.min(math.max(hits - 1, 0), maxBonusHits) * bonusPerHit;
+      1.0 + math.min(math.max(hits - 1, 0), maxBonusHits).toDouble() * bonusPerHit;
 
   void update(double dt) {
     if (dt <= 0 || hits == 0) return;
