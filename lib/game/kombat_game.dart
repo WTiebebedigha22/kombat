@@ -194,7 +194,9 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
           practiceHitsLanded++;
         }
         final dealtDamage = previousHealth - player2.health;
-        if (dealtDamage > 0) player1Combo.registerHit(dealtDamage);
+        if (dealtDamage > 0 && !player2.isBlocking) {
+          player1Combo.registerHit(dealtDamage);
+        }
         player1.gainMeter(player2.isBlocking ? 5 : 12);
         hitbox.deactivate();
       }
