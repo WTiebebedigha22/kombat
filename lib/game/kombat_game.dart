@@ -207,6 +207,13 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
         final targetAirborne = player2.position.y > 0.1 ||
             player2.state == FighterState.launched;
+        if (player2.tryParry()) {
+          player1.applyCounterStun();
+          player1.takeDamage(player2.counterDamage);
+          player2.gainMeter(18);
+          hitbox.deactivate();
+          continue;
+        }
         if (!player1Juggle.canAcceptHit(targetAirborne: targetAirborne)) {
           hitbox.deactivate();
           continue;
@@ -243,6 +250,13 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
         final targetAirborne = player1.position.y > 0.1 ||
             player1.state == FighterState.launched;
+        if (player1.tryParry()) {
+          player2.applyCounterStun();
+          player2.takeDamage(player1.counterDamage);
+          player1.gainMeter(18);
+          hitbox.deactivate();
+          continue;
+        }
         if (!player2Juggle.canAcceptHit(targetAirborne: targetAirborne)) {
           hitbox.deactivate();
           continue;
