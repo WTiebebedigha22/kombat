@@ -86,6 +86,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       player1: player1,
       player2: player2,
       player2Human: !rules.cpuControlledPlayerTwo && rules.mode != GameMode.practice,
+      onThrowLanded: recordPracticeThrow,
     );
     if (rules.cpuControlledPlayerTwo) {
       cpu = CombatAi(
