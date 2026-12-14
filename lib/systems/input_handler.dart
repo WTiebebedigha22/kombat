@@ -7,6 +7,7 @@ class InputHandler {
   final FighterComponent player1;
   FighterComponent player2;
   final bool player2Human;
+  final void Function()? onThrowLanded;
 
   static const p1Up = LogicalKeyboardKey.keyW;
   static const p1Down = LogicalKeyboardKey.keyS;
@@ -37,6 +38,7 @@ class InputHandler {
     required this.player1,
     required this.player2,
     this.player2Human = true,
+    this.onThrowLanded,
   });
 
   void update(double dt) {
@@ -52,7 +54,7 @@ class InputHandler {
 
   void _handlePlayer1(double dt) {
     if (_justPressed(p1Throw)) {
-      player1.performThrow(player2);
+      if (player1.performThrow(player2)) onThrowLanded?.call();
     } else if (_justPressed(p1Launcher)) {
       player1.performLauncher();
     } else if (_justPressed(p1Special)) {
