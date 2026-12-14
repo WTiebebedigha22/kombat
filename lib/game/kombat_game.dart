@@ -88,7 +88,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       cpu = CombatAi(
         self: player2,
         opponent: player1,
-        difficulty: rules.difficulty,
+        difficulty: modeProgression.currentDifficulty,
       );
     }
 
@@ -150,7 +150,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         (character) => character.id == modeProgression.currentOpponentId,
       );
       final previousOpponent = player2;
-      await previousOpponent.removeFromParent();
+      previousOpponent.removeFromParent();
 
       player2 = GenericFighter(
         side: FighterSide.right,
