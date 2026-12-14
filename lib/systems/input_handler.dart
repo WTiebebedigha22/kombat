@@ -20,6 +20,7 @@ class InputHandler {
   static const p1Special = LogicalKeyboardKey.keyH;
   static const p1Launcher = LogicalKeyboardKey.keyY;
   static const p1Throw = LogicalKeyboardKey.keyU;
+  static const p1Parry = LogicalKeyboardKey.keyI;
 
   static const p2Up = LogicalKeyboardKey.arrowUp;
   static const p2Down = LogicalKeyboardKey.arrowDown;
@@ -31,6 +32,7 @@ class InputHandler {
   static const p2Special = LogicalKeyboardKey.numpad4;
   static const p2Launcher = LogicalKeyboardKey.numpad6;
   static const p2Throw = LogicalKeyboardKey.numpad5;
+  static const p2Parry = LogicalKeyboardKey.numpad7;
 
   final Set<LogicalKeyboardKey> pressedKeys = {};
   final Set<LogicalKeyboardKey> _virtualKeys = {};
@@ -94,6 +96,7 @@ class InputHandler {
       _activeKeys.contains(key) && !_previousKeys.contains(key);
 
   void _handlePlayer1(double dt) {
+    if (_justPressed(p1Parry)) player1.performParry();
     if (_justPressed(p1Launcher)) {
       player1.performLauncher();
     } else if (_justPressed(p1Special)) {
@@ -120,6 +123,7 @@ class InputHandler {
   }
 
   void _handlePlayer2(double dt) {
+    if (_justPressed(p2Parry)) player2.performParry();
     if (_justPressed(p2Launcher)) {
       player2.performLauncher();
     } else if (_justPressed(p2Special)) {
