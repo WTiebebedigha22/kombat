@@ -92,7 +92,7 @@ class _CombatHudState extends State<CombatHud> {
               const SizedBox(width: 18),
               _healthBar(p2.character.name, p2.health, p2.maxHealth, p2.superMeter.value, reverse: true),
             ]),
-            if (widget.game.player1Combo.isActive)
+            if (widget.game.player1Combo.isActive && widget.game.player1Combo.hits >= 2)
               Container(
                 margin: const EdgeInsets.only(top: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
