@@ -49,6 +49,9 @@ class InputHandler {
       ..addAll(pressedKeys);
   }
 
+  void pressKey(LogicalKeyboardKey key) => pressedKeys.add(key);
+  void releaseKey(LogicalKeyboardKey key) => pressedKeys.remove(key);
+
   bool _justPressed(LogicalKeyboardKey key) =>
       pressedKeys.contains(key) && !_previousKeys.contains(key);
 
