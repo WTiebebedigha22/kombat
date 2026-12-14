@@ -24,7 +24,8 @@ class _TouchControlsState extends State<TouchControls> {
     _timer = Timer.periodic(const Duration(milliseconds: 150), (_) {
       if (!mounted) return;
       try {
-        final ready = widget.game.player1.health >= 0;
+        final ready = widget.game.player1.health >= 0 &&
+            widget.game.inputHandler.pressedKeys.isEmpty;
         if (ready != _ready) setState(() => _ready = ready);
       } on LateInitializationError {
         // Do not expose controls until the fighters and input handler exist.
