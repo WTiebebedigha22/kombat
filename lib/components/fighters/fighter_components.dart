@@ -31,6 +31,20 @@ class FighterComponent extends Component3D {
   /// Hit-confirm cancels remain available briefly after a clean hit.
   bool get canCancelAttack => _cancelWindowRemaining > 0;
 
+  /// Compact live move-state readout for the training frame-data panel.
+  String get debugFrameData {
+    final attack = _pendingAttack;
+    if (attack == null) return '${state.name.toUpperCase()}';
+    final elapsedFrames = (_stateElapsed * 60).floor();
+    final phase = _stateElapsed < attack.startup
+        ? 'STARTUP'
+        : _stateElapsed < attack.startup + attack.active
+            ? 'ACTIVE'
+            : 'RECOVERY';
+    final cancel = canCancelAttack ? '  •  HIT-CANCEL READY' : '';
+    return '${state.name.toUpperCase()}  •  F$elapsedFrames  •  $phase$cancel';
+  }
+
   static const double _punchStartup = 5 / 60;
   static const double _punchActive = 3 / 60;
   static const double _punchRecovery = 12 / 60;
