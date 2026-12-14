@@ -14,6 +14,7 @@ import '../models/character_data.dart';
 import '../systems/combat_ai.dart';
 import '../systems/input_handler.dart';
 import '../systems/combo_tracker.dart';
+import '../systems/combat_rules.dart';
 import 'match_manager.dart';
 import 'mode_progression.dart';
 
@@ -42,6 +43,9 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   double practiceDamageScale = 1.0;
   double _dummyGuardElapsed = 0;
   final ComboTracker player1Combo = ComboTracker();
+  final ComboTracker player2Combo = ComboTracker();
+  final AirJuggleTracker player1Juggle = AirJuggleTracker();
+  final AirJuggleTracker player2Juggle = AirJuggleTracker();
 
   KombatGame({
     GameMode mode = GameMode.versusCpu,
@@ -197,7 +201,24 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     for (final hitbox in player1.hitboxes) {
       final body = player2.bodyHitbox;
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
-        player2.takeDamage(hitbox.damage, launch: hitbox.launches);
+        final targetAirborne = player2.position.y > 0.1 ||
+            player2.state == FighterState.launched;
+        if (!player1Juggle.canAcceptHit(targetAirborne: targetAirborne)) {
+          hitbox.deactivate();
+          continue;
+        }
+        final scaledDamage = CombatRules.scaleComboDamage(
+          hitbox.damage,
+          player1Combo.hits,
+        );
+        player2.takeDamage(
+          scaledDamage,
+          launch: hitbox.launches && !targetAirborne,
+        );
+        player1Juggle.registerHit(
+          targetAirborne: targetAirborne,
+          launches: hitbox.launches && !targetAirborne,
+        );
         final dealtDamage = player2.lastDamageTaken;
         practiceDamageDealt += rules.mode == GameMode.practice ? dealtDamage : 0;
         if (rules.mode == GameMode.practice && dealtDamage > 0 && !player2.isBlocking) {
@@ -214,9 +235,27 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     for (final hitbox in player2.hitboxes) {
       final body = player1.bodyHitbox;
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
-        final previousHealth = player1.health;
-        player1.takeDamage(hitbox.damage, launch: hitbox.launches);
-        if (previousHealth > player1.health && !player1.isBlocking) {
+        final targetAirborne = player1.position.y > 0.1 ||
+            player1.state == FighterState.launched;
+        if (!player2Juggle.canAcceptHit(targetAirborne: targetAirborne)) {
+          hitbox.deactivate();
+          continue;
+        }
+        final scaledDamage = CombatRules.scaleComboDamage(
+          hitbox.damage,
+          player2Combo.hits,
+        );
+        player1.takeDamage(
+          scaledDamage,
+          launch: hitbox.launches && !targetAirborne,
+        );
+        player2Juggle.registerHit(
+          targetAirborne: targetAirborne,
+          launches: hitbox.launches && !targetAirborne,
+        );
+        final dealtDamage = player1.lastDamageTaken;
+        if (dealtDamage > 0 && !player1.isBlocking) {
+          player2Combo.registerHit(dealtDamage);
           player2.confirmAttackHit();
         }
         player2.gainMeter(player1.isBlocking ? 5 : 12);
