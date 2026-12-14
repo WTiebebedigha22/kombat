@@ -190,7 +190,7 @@ class _CombatHudState extends State<CombatHud> {
                       ),
                       if (widget.game.showFrameData)
                         Text(
-                          'P1  ${p1.debugFrameData}\\nP2  ${p2.debugFrameData}',
+                          'P1  ${p1.debugFrameData}\nP2  ${p2.debugFrameData}',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Color(0xFFBCA8FF),
