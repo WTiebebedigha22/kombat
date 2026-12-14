@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import '../components/fighters/fighter_components.dart';
+import 'combat_rules.dart';
 
 /// Keyboard adapter. Attacks are edge-triggered; block and movement are held.
 class InputHandler {
@@ -34,6 +35,10 @@ class InputHandler {
   final Set<LogicalKeyboardKey> pressedKeys = {};
   final Set<LogicalKeyboardKey> _virtualKeys = {};
   final Set<LogicalKeyboardKey> _previousKeys = {};
+  bool _p1ThrowPending = false;
+  bool _p2ThrowPending = false;
+  double _p1ThrowAge = 0;
+  double _p2ThrowAge = 0;
   Set<LogicalKeyboardKey> get _activeKeys => {...pressedKeys, ..._virtualKeys};
 
   InputHandler({
@@ -44,6 +49,37 @@ class InputHandler {
   });
 
   void update(double dt) {
+    if (_justPressed(p1Throw)) {
+      _p1ThrowPending = true;
+      _p1ThrowAge = 0;
+    }
+    if (_justPressed(p2Throw)) {
+      _p2ThrowPending = true;
+      _p2ThrowAge = 0;
+    }
+    if (_p1ThrowPending) _p1ThrowAge += dt;
+    if (_p2ThrowPending) _p2ThrowAge += dt;
+
+    final closeEnoughToTech =
+        (player1.position.x - player2.position.x).abs() <= 1.45;
+    if (_p1ThrowPending &&
+        _p2ThrowPending &&
+        CombatRules.isThrowTech(_p1ThrowAge, _p2ThrowAge) &&
+        closeEnoughToTech) {
+      player1.performThrowTech();
+      player2.performThrowTech();
+      _p1ThrowPending = false;
+      _p2ThrowPending = false;
+    } else {
+      if (_p1ThrowPending && _p1ThrowAge > CombatRules.throwTechWindow) {
+        if (player1.performThrow(player2)) onThrowLanded?.call();
+        _p1ThrowPending = false;
+      }
+      if (_p2ThrowPending && _p2ThrowAge > CombatRules.throwTechWindow) {
+        player2.performThrow(player1);
+        _p2ThrowPending = false;
+      }
+    }
     _handlePlayer1(dt);
     if (player2Human) _handlePlayer2(dt);
     _previousKeys
@@ -58,9 +94,7 @@ class InputHandler {
       _activeKeys.contains(key) && !_previousKeys.contains(key);
 
   void _handlePlayer1(double dt) {
-    if (_justPressed(p1Throw)) {
-      if (player1.performThrow(player2)) onThrowLanded?.call();
-    } else if (_justPressed(p1Launcher)) {
+    if (_justPressed(p1Launcher)) {
       player1.performLauncher();
     } else if (_justPressed(p1Special)) {
       player1.performSpecial();
@@ -86,9 +120,7 @@ class InputHandler {
   }
 
   void _handlePlayer2(double dt) {
-    if (_justPressed(p2Throw)) {
-      player2.performThrow(player1);
-    } else if (_justPressed(p2Launcher)) {
+    if (_justPressed(p2Launcher)) {
       player2.performLauncher();
     } else if (_justPressed(p2Special)) {
       player2.performSpecial();

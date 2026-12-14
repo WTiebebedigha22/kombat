@@ -12,6 +12,7 @@ on:
       - feature/combo-chain-training
       - feature/combo-cancels-hitbox-training
       - feature/advanced-practice-training
+      - feature/advanced-combo-and-juggle-systems
   pull_request:
     branches:
       - master

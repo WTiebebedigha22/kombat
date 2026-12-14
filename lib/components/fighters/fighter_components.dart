@@ -167,6 +167,16 @@ class FighterComponent extends Component3D {
         launches: true,
       );
 
+  /// A simultaneous close-range throw input breaks both attempts without damage.
+  void performThrowTech() {
+    _cancelWindowRemaining = 0;
+    _pendingAttack = null;
+    hitboxes.clear();
+    isBlocking = false;
+    state = FighterState.hit;
+    _stateElapsed = 0;
+  }
+
   /// Close-range throw. Throws bypass guard and cause knockdown recovery.
   bool performThrow(FighterComponent target) {
     if ((_isLocked && !canCancelAttack) || isBlocking || health <= 0 || target.health <= 0 ||
