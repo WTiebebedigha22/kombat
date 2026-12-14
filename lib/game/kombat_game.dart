@@ -143,6 +143,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
 
   Future<void> _handleMatchEnd() async {
     _handlingMatchEnd = true;
+    player1Combo.resetCurrent();
     try {
       if (rules.mode == GameMode.practice) {
         player1.resetForRound(x: -3);
