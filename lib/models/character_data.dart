@@ -1,3 +1,4 @@
+import '../components/fighters/fighter_state.dart';
 import 'move.dart';
 
 class CharacterData {
