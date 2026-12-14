@@ -137,6 +137,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   void update(double dt) {
     super.update(dt);
     player1Combo.update(dt);
+    player2Combo.update(dt);
     if (matchManager.state == MatchState.fighting) {
       modeProgression.update(
         Duration(microseconds: (dt * Duration.microsecondsPerSecond).round()),
@@ -159,6 +160,9 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   Future<void> _handleMatchEnd() async {
     _handlingMatchEnd = true;
     player1Combo.resetCurrent();
+    player2Combo.resetCurrent();
+    player1Juggle.reset();
+    player2Juggle.reset();
     try {
       if (rules.mode == GameMode.practice) {
         player1.resetForRound(x: -3);
@@ -294,6 +298,9 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     player2.incomingDamageMultiplier = practiceDamageScale;
     _dummyGuardElapsed = 0;
     player1Combo.resetCurrent();
+    player2Combo.resetCurrent();
+    player1Juggle.reset();
+    player2Juggle.reset();
   }
 
   void clearPracticeStats() {
@@ -302,6 +309,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     practiceHitsLanded = 0;
     practiceThrowsLanded = 0;
     player1Combo.reset();
+    player2Combo.reset();
   }
 
   void recordPracticeThrow() {
