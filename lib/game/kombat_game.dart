@@ -103,6 +103,15 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       player2: player2,
       player2Human: !rules.cpuControlledPlayerTwo && rules.mode != GameMode.practice,
       onThrowLanded: recordPracticeThrow,
+      onAirRecovery: (side) {
+        if (side == FighterSide.left) {
+          player1Juggle.reset();
+          player1Combo.resetCurrent();
+        } else {
+          player2Juggle.reset();
+          player2Combo.resetCurrent();
+        }
+      },
     );
     if (rules.cpuControlledPlayerTwo) {
       cpu = CombatAi(
@@ -207,6 +216,10 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
         final targetAirborne = player2.position.y > 0.1 ||
             player2.state == FighterState.launched;
+        if (player2.isAirRecovering) {
+          hitbox.deactivate();
+          continue;
+        }
         if (player2.tryParry()) {
           player1.applyCounterStun();
           player1.takeDamage(player2.counterDamage);
@@ -250,6 +263,10 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
         final targetAirborne = player1.position.y > 0.1 ||
             player1.state == FighterState.launched;
+        if (player1.isAirRecovering) {
+          hitbox.deactivate();
+          continue;
+        }
         if (player1.tryParry()) {
           player2.applyCounterStun();
           player2.takeDamage(player1.counterDamage);
@@ -324,6 +341,13 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     practiceThrowsLanded = 0;
     player1Combo.reset();
     player2Combo.reset();
+  }
+
+  bool performPlayer1AirRecovery() {
+    if (!player1.performAirRecovery()) return false;
+    player1Juggle.reset();
+    player1Combo.resetCurrent();
+    return true;
   }
 
   void recordPracticeThrow() {

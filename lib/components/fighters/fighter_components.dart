@@ -34,12 +34,32 @@ class FighterComponent extends Component3D {
   double _stateElapsed = 0;
   double _jumpElapsed = 0;
   double _airborneElapsed = 0;
+  bool _airRecoveryUsed = false;
+  bool isAirRecovering = false;
   double _recoveryElapsed = 0;
   bool _attackHitboxSpawned = false;
   double _cancelWindowRemaining = 0;
 
   /// Hit-confirm cancels remain available briefly after a clean hit.
   bool get canCancelAttack => _cancelWindowRemaining > 0;
+
+  /// Air-tech is available only during the early portion of a launch.
+  bool get canAirRecover => state == FighterState.launched &&
+      !_airRecoveryUsed && _airborneElapsed <= 0.48;
+
+  bool performAirRecovery() {
+    if (!canAirRecover || health <= 0) return false;
+    _airRecoveryUsed = true;
+    isAirRecovering = true;
+    position.y = 0;
+    position.x = (position.x + (facingRight ? -0.45 : 0.45))
+        .clamp(-8.0, 8.0);
+    _airborneElapsed = 0;
+    _recoveryElapsed = 0;
+    _stateElapsed = 0;
+    state = FighterState.recovering;
+    return true;
+  }
 
   /// Compact live move-state readout for the training frame-data panel.
   String get debugFrameData {
@@ -287,6 +307,10 @@ class FighterComponent extends Component3D {
     lastDamageTaken = 0;
     if (health <= 0) return;
     _parryRemaining = 0;
+    if (launch) {
+      _airRecoveryUsed = false;
+      isAirRecovering = false;
+    }
     final scaledDamage = damage * incomingDamageMultiplier.clamp(0.0, 5.0).toDouble();
     final actualDamage = isBlocking && !knockdown ? scaledDamage * 0.2 : scaledDamage;
     lastDamageTaken = actualDamage;
@@ -322,6 +346,8 @@ class FighterComponent extends Component3D {
     _cancelWindowRemaining = 0;
     _parryRemaining = 0;
     _parryCooldownRemaining = 0;
+    _airRecoveryUsed = false;
+    isAirRecovering = false;
     hitboxes.clear();
   }
 
@@ -371,6 +397,7 @@ class FighterComponent extends Component3D {
     } else if (state == FighterState.recovering && health > 0) {
       _recoveryElapsed += dt;
       if (_recoveryElapsed >= 0.28) {
+        isAirRecovering = false;
         state = FighterState.idle;
         _stateElapsed = 0;
       }

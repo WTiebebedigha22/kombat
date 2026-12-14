@@ -70,3 +70,7 @@ The roster will represent distinct traditions rather than treating Africa as one
 ### Character combat profiles and defensive play
 
 The current roster has individual punch/kick startup tuning, parry-window duration and counter-punish damage. Parry is a short timing action (Player 1: **I**, Player 2: **Numpad 7**, or the mobile **PARRY** control). A successful parry interrupts the incoming attacker, deals the defender's character-tuned counter damage and grants meter. The CPU can attempt parries based on difficulty and converts confirmed hits into combo enders when its cancel window is open.
+
+### Air recovery / air tech
+
+A launched fighter can spend one recovery per launch by pressing **S** (Player 1) or **Down Arrow** (Player 2) during the early launch window. The air tech snaps the fighter back to the arena floor with a short recovery animation, resets that fighter's active combo and juggle tracking, and prevents an immediate hit during the recovery animation. The mobile **AIR TECH** control provides the same action. Missing the timing window leaves the normal launch and knockdown sequence unchanged.
