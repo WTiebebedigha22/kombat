@@ -65,12 +65,28 @@ class CombatAi {
 
     if (threat && distance < 2.1 &&
         (difficulty == AiDifficulty.champion || _random.nextDouble() < 0.7)) {
-      self.block();
+      if (_random.nextDouble() < (difficulty == AiDifficulty.champion ? 0.62 : 0.28)) {
+        self.performParry();
+      } else {
+        self.block();
+      }
       _actionCooldown = 0.24;
       return;
     }
     self.unblock();
     if (_actionCooldown > 0) return;
+
+    if (self.canCancelAttack && distance < self.specialRange + 0.35) {
+      if (self.superMeter.canSpend(self.specialMeterCost) && self.performSpecial()) {
+        _actionCooldown = difficulty == AiDifficulty.champion ? 0.72 : 0.95;
+        return;
+      }
+      if (distance < 1.8 && _random.nextDouble() < _aggression) {
+        self.performKick();
+        _actionCooldown = 0.55;
+        return;
+      }
+    }
 
     if (self.superMeter.canSpend(self.specialMeterCost) &&
         distance < self.specialRange + 0.5 &&
