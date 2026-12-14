@@ -75,7 +75,7 @@ const Map<String, List<CharacterComboRoute>> characterComboRoutes = {
   ],
   'zulu-warrior': [
     CharacterComboRoute(name: 'Shield Advance', inputs: ['PUNCH', 'KICK', 'LAUNCHER'], note: 'Build pressure before the launch.'),
-    CharacterComboRoute(name: 'Warrior's Answer', inputs: ['KICK', 'SPECIAL'], note: 'A compact, high-damage punish.'),
+    CharacterComboRoute(name: "Warrior's Answer", inputs: ['KICK', 'SPECIAL'], note: 'A compact, high-damage punish.'),
   ],
   'african-king': [
     CharacterComboRoute(name: 'Royal Sequence', inputs: ['PUNCH', 'PUNCH', 'KICK', 'SPECIAL'], note: 'Balanced confirm into Royal Decree.'),
