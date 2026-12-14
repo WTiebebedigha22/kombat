@@ -9,6 +9,7 @@ on:
       - feature/fighter-animation-combat-final
       - feature/blender-rigging-pipeline
       - feature/grappling-launchers-practice
+      - feature/combo-chain-training
   pull_request:
     branches:
       - master

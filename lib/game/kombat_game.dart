@@ -13,6 +13,7 @@ import '../models/arena_data.dart';
 import '../models/character_data.dart';
 import '../systems/combat_ai.dart';
 import '../systems/input_handler.dart';
+import '../systems/combo_tracker.dart';
 import 'match_manager.dart';
 import 'mode_progression.dart';
 
@@ -32,6 +33,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   double practiceDamageDealt = 0;
   int practiceHitsLanded = 0;
   int practiceThrowsLanded = 0;
+  final ComboTracker player1Combo = ComboTracker();
 
   KombatGame({
     GameMode mode = GameMode.versusCpu,
@@ -120,6 +122,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   @override
   void update(double dt) {
     super.update(dt);
+    player1Combo.update(dt);
     if (matchManager.state == MatchState.fighting) {
       modeProgression.update(
         Duration(microseconds: (dt * Duration.microsecondsPerSecond).round()),
@@ -140,6 +143,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
 
   Future<void> _handleMatchEnd() async {
     _handlingMatchEnd = true;
+    player1Combo.resetCurrent();
     try {
       if (rules.mode == GameMode.practice) {
         player1.resetForRound(x: -3);
@@ -189,6 +193,10 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
             : 0;
         if (rules.mode == GameMode.practice && previousHealth > player2.health) {
           practiceHitsLanded++;
+        }
+        final dealtDamage = previousHealth - player2.health;
+        if (dealtDamage > 0 && !player2.isBlocking) {
+          player1Combo.registerHit(dealtDamage);
         }
         player1.gainMeter(player2.isBlocking ? 5 : 12);
         hitbox.deactivate();

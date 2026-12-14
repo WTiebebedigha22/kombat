@@ -92,6 +92,48 @@ class _CombatHudState extends State<CombatHud> {
               const SizedBox(width: 18),
               _healthBar(p2.character.name, p2.health, p2.maxHealth, p2.superMeter.value, reverse: true),
             ]),
+            if (widget.game.player1Combo.isActive && widget.game.player1Combo.hits >= 2)
+              Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0xE51A1422),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFF9D7BFF)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${widget.game.player1Combo.hits} HIT COMBO',
+                      style: const TextStyle(
+                        color: Color(0xFFE7B15B),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                    Text(
+                      '${widget.game.player1Combo.damage.toStringAsFixed(0)} DAMAGE  •  BEST ${widget.game.player1Combo.bestCombo}',
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 9,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    SizedBox(
+                      width: 120,
+                      child: LinearProgressIndicator(
+                        value: widget.game.player1Combo.progress,
+                        minHeight: 3,
+                        backgroundColor: const Color(0xFF393044),
+                        color: const Color(0xFF9D7BFF),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             if (practice)
               Align(
                 alignment: Alignment.center,
