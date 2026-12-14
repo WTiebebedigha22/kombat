@@ -7,6 +7,7 @@ enum FighterState {
   walking,
   punching,
   kicking,
+  special,
   blocking,
   hit,
   knockedDown,
