@@ -3,7 +3,7 @@ import '../models/game_mode.dart';
 enum ModeSessionStatus { ready, active, completed, failed }
 
 /// Tracks mode-specific progression independently of character assets and
-/// rendering. The game layer reports round outcomes; this class owns the
+/// rendering. The game layer reports match outcomes; this class owns the
 /// session rules and can therefore be tested deterministically.
 class ModeProgression {
   final GameMode mode;
@@ -37,11 +37,11 @@ class ModeProgression {
 
   int get opponentsDefeated => roundsWon;
 
-  /// Arcade opponents become progressively harder, capped at champion.
+  /// Arcade and Survival both ramp CPU difficulty as the run progresses.
   AiDifficulty get currentDifficulty {
-    if (mode != GameMode.arcade) return AiDifficulty.adept;
-    if (opponentIndex >= 4) return AiDifficulty.champion;
-    if (opponentIndex >= 2) return AiDifficulty.adept;
+    final progress = mode == GameMode.survival ? survivalStreak : opponentIndex;
+    if (progress >= 4) return AiDifficulty.champion;
+    if (progress >= 2) return AiDifficulty.adept;
     return AiDifficulty.novice;
   }
 
@@ -69,7 +69,7 @@ class ModeProgression {
     }
   }
 
-  /// Reports the outcome of one completed fight.
+  /// Reports the outcome of one completed match.
   void completeRound({required bool playerWon}) {
     if (status != ModeSessionStatus.active) return;
 
@@ -94,9 +94,6 @@ class ModeProgression {
           status = ModeSessionStatus.completed;
         }
       case GameMode.survival:
-        // Survival is endless: cycle the available roster while preserving
-        // the streak. The presentation layer can increase difficulty using
-        // survivalStreak without needing additional character assets.
         opponentIndex = (opponentIndex + 1) % opponentIds.length;
       case GameMode.versusCpu:
       case GameMode.localVersus:
