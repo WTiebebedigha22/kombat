@@ -16,6 +16,8 @@ class InputHandler {
   static const p1Kick = LogicalKeyboardKey.keyK;
   static const p1Block = LogicalKeyboardKey.keyL;
   static const p1Special = LogicalKeyboardKey.keyH;
+  static const p1Launcher = LogicalKeyboardKey.keyY;
+  static const p1Throw = LogicalKeyboardKey.keyU;
 
   static const p2Up = LogicalKeyboardKey.arrowUp;
   static const p2Down = LogicalKeyboardKey.arrowDown;
@@ -25,6 +27,8 @@ class InputHandler {
   static const p2Kick = LogicalKeyboardKey.numpad2;
   static const p2Block = LogicalKeyboardKey.numpad3;
   static const p2Special = LogicalKeyboardKey.numpad4;
+  static const p2Launcher = LogicalKeyboardKey.numpad6;
+  static const p2Throw = LogicalKeyboardKey.numpad5;
 
   final Set<LogicalKeyboardKey> pressedKeys = {};
   final Set<LogicalKeyboardKey> _previousKeys = {};
@@ -47,7 +51,11 @@ class InputHandler {
       pressedKeys.contains(key) && !_previousKeys.contains(key);
 
   void _handlePlayer1(double dt) {
-    if (_justPressed(p1Special)) {
+    if (_justPressed(p1Throw)) {
+      player1.performThrow(player2);
+    } else if (_justPressed(p1Launcher)) {
+      player1.performLauncher();
+    } else if (_justPressed(p1Special)) {
       player1.performSpecial();
     } else if (_justPressed(p1Punch)) {
       player1.performPunch();
@@ -71,7 +79,11 @@ class InputHandler {
   }
 
   void _handlePlayer2(double dt) {
-    if (_justPressed(p2Special)) {
+    if (_justPressed(p2Throw)) {
+      player2.performThrow(player1);
+    } else if (_justPressed(p2Launcher)) {
+      player2.performLauncher();
+    } else if (_justPressed(p2Special)) {
       player2.performSpecial();
     } else if (_justPressed(p2Punch)) {
       player2.performPunch();
