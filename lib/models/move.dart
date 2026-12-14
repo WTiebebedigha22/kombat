@@ -9,8 +9,12 @@ class Move {
   final double recoveryFrames;
   final double range;
   final bool isSpecial;
+  final double hitboxHeight;
+  final double verticalOffset;
+  final bool launches;
+  final double meterCost;
   
-  Move({
+  const Move({
     required this.name,
     required this.state,
     required this.damage,
@@ -19,5 +23,9 @@ class Move {
     required this.recoveryFrames,
     required this.range,
     this.isSpecial = false,
+    this.hitboxHeight = 0.85,
+    this.verticalOffset = 0.9,
+    this.launches = false,
+    this.meterCost = 50,
   });
 }
