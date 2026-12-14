@@ -6,6 +6,7 @@ import '../models/character_data.dart';
 import 'package:flame/game.dart';
 import '../widgets/combat_hud.dart';
 import '../widgets/touch_controls.dart';
+import '../widgets/hitbox_debug_overlay.dart';
 
 class ModeSelectScreen extends StatefulWidget {
   const ModeSelectScreen({super.key});
@@ -154,6 +155,7 @@ class FightScreen extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             GameWidget(game: game),
+            Positioned.fill(child: HitboxDebugOverlay(game: game)),
             IgnorePointer(child: CombatHud(game: game)),
             Positioned(left: 0, right: 0, bottom: 0, child: TouchControls(game: game)),
           ],
