@@ -23,6 +23,8 @@ class FighterComponent extends Component3D {
 
   double _stateElapsed = 0;
   double _jumpElapsed = 0;
+  double _airborneElapsed = 0;
+  double _recoveryElapsed = 0;
   bool _attackHitboxSpawned = false;
 
   static const double _punchStartup = 5 / 60;
@@ -35,6 +37,10 @@ class FighterComponent extends Component3D {
   static const double _specialActive = 6 / 60;
   static const double _specialRecovery = 30 / 60;
   static const double _jumpDuration = 0.55;
+  static const double _launcherStartup = 10 / 60;
+  static const double _launcherActive = 5 / 60;
+  static const double _launcherRecovery = 24 / 60;
+  static const double _throwRange = 1.45;
 
   FighterComponent({required this.side}) {
     facingRight = side == FighterSide.left;
@@ -58,6 +64,11 @@ class FighterComponent extends Component3D {
       state == FighterState.punching ||
       state == FighterState.kicking ||
       state == FighterState.special ||
+      state == FighterState.launching ||
+      state == FighterState.throwing ||
+      state == FighterState.launched ||
+      state == FighterState.knockedDown ||
+      state == FighterState.recovering ||
       state == FighterState.jumping;
 
   void moveForward([double dt = 1 / 60]) {
@@ -124,6 +135,35 @@ class FighterComponent extends Component3D {
     return true;
   }
 
+  /// A slower, high-reaching strike that launches an opponent on hit.
+  void performLauncher() => _startAttack(
+        state: FighterState.launching,
+        damage: kickDamage * 1.15,
+        startup: _launcherStartup,
+        active: _launcherActive,
+        recovery: _launcherRecovery,
+        offset: Vector3(facingRight ? 1.0 : -1.0, 0.75, 0),
+        size: Vector3(1.0, 1.15, 0.75),
+        launches: true,
+      );
+
+  /// Close-range throw. Throws bypass guard and cause knockdown recovery.
+  bool performThrow(FighterComponent target) {
+    if (_isLocked || isBlocking || health <= 0 || target.health <= 0 ||
+        (target.position.x - position.x).abs() > _throwRange ||
+        target.state == FighterState.knockedDown ||
+        target.state == FighterState.launched ||
+        target.state == FighterState.recovering) {
+      return false;
+    }
+    state = FighterState.throwing;
+    _stateElapsed = 0;
+    target.takeDamage(kickDamage * 1.35, knockdown: true);
+    target.position.x = (target.position.x + (facingRight ? 0.65 : -0.65))
+        .clamp(-8.0, 8.0);
+    return true;
+  }
+
   void gainMeter(double amount) => superMeter.add(amount);
 
   void _startAttack({
@@ -134,6 +174,7 @@ class FighterComponent extends Component3D {
     required double recovery,
     required Vector3 offset,
     required Vector3 size,
+    bool launches = false,
   }) {
     if (_isLocked || isBlocking || health <= 0) return;
     this.state = state;
@@ -146,6 +187,7 @@ class FighterComponent extends Component3D {
       recovery: recovery,
       offset: offset,
       size: size,
+      launches: launches,
     );
   }
 
@@ -162,13 +204,15 @@ class FighterComponent extends Component3D {
     if (state == FighterState.blocking) state = FighterState.idle;
   }
 
-  void takeDamage(double damage) {
+  void takeDamage(double damage, {bool launch = false, bool knockdown = false}) {
     if (health <= 0) return;
     final actualDamage = isBlocking ? damage * 0.2 : damage;
     health = (health - actualDamage).clamp(0.0, maxHealth);
     if (!isBlocking) {
-      state = health <= 0 ? FighterState.knockedDown : FighterState.hit;
+      state = health <= 0 ? FighterState.knockedDown : launch ? FighterState.launched : knockdown ? FighterState.knockedDown : FighterState.hit;
       _stateElapsed = 0;
+      _airborneElapsed = 0;
+      _recoveryElapsed = 0;
       _pendingAttack = null;
       hitboxes.clear();
       position.x = (position.x + (facingRight ? -0.3 : 0.3))
@@ -183,6 +227,9 @@ class FighterComponent extends Component3D {
     isBlocking = false;
     _stateElapsed = 0;
     _jumpElapsed = 0;
+    _airborneElapsed = 0;
+    _recoveryElapsed = 0;
+    superMeter.reset();
     _pendingAttack = null;
     _attackHitboxSpawned = false;
     hitboxes.clear();
@@ -203,6 +250,30 @@ class FighterComponent extends Component3D {
         state = FighterState.idle;
         _stateElapsed = 0;
       }
+    } else if (state == FighterState.launched) {
+      _airborneElapsed += dt;
+      final progress = (_airborneElapsed / 0.62).clamp(0.0, 1.0);
+      position.y = 1.8 * 4 * progress * (1 - progress);
+      if (_airborneElapsed >= 0.62) {
+        position.y = 0;
+        state = FighterState.knockedDown;
+        _recoveryElapsed = 0;
+      }
+    } else if (state == FighterState.knockedDown && health > 0) {
+      _recoveryElapsed += dt;
+      if (_recoveryElapsed >= 0.72) {
+        state = FighterState.recovering;
+        _recoveryElapsed = 0;
+      }
+    } else if (state == FighterState.recovering && health > 0) {
+      _recoveryElapsed += dt;
+      if (_recoveryElapsed >= 0.28) {
+        state = FighterState.idle;
+        _stateElapsed = 0;
+      }
+    } else if (state == FighterState.throwing && _stateElapsed >= 0.42) {
+      state = FighterState.idle;
+      _stateElapsed = 0;
     } else if (state == FighterState.hit && _stateElapsed >= 0.2) {
       state = FighterState.idle;
       _stateElapsed = 0;
@@ -232,6 +303,7 @@ class FighterComponent extends Component3D {
         damage: attack.damage,
         activeDuration: attack.active,
         owner: this,
+        launches: attack.launches,
       ));
     }
     if (_stateElapsed >= attack.startup + attack.active + attack.recovery) {
@@ -250,6 +322,7 @@ class _PendingAttack {
   final double recovery;
   final Vector3 offset;
   final Vector3 size;
+  final bool launches;
   const _PendingAttack({
     required this.damage,
     required this.startup,
@@ -257,5 +330,6 @@ class _PendingAttack {
     required this.recovery,
     required this.offset,
     required this.size,
+    this.launches = false,
   });
 }
