@@ -70,3 +70,7 @@ The roster will represent distinct traditions rather than treating Africa as one
 ### Character combat profiles and defensive play
 
 The current roster has individual punch/kick startup tuning, parry-window duration and counter-punish damage. Parry is a short timing action (Player 1: **I**, Player 2: **Numpad 7**, or the mobile **PARRY** control). A successful parry interrupts the incoming attacker, deals the defender's character-tuned counter damage and grants meter. The CPU can attempt parries based on difficulty and converts confirmed hits into combo enders when its cancel window is open.
+
+### Character signature specials
+
+Each roster fighter now has an authored special-move profile rather than sharing one generic special frame-data preset. Profiles define startup, active and recovery frames, hitbox reach and height, meter cost, damage, vertical placement, and whether a clean hit launches. Horus and the Maasai Warrior favor quicker reach; Anubis, the Zulu Warrior and the Pharaoh trade longer startup for heavier launch-capable hits; the Royal Champion uses a wider balanced staff sweep. The profiles are data-driven and remain independent of the replacement GLB models.
