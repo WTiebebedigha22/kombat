@@ -11,6 +11,7 @@ on:
       - feature/grappling-launchers-practice
       - feature/combo-chain-training
       - feature/combo-cancels-hitbox-training
+      - feature/advanced-practice-training
   pull_request:
     branches:
       - master
