@@ -15,6 +15,7 @@ import '../systems/combat_ai.dart';
 import '../systems/input_handler.dart';
 import '../systems/combo_tracker.dart';
 import '../systems/combat_rules.dart';
+import '../systems/arena_hazard_controller.dart';
 import 'match_manager.dart';
 import 'mode_progression.dart';
 
@@ -28,6 +29,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   late GenericFighter player1;
   late GenericFighter player2;
   late ArenaComponent arena;
+  late ArenaHazardController arenaHazards;
   late MatchManager matchManager;
   late InputHandler inputHandler;
   late ModeProgression modeProgression;
@@ -62,6 +64,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       orElse: () => arenas.first,
     );
     arena = ArenaComponent(arena: selectedArena);
+    arenaHazards = ArenaHazardController(arena: selectedArena);
     await add(arena);
 
     final isLadderMode = rules.mode == GameMode.arcade ||
@@ -152,6 +155,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         Duration(microseconds: (dt * Duration.microsecondsPerSecond).round()),
       );
       inputHandler.update(dt);
+      arenaHazards.update(dt);
+      _applyArenaHazards();
       if (rules.mode == GameMode.practice) _updatePracticeDummy(dt);
       cpu?.update(dt);
       if (modeProgression.status == ModeSessionStatus.failed &&
@@ -302,6 +307,21 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       }
     }
   }
+
+  void _applyArenaHazards() {
+    if (player1.position.y <= 0.2 && arenaHazards.tryHit('player1', player1.position.x)) {
+      player1.takeDamage(ArenaHazardController.damage);
+      player1Combo.resetCurrent();
+      player1Juggle.reset();
+    }
+    if (player2.position.y <= 0.2 && arenaHazards.tryHit('player2', player2.position.x)) {
+      player2.takeDamage(ArenaHazardController.damage);
+      player2Combo.resetCurrent();
+      player2Juggle.reset();
+    }
+  }
+
+  String get arenaHazardStatus => arenaHazards.statusLabel;
 
   void _updatePracticeDummy(double dt) {
     _dummyGuardElapsed += dt;
