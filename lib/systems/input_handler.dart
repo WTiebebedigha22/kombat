@@ -32,7 +32,9 @@ class InputHandler {
   static const p2Throw = LogicalKeyboardKey.numpad5;
 
   final Set<LogicalKeyboardKey> pressedKeys = {};
+  final Set<LogicalKeyboardKey> _virtualKeys = {};
   final Set<LogicalKeyboardKey> _previousKeys = {};
+  Set<LogicalKeyboardKey> get _activeKeys => {...pressedKeys, ..._virtualKeys};
 
   InputHandler({
     required this.player1,
@@ -46,14 +48,14 @@ class InputHandler {
     if (player2Human) _handlePlayer2(dt);
     _previousKeys
       ..clear()
-      ..addAll(pressedKeys);
+      ..addAll(_activeKeys);
   }
 
-  void pressKey(LogicalKeyboardKey key) => pressedKeys.add(key);
-  void releaseKey(LogicalKeyboardKey key) => pressedKeys.remove(key);
+  void pressKey(LogicalKeyboardKey key) => _virtualKeys.add(key);
+  void releaseKey(LogicalKeyboardKey key) => _virtualKeys.remove(key);
 
   bool _justPressed(LogicalKeyboardKey key) =>
-      pressedKeys.contains(key) && !_previousKeys.contains(key);
+      _activeKeys.contains(key) && !_previousKeys.contains(key);
 
   void _handlePlayer1(double dt) {
     if (_justPressed(p1Throw)) {
@@ -67,16 +69,16 @@ class InputHandler {
     } else if (_justPressed(p1Kick)) {
       player1.performKick();
     }
-    if (pressedKeys.contains(p1Block)) {
+    if (_activeKeys.contains(p1Block)) {
       player1.block();
     } else {
       player1.unblock();
     }
-    if (pressedKeys.contains(p1Up)) {
+    if (_activeKeys.contains(p1Up)) {
       if (!_previousKeys.contains(p1Up)) player1.jump();
-    } else if (pressedKeys.contains(p1Right)) {
+    } else if (_activeKeys.contains(p1Right)) {
       player1.moveForward(dt);
-    } else if (pressedKeys.contains(p1Left)) {
+    } else if (_activeKeys.contains(p1Left)) {
       player1.moveBackward(dt);
     } else {
       player1.stopMoving();
@@ -95,16 +97,16 @@ class InputHandler {
     } else if (_justPressed(p2Kick)) {
       player2.performKick();
     }
-    if (pressedKeys.contains(p2Block)) {
+    if (_activeKeys.contains(p2Block)) {
       player2.block();
     } else {
       player2.unblock();
     }
-    if (pressedKeys.contains(p2Up)) {
+    if (_activeKeys.contains(p2Up)) {
       if (!_previousKeys.contains(p2Up)) player2.jump();
-    } else if (pressedKeys.contains(p2Right)) {
+    } else if (_activeKeys.contains(p2Right)) {
       player2.moveBackward(dt);
-    } else if (pressedKeys.contains(p2Left)) {
+    } else if (_activeKeys.contains(p2Left)) {
       player2.moveForward(dt);
     } else {
       player2.stopMoving();
