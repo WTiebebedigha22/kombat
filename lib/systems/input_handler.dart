@@ -7,6 +7,7 @@ class InputHandler {
   final FighterComponent player1;
   FighterComponent player2;
   final bool player2Human;
+  final void Function()? onThrowLanded;
 
   static const p1Up = LogicalKeyboardKey.keyW;
   static const p1Down = LogicalKeyboardKey.keyS;
@@ -16,6 +17,8 @@ class InputHandler {
   static const p1Kick = LogicalKeyboardKey.keyK;
   static const p1Block = LogicalKeyboardKey.keyL;
   static const p1Special = LogicalKeyboardKey.keyH;
+  static const p1Launcher = LogicalKeyboardKey.keyY;
+  static const p1Throw = LogicalKeyboardKey.keyU;
 
   static const p2Up = LogicalKeyboardKey.arrowUp;
   static const p2Down = LogicalKeyboardKey.arrowDown;
@@ -25,14 +28,19 @@ class InputHandler {
   static const p2Kick = LogicalKeyboardKey.numpad2;
   static const p2Block = LogicalKeyboardKey.numpad3;
   static const p2Special = LogicalKeyboardKey.numpad4;
+  static const p2Launcher = LogicalKeyboardKey.numpad6;
+  static const p2Throw = LogicalKeyboardKey.numpad5;
 
   final Set<LogicalKeyboardKey> pressedKeys = {};
+  final Set<LogicalKeyboardKey> _virtualKeys = {};
   final Set<LogicalKeyboardKey> _previousKeys = {};
+  Set<LogicalKeyboardKey> get _activeKeys => {...pressedKeys, ..._virtualKeys};
 
   InputHandler({
     required this.player1,
     required this.player2,
     this.player2Human = true,
+    this.onThrowLanded,
   });
 
   void update(double dt) {
@@ -40,30 +48,37 @@ class InputHandler {
     if (player2Human) _handlePlayer2(dt);
     _previousKeys
       ..clear()
-      ..addAll(pressedKeys);
+      ..addAll(_activeKeys);
   }
 
+  void pressKey(LogicalKeyboardKey key) => _virtualKeys.add(key);
+  void releaseKey(LogicalKeyboardKey key) => _virtualKeys.remove(key);
+
   bool _justPressed(LogicalKeyboardKey key) =>
-      pressedKeys.contains(key) && !_previousKeys.contains(key);
+      _activeKeys.contains(key) && !_previousKeys.contains(key);
 
   void _handlePlayer1(double dt) {
-    if (_justPressed(p1Special)) {
+    if (_justPressed(p1Throw)) {
+      if (player1.performThrow(player2)) onThrowLanded?.call();
+    } else if (_justPressed(p1Launcher)) {
+      player1.performLauncher();
+    } else if (_justPressed(p1Special)) {
       player1.performSpecial();
     } else if (_justPressed(p1Punch)) {
       player1.performPunch();
     } else if (_justPressed(p1Kick)) {
       player1.performKick();
     }
-    if (pressedKeys.contains(p1Block)) {
+    if (_activeKeys.contains(p1Block)) {
       player1.block();
     } else {
       player1.unblock();
     }
-    if (pressedKeys.contains(p1Up)) {
+    if (_activeKeys.contains(p1Up)) {
       if (!_previousKeys.contains(p1Up)) player1.jump();
-    } else if (pressedKeys.contains(p1Right)) {
+    } else if (_activeKeys.contains(p1Right)) {
       player1.moveForward(dt);
-    } else if (pressedKeys.contains(p1Left)) {
+    } else if (_activeKeys.contains(p1Left)) {
       player1.moveBackward(dt);
     } else {
       player1.stopMoving();
@@ -71,23 +86,27 @@ class InputHandler {
   }
 
   void _handlePlayer2(double dt) {
-    if (_justPressed(p2Special)) {
+    if (_justPressed(p2Throw)) {
+      player2.performThrow(player1);
+    } else if (_justPressed(p2Launcher)) {
+      player2.performLauncher();
+    } else if (_justPressed(p2Special)) {
       player2.performSpecial();
     } else if (_justPressed(p2Punch)) {
       player2.performPunch();
     } else if (_justPressed(p2Kick)) {
       player2.performKick();
     }
-    if (pressedKeys.contains(p2Block)) {
+    if (_activeKeys.contains(p2Block)) {
       player2.block();
     } else {
       player2.unblock();
     }
-    if (pressedKeys.contains(p2Up)) {
+    if (_activeKeys.contains(p2Up)) {
       if (!_previousKeys.contains(p2Up)) player2.jump();
-    } else if (pressedKeys.contains(p2Right)) {
+    } else if (_activeKeys.contains(p2Right)) {
       player2.moveBackward(dt);
-    } else if (pressedKeys.contains(p2Left)) {
+    } else if (_activeKeys.contains(p2Left)) {
       player2.moveForward(dt);
     } else {
       player2.stopMoving();

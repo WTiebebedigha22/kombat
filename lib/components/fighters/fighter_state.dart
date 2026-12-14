@@ -8,6 +8,10 @@ enum FighterState {
   punching,
   kicking,
   special,
+  launching,
+  throwing,
+  launched,
+  recovering,
   blocking,
   hit,
   knockedDown,
@@ -25,6 +29,7 @@ class Hitbox {
   double elapsedTime = 0;
   bool isActive = true;
   final FighterComponent owner;
+  final bool launches;
 
   Hitbox({
     required this.position,
@@ -33,6 +38,7 @@ class Hitbox {
     required this.damage,
     required this.activeDuration,
     required this.owner,
+    this.launches = false,
   }) : localOffset = localOffset ?? Vector3.zero();
 
   bool intersects(Hitbox other) {

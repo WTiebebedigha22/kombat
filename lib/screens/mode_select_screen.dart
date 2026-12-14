@@ -4,6 +4,8 @@ import '../models/game_mode.dart';
 import '../models/arena_data.dart';
 import '../models/character_data.dart';
 import 'package:flame/game.dart';
+import '../widgets/combat_hud.dart';
+import '../widgets/touch_controls.dart';
 
 class ModeSelectScreen extends StatefulWidget {
   const ModeSelectScreen({super.key});
@@ -140,7 +142,23 @@ class FightScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(title: Text(title), backgroundColor: const Color(0xFF15131A)),
-      body: GameWidget(game: KombatGame(mode: mode, difficulty: difficulty, arenaId: arenaId, player1CharacterId: player1CharacterId, player2CharacterId: player2CharacterId)),
+      body: Builder(builder: (context) {
+        final game = KombatGame(
+          mode: mode,
+          difficulty: difficulty,
+          arenaId: arenaId,
+          player1CharacterId: player1CharacterId,
+          player2CharacterId: player2CharacterId,
+        );
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            GameWidget(game: game),
+            IgnorePointer(child: CombatHud(game: game)),
+            Positioned(left: 0, right: 0, bottom: 0, child: TouchControls(game: game)),
+          ],
+        );
+      }),
     );
   }
 }

@@ -51,7 +51,7 @@ class GenericFighter extends FighterComponent {
     elapsedTime += dt;
     if (state == FighterState.idle && _modelComponent?.animationNames.isEmpty != false) {
       position.y = 0.1 * sin(elapsedTime * 2);
-    } else if (state != FighterState.jumping) {
+    } else if (state != FighterState.jumping && state != FighterState.launched) {
       position.y = 0;
     }
     rotation.setEuler(0, facingRight ? 0 : 3.14159, 0);
@@ -69,6 +69,10 @@ class GenericFighter extends FighterComponent {
       FighterState.punching => const ['punch', 'jab', 'attack'],
       FighterState.kicking => const ['kick', 'attack'],
       FighterState.special => const ['special', 'power', 'cast', 'attack'],
+      FighterState.launching => const ['launcher', 'uppercut', 'attack'],
+      FighterState.throwing => const ['throw', 'grapple', 'attack'],
+      FighterState.launched => const ['launch', 'hit', 'hurt'],
+      FighterState.recovering => const ['getup', 'recover', 'stand'],
       FighterState.blocking => const ['block', 'guard'],
       FighterState.hit => const ['hit', 'hurt', 'damage'],
       FighterState.knockedDown => const ['knockdown', 'fall', 'death'],

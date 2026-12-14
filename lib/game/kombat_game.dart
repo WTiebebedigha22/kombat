@@ -29,6 +29,9 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   late ModeProgression modeProgression;
   CombatAi? cpu;
   bool _handlingMatchEnd = false;
+  double practiceDamageDealt = 0;
+  int practiceHitsLanded = 0;
+  int practiceThrowsLanded = 0;
 
   KombatGame({
     GameMode mode = GameMode.versusCpu,
@@ -82,7 +85,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     inputHandler = InputHandler(
       player1: player1,
       player2: player2,
-      player2Human: !rules.cpuControlledPlayerTwo,
+      player2Human: !rules.cpuControlledPlayerTwo && rules.mode != GameMode.practice,
+      onThrowLanded: recordPracticeThrow,
     );
     if (rules.cpuControlledPlayerTwo) {
       cpu = CombatAi(
@@ -137,6 +141,12 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   Future<void> _handleMatchEnd() async {
     _handlingMatchEnd = true;
     try {
+      if (rules.mode == GameMode.practice) {
+        player1.resetForRound(x: -3);
+        player2.resetForRound(x: 3);
+        matchManager.startMatch();
+        return;
+      }
       if (modeProgression.status == ModeSessionStatus.active) {
         modeProgression.completeRound(
           playerWon: matchManager.player1Wins > matchManager.player2Wins,
@@ -172,7 +182,14 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     for (final hitbox in player1.hitboxes) {
       final body = player2.bodyHitbox;
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
-        player2.takeDamage(hitbox.damage);
+        final previousHealth = player2.health;
+        player2.takeDamage(hitbox.damage, launch: hitbox.launches);
+        practiceDamageDealt += rules.mode == GameMode.practice
+            ? previousHealth - player2.health
+            : 0;
+        if (rules.mode == GameMode.practice && previousHealth > player2.health) {
+          practiceHitsLanded++;
+        }
         player1.gainMeter(player2.isBlocking ? 5 : 12);
         hitbox.deactivate();
       }
@@ -180,11 +197,15 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     for (final hitbox in player2.hitboxes) {
       final body = player1.bodyHitbox;
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
-        player1.takeDamage(hitbox.damage);
+        player1.takeDamage(hitbox.damage, launch: hitbox.launches);
         player2.gainMeter(player1.isBlocking ? 5 : 12);
         hitbox.deactivate();
       }
     }
+  }
+
+  void recordPracticeThrow() {
+    if (rules.mode == GameMode.practice) practiceThrowsLanded++;
   }
 
   KeyEventResult onKeyEvent(

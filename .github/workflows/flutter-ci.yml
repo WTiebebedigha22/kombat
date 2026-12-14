@@ -8,6 +8,7 @@ on:
       - feature/fighter-animation-combat-foundation
       - feature/fighter-animation-combat-final
       - feature/blender-rigging-pipeline
+      - feature/grappling-launchers-practice
   pull_request:
     branches:
       - master
