@@ -14,6 +14,12 @@ class FighterComponent extends Component3D {
   double specialDamage = 26;
   double specialRange = 2.4;
   double specialMeterCost = 50;
+  double specialStartupFrames = 15;
+  double specialActiveFrames = 6;
+  double specialRecoveryFrames = 30;
+  double specialHitboxHeight = 0.85;
+  double specialVerticalOffset = 0.9;
+  bool specialLaunches = false;
   bool infiniteHealth = false;
   double incomingDamageMultiplier = 1.0;
   double lastDamageTaken = 0;
@@ -154,11 +160,12 @@ class FighterComponent extends Component3D {
     _startAttack(
       state: FighterState.special,
       damage: specialDamage,
-      startup: _specialStartup,
-      active: _specialActive,
-      recovery: _specialRecovery,
-      offset: Vector3(facingRight ? specialRange * 0.58 : -specialRange * 0.58, 0.9, 0),
-      size: Vector3(specialRange, 0.85, 0.9),
+      startup: specialStartupFrames / 60,
+      active: specialActiveFrames / 60,
+      recovery: specialRecoveryFrames / 60,
+      offset: Vector3(facingRight ? specialRange * 0.58 : -specialRange * 0.58, specialVerticalOffset, 0),
+      size: Vector3(specialRange, specialHitboxHeight, 0.9),
+      launches: specialLaunches,
     );
     return true;
   }
