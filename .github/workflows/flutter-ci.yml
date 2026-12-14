@@ -10,6 +10,7 @@ on:
       - feature/blender-rigging-pipeline
       - feature/grappling-launchers-practice
       - feature/combo-chain-training
+      - feature/combo-cancels-hitbox-training
   pull_request:
     branches:
       - master

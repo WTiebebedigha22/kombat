@@ -26,6 +26,24 @@ class FighterComponent extends Component3D {
   double _airborneElapsed = 0;
   double _recoveryElapsed = 0;
   bool _attackHitboxSpawned = false;
+  double _cancelWindowRemaining = 0;
+
+  /// Hit-confirm cancels remain available briefly after a clean hit.
+  bool get canCancelAttack => _cancelWindowRemaining > 0;
+
+  /// Compact live move-state readout for the training frame-data panel.
+  String get debugFrameData {
+    final attack = _pendingAttack;
+    if (attack == null) return '${state.name.toUpperCase()}';
+    final elapsedFrames = (_stateElapsed * 60).floor();
+    final phase = _stateElapsed < attack.startup
+        ? 'STARTUP'
+        : _stateElapsed < attack.startup + attack.active
+            ? 'ACTIVE'
+            : 'RECOVERY';
+    final cancel = canCancelAttack ? '  •  HIT-CANCEL READY' : '';
+    return '${state.name.toUpperCase()}  •  F$elapsedFrames  •  $phase$cancel';
+  }
 
   static const double _punchStartup = 5 / 60;
   static const double _punchActive = 3 / 60;
@@ -118,7 +136,7 @@ class FighterComponent extends Component3D {
   /// Uses meter for a character-tuned special attack. Returns false when the
   /// fighter is locked, defeated, or does not have enough meter.
   bool performSpecial() {
-    if (_isLocked || isBlocking || health <= 0 ||
+    if ((_isLocked && !canCancelAttack) || isBlocking || health <= 0 ||
         !superMeter.spend(specialMeterCost)) {
       return false;
     }
@@ -148,13 +166,14 @@ class FighterComponent extends Component3D {
 
   /// Close-range throw. Throws bypass guard and cause knockdown recovery.
   bool performThrow(FighterComponent target) {
-    if (_isLocked || isBlocking || health <= 0 || target.health <= 0 ||
+    if ((_isLocked && !canCancelAttack) || isBlocking || health <= 0 || target.health <= 0 ||
         (target.position.x - position.x).abs() > _throwRange ||
         target.state == FighterState.knockedDown ||
         target.state == FighterState.launched ||
         target.state == FighterState.recovering) {
       return false;
     }
+    _cancelWindowRemaining = 0;
     state = FighterState.throwing;
     _stateElapsed = 0;
     target.takeDamage(kickDamage * 1.35, knockdown: true);
@@ -164,6 +183,13 @@ class FighterComponent extends Component3D {
   }
 
   void gainMeter(double amount) => superMeter.add(amount);
+
+  /// Called by collision resolution only when an attack deals unblocked damage.
+  void confirmAttackHit() {
+    if (_pendingAttack != null && health > 0) {
+      _cancelWindowRemaining = 0.28;
+    }
+  }
 
   void _startAttack({
     required FighterState state,
@@ -175,7 +201,8 @@ class FighterComponent extends Component3D {
     required Vector3 size,
     bool launches = false,
   }) {
-    if (_isLocked || isBlocking || health <= 0) return;
+    if ((_isLocked && !canCancelAttack) || isBlocking || health <= 0) return;
+    _cancelWindowRemaining = 0;
     this.state = state;
     _stateElapsed = 0;
     _attackHitboxSpawned = false;
@@ -213,6 +240,7 @@ class FighterComponent extends Component3D {
       _airborneElapsed = 0;
       _recoveryElapsed = 0;
       _pendingAttack = null;
+      _cancelWindowRemaining = 0;
       hitboxes.clear();
       position.x = (position.x + (facingRight ? -0.3 : 0.3))
           .clamp(-8.0, 8.0);
@@ -231,6 +259,7 @@ class FighterComponent extends Component3D {
     superMeter.reset();
     _pendingAttack = null;
     _attackHitboxSpawned = false;
+    _cancelWindowRemaining = 0;
     hitboxes.clear();
   }
 
@@ -239,6 +268,9 @@ class FighterComponent extends Component3D {
     super.update(dt);
     if (dt <= 0) return;
     _stateElapsed += dt;
+    if (_cancelWindowRemaining > 0) {
+      _cancelWindowRemaining = (_cancelWindowRemaining - dt).clamp(0.0, 0.28).toDouble();
+    }
 
     if (state == FighterState.jumping) {
       _jumpElapsed += dt;
