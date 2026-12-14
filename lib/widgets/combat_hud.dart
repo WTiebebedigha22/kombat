@@ -1,0 +1,120 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import '../game/kombat_game.dart';
+
+/// Lightweight overlay HUD refreshed at 10 Hz instead of every render frame.
+class CombatHud extends StatefulWidget {
+  final KombatGame game;
+  const CombatHud({super.key, required this.game});
+
+  @override
+  State<CombatHud> createState() => _CombatHudState();
+}
+
+class _CombatHudState extends State<CombatHud> {
+  Timer? _timer;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) {
+      if (!mounted) return;
+      try {
+        final ready = widget.game.player1.health >= 0 &&
+            widget.game.player2.health >= 0;
+        setState(() => _ready = ready);
+      } on LateInitializationError {
+        // Wait until the Flame world has loaded both fighters.
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Widget _healthBar(String name, double health, double maxHealth,
+      double meter, {bool reverse = false}) {
+    final fraction = maxHealth <= 0 ? 0.0 : (health / maxHealth).clamp(0.0, 1.0);
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: reverse ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          Text('$name  ${health.ceil()}/${maxHealth.ceil()}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900,
+                  fontSize: 12, letterSpacing: 1)),
+          const SizedBox(height: 5),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: LinearProgressIndicator(
+              value: fraction, minHeight: 12,
+              backgroundColor: const Color(0xFF392C2B),
+              color: fraction < 0.25 ? const Color(0xFFE04F43) : const Color(0xFFE7B15B),
+            ),
+          ),
+          const SizedBox(height: 4),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: meter.clamp(0.0, 100.0) / 100, minHeight: 5,
+              backgroundColor: const Color(0xFF292536),
+              color: const Color(0xFF9D7BFF),
+            ),
+          ),
+          const SizedBox(height: 2),
+          const Text('SUPER', style: TextStyle(color: Color(0xFFBCA8FF),
+              fontSize: 8, letterSpacing: 2)),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_ready) return const SizedBox.shrink();
+    final p1 = widget.game.player1;
+    final p2 = widget.game.player2;
+    final practice = widget.game.rules.mode.name == 'practice';
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _healthBar(p1.character.name, p1.health, p1.maxHealth, p1.superMeter.value),
+              const SizedBox(width: 18),
+              _healthBar(p2.character.name, p2.health, p2.maxHealth, p2.superMeter.value, reverse: true),
+            ]),
+            if (practice)
+              Align(
+                alignment: Alignment.center,
+                child: Container(
+                  margin: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xDD111018),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFF76502E)),
+                  ),
+                  child: Text(
+                    'TRAINING  •  DAMAGE ${widget.game.practiceDamageDealt.toStringAsFixed(0)}'
+                    '  •  HITS ${widget.game.practiceHitsLanded}'
+                    '  •  THROWS ${widget.game.practiceThrowsLanded}',
+                    style: const TextStyle(color: Color(0xFFE7B15B),
+                        fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
