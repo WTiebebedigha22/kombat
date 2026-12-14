@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../game/kombat_game.dart';
+import '../components/fighters/fighter_components.dart';
 import '../components/fighters/fighter_state.dart';
+import '../models/game_mode.dart';
 
 /// Side-view schematic of live hurtboxes and active attack hitboxes.
 class HitboxDebugOverlay extends StatelessWidget {
@@ -71,11 +73,11 @@ class _HitboxPainter extends CustomPainter {
 
   void _drawFighter(
     Canvas canvas,
-    dynamic fighter,
+    FighterComponent fighter,
     Rect Function(Hitbox) worldRect,
     Color color,
   ) {
-    final body = fighter.bodyHitbox as Hitbox?;
+    final body = fighter.bodyHitbox;
     if (body != null) {
       final rect = worldRect(body);
       canvas.drawRect(rect, Paint()..color = color.withAlpha(34));
@@ -88,7 +90,7 @@ class _HitboxPainter extends CustomPainter {
       );
     }
 
-    for (final hitbox in fighter.hitboxes as List<Hitbox>) {
+    for (final hitbox in fighter.hitboxes) {
       if (!hitbox.isActive) continue;
       final rect = worldRect(hitbox);
       canvas.drawRect(rect, Paint()..color = const Color(0x66FFCA66));
