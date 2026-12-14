@@ -33,6 +33,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   double practiceDamageDealt = 0;
   int practiceHitsLanded = 0;
   int practiceThrowsLanded = 0;
+  bool showHitboxes = false;
+  bool showFrameData = false;
   final ComboTracker player1Combo = ComboTracker();
 
   KombatGame({
