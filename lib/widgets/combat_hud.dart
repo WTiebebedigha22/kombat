@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../game/kombat_game.dart';
+import '../systems/combat_rules.dart';
 
 /// Lightweight overlay HUD refreshed at 10 Hz instead of every render frame.
 class CombatHud extends StatefulWidget {
@@ -155,6 +156,14 @@ class _CombatHudState extends State<CombatHud> {
                         style: const TextStyle(color: Color(0xFFE7B15B),
                             fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1),
                       ),
+                      if ((characterComboRoutes[p1.character.id] ?? []).isNotEmpty)
+                        Text(
+                          'ROUTE: ${characterComboRoutes[p1.character.id]!.first.name}  •  '
+                          '${characterComboRoutes[p1.character.id]!.first.inputs.join(' → ')}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Color(0xFFBCA8FF),
+                              fontSize: 9, fontWeight: FontWeight.w700),
+                        ),
                       Wrap(
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,
