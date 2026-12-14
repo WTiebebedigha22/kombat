@@ -28,7 +28,7 @@ Confirmed hits build super meter (12 points per clean hit, 5 against a block). A
 
 ## Modes
 
-Arcade, Survival and Time Attack progression are implemented in the mode session controller. Practice runs as an endless training session against a stationary dummy. The training HUD tracks damage, clean hits, throws and combo records, and exposes configurable dummy defence (passive, always guard or timed guard), infinite dummy health, a 25–200% damage multiplier, repeatable fighter positioning and independent session-stat reset. Infinite health preserves damage accounting and hit-confirm behavior, so combo practice still works without ending the session. Training tools also toggle a side-view hurtbox/active-hitbox schematic and live startup/active/recovery frame data. The dummy does not attack.
+Arcade, Survival and Time Attack progression are implemented in the mode session controller. Practice runs as an endless training session against a stationary dummy. The training HUD tracks damage, clean hits, throws and combo records, and exposes configurable dummy defence (passive, always guard or timed guard), infinite dummy health, a 25–200% damage multiplier, repeatable fighter positioning and independent session-stat reset. Infinite health preserves damage accounting and hit-confirm behavior, so combo practice still works without ending the session. Training tools also toggle a side-view hurtbox/active-hitbox schematic and live startup/active/recovery frame data. The dummy does not attack. Combat now applies diminishing combo damage (10% per follow-up, with a 45% floor), caps airborne juggle extensions at three clean hits, and resolves simultaneous close-range throw inputs as a throw tech. Each current roster fighter has authored model-independent combo route suggestions shown in Practice.
 
 ## Assets
 
@@ -54,7 +54,7 @@ flutter run
 1. Rig and retarget the imported fighter models; add original combat animation sets. The runtime already selects matching GLB clips by fighter state when available, while static meshes use the documented fallback.
 2. Expand arena dressing, lighting, camera choreography and interactive hazards.
 3. Tune startup, active and recovery frames per character and move; add combo routes and cancel windows.
-4. Add original finishers, throw techs, air-juggle limits and deeper combo-route authoring.
+4. Expand the authored combo routes, add original finishers and tune per-character juggle behavior.
 5. Complete all six mode-specific session loops.
 6. Add touch/gamepad input, audio, accessibility and Android performance profiling.
 
