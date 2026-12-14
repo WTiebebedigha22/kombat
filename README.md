@@ -65,3 +65,8 @@ The initial selectable visual prototypes are listed in `lib/models/character_dat
 ## Cultural approach
 
 The roster will represent distinct traditions rather than treating Africa as one mythology. Character bios and abilities should be reviewed against credible cultural sources, and mythological figures should be treated respectfully. Game mechanics and visual interpretations will be original.
+
+
+### Character combat profiles and defensive play
+
+The current roster has individual punch/kick startup tuning, parry-window duration and counter-punish damage. Parry is a short timing action (Player 1: **I**, Player 2: **Numpad 7**, or the mobile **PARRY** control). A successful parry interrupts the incoming attacker, deals the defender's character-tuned counter damage and grants meter. The CPU can attempt parries based on difficulty and converts confirmed hits into combo enders when its cancel window is open.
