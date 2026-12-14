@@ -43,7 +43,7 @@ class _TouchControlsState extends State<TouchControls> {
     return Listener(
       onPointerDown: (_) => widget.game.inputHandler.pressKey(key),
       onPointerUp: (_) => widget.game.inputHandler.releaseKey(key),
-      onPointerCancel: (_) => game.inputHandler.releaseKey(key),
+      onPointerCancel: (_) => widget.game.inputHandler.releaseKey(key),
       child: _surface(label, size),
     );
   }
