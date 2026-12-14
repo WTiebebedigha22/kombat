@@ -215,11 +215,13 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
           scaledDamage,
           launch: hitbox.launches && !targetAirborne,
         );
-        player1Juggle.registerHit(
-          targetAirborne: targetAirborne,
-          launches: hitbox.launches && !targetAirborne,
-        );
         final dealtDamage = player2.lastDamageTaken;
+        if (dealtDamage > 0 && !player2.isBlocking) {
+          player1Juggle.registerHit(
+            targetAirborne: targetAirborne,
+            launches: hitbox.launches && !targetAirborne,
+          );
+        }
         practiceDamageDealt += rules.mode == GameMode.practice ? dealtDamage : 0;
         if (rules.mode == GameMode.practice && dealtDamage > 0 && !player2.isBlocking) {
           practiceHitsLanded++;
@@ -249,11 +251,13 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
           scaledDamage,
           launch: hitbox.launches && !targetAirborne,
         );
-        player2Juggle.registerHit(
-          targetAirborne: targetAirborne,
-          launches: hitbox.launches && !targetAirborne,
-        );
         final dealtDamage = player1.lastDamageTaken;
+        if (dealtDamage > 0 && !player1.isBlocking) {
+          player2Juggle.registerHit(
+            targetAirborne: targetAirborne,
+            launches: hitbox.launches && !targetAirborne,
+          );
+        }
         if (dealtDamage > 0 && !player1.isBlocking) {
           player2Combo.registerHit(dealtDamage);
           player2.confirmAttackHit();
