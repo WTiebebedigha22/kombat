@@ -236,7 +236,7 @@ class FighterComponent extends Component3D {
   void takeDamage(double damage, {bool launch = false, bool knockdown = false}) {
     lastDamageTaken = 0;
     if (health <= 0) return;
-    final scaledDamage = damage * incomingDamageMultiplier.clamp(0.0, 5.0);
+    final scaledDamage = damage * incomingDamageMultiplier.clamp(0.0, 5.0).toDouble();
     final actualDamage = isBlocking && !knockdown ? scaledDamage * 0.2 : scaledDamage;
     lastDamageTaken = actualDamage;
     if (!infiniteHealth) {
