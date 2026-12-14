@@ -277,7 +277,8 @@ class FighterComponent extends Component3D {
     } else if (state == FighterState.hit && _stateElapsed >= 0.2) {
       state = FighterState.idle;
       _stateElapsed = 0;
-    } else if (state == FighterState.punching ||
+    } else if (state == FighterState.launching ||
+        state == FighterState.punching ||
         state == FighterState.kicking ||
         state == FighterState.special) {
       _updateAttack();
