@@ -25,7 +25,7 @@ class _CombatHudState extends State<CombatHud> {
         final ready = widget.game.player1.health >= 0 &&
             widget.game.player2.health >= 0;
         setState(() => _ready = ready);
-      } on LateInitializationError {
+      } catch (_) {
         // Wait until the Flame world has loaded both fighters.
       }
     });
