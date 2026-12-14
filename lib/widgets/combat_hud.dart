@@ -155,6 +155,60 @@ class _CombatHudState extends State<CombatHud> {
                         style: const TextStyle(color: Color(0xFFE7B15B),
                             fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1),
                       ),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 10,
+                        runSpacing: 2,
+                        children: [
+                          DropdownButton<PracticeDummyGuardMode>(
+                            value: widget.game.dummyGuardMode,
+                            dropdownColor: const Color(0xFF1A1920),
+                            style: const TextStyle(color: Colors.white, fontSize: 10),
+                            underline: const SizedBox.shrink(),
+                            items: const [
+                              DropdownMenuItem(value: PracticeDummyGuardMode.passive, child: Text('DUMMY: PASSIVE')),
+                              DropdownMenuItem(value: PracticeDummyGuardMode.alwaysGuard, child: Text('DUMMY: GUARD')),
+                              DropdownMenuItem(value: PracticeDummyGuardMode.timedGuard, child: Text('DUMMY: TIMED')),
+                            ],
+                            onChanged: (value) {
+                              if (value != null) setState(() => widget.game.dummyGuardMode = value);
+                            },
+                          ),
+                          Row(mainAxisSize: MainAxisSize.min, children: [
+                            const Text('INFINITE HP', style: TextStyle(color: Colors.white70, fontSize: 9)),
+                            Switch.adaptive(
+                              value: widget.game.dummyInfiniteHealth,
+                              activeColor: const Color(0xFFE7B15B),
+                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              onChanged: (value) => setState(() => widget.game.dummyInfiniteHealth = value),
+                            ),
+                          ]),
+                          SizedBox(
+                            width: 150,
+                            child: Row(children: [
+                              Text('${(widget.game.practiceDamageScale * 100).round()}% DMG',
+                                style: const TextStyle(color: Colors.white70, fontSize: 9)),
+                              Expanded(
+                                child: Slider(
+                                  value: widget.game.practiceDamageScale,
+                                  min: 0.25, max: 2.0, divisions: 7,
+                                  activeColor: const Color(0xFF9D7BFF),
+                                  onChanged: (value) => setState(() => widget.game.practiceDamageScale = value),
+                                ),
+                              ),
+                            ]),
+                          ),
+                          TextButton(
+                            onPressed: () => setState(widget.game.resetPracticeDummy),
+                            child: const Text('RESET DUMMY', style: TextStyle(fontSize: 9, color: Color(0xFFE7B15B))),
+                          ),
+                          TextButton(
+                            onPressed: () => setState(widget.game.clearPracticeStats),
+                            child: const Text('CLEAR STATS', style: TextStyle(fontSize: 9, color: Colors.white70)),
+                          ),
+                        ],
+                      ),
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

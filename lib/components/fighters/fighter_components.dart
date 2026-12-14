@@ -14,6 +14,9 @@ class FighterComponent extends Component3D {
   double specialDamage = 26;
   double specialRange = 2.4;
   double specialMeterCost = 50;
+  bool infiniteHealth = false;
+  double incomingDamageMultiplier = 1.0;
+  double lastDamageTaken = 0;
   double speed = 2.5;
   bool isBlocking = false;
   bool facingRight = true;
@@ -231,9 +234,14 @@ class FighterComponent extends Component3D {
   }
 
   void takeDamage(double damage, {bool launch = false, bool knockdown = false}) {
+    lastDamageTaken = 0;
     if (health <= 0) return;
-    final actualDamage = isBlocking && !knockdown ? damage * 0.2 : damage;
-    health = (health - actualDamage).clamp(0.0, maxHealth);
+    final scaledDamage = damage * incomingDamageMultiplier.clamp(0.0, 5.0).toDouble();
+    final actualDamage = isBlocking && !knockdown ? scaledDamage * 0.2 : scaledDamage;
+    lastDamageTaken = actualDamage;
+    if (!infiniteHealth) {
+      health = (health - actualDamage).clamp(0.0, maxHealth);
+    }
     if (!isBlocking || knockdown) {
       state = health <= 0 ? FighterState.knockedDown : launch ? FighterState.launched : knockdown ? FighterState.knockedDown : FighterState.hit;
       _stateElapsed = 0;
@@ -249,6 +257,7 @@ class FighterComponent extends Component3D {
 
   void resetForRound({required double x}) {
     health = maxHealth;
+    lastDamageTaken = 0;
     position = Vector3(x, 0, 0);
     state = FighterState.idle;
     isBlocking = false;

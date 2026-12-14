@@ -17,6 +17,8 @@ import '../systems/combo_tracker.dart';
 import 'match_manager.dart';
 import 'mode_progression.dart';
 
+enum PracticeDummyGuardMode { passive, alwaysGuard, timedGuard }
+
 class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   final GameRules rules;
   final String arenaId;
@@ -35,6 +37,10 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   int practiceThrowsLanded = 0;
   bool showHitboxes = false;
   bool showFrameData = false;
+  PracticeDummyGuardMode dummyGuardMode = PracticeDummyGuardMode.passive;
+  bool dummyInfiniteHealth = false;
+  double practiceDamageScale = 1.0;
+  double _dummyGuardElapsed = 0;
   final ComboTracker player1Combo = ComboTracker();
 
   KombatGame({
@@ -81,6 +87,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     await add(player1);
     player2 = GenericFighter(side: FighterSide.right, character: fighter2Data);
     await add(player2);
+    player2.infiniteHealth = rules.mode == GameMode.practice && dummyInfiniteHealth;
+    player2.incomingDamageMultiplier = practiceDamageScale;
 
     matchManager = MatchManager(fighter1: player1, fighter2: player2);
     matchManager.maxRounds = rules.roundsToWin * 2 - 1;
@@ -130,6 +138,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         Duration(microseconds: (dt * Duration.microsecondsPerSecond).round()),
       );
       inputHandler.update(dt);
+      if (rules.mode == GameMode.practice) _updatePracticeDummy(dt);
       cpu?.update(dt);
       if (modeProgression.status == ModeSessionStatus.failed &&
           rules.mode == GameMode.timeAttack) {
@@ -188,15 +197,12 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     for (final hitbox in player1.hitboxes) {
       final body = player2.bodyHitbox;
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
-        final previousHealth = player2.health;
         player2.takeDamage(hitbox.damage, launch: hitbox.launches);
-        practiceDamageDealt += rules.mode == GameMode.practice
-            ? previousHealth - player2.health
-            : 0;
-        if (rules.mode == GameMode.practice && previousHealth > player2.health) {
+        final dealtDamage = player2.lastDamageTaken;
+        practiceDamageDealt += rules.mode == GameMode.practice ? dealtDamage : 0;
+        if (rules.mode == GameMode.practice && dealtDamage > 0 && !player2.isBlocking) {
           practiceHitsLanded++;
         }
-        final dealtDamage = previousHealth - player2.health;
         if (dealtDamage > 0 && !player2.isBlocking) {
           player1Combo.registerHit(dealtDamage);
           player1.confirmAttackHit();
@@ -217,6 +223,42 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         hitbox.deactivate();
       }
     }
+  }
+
+  void _updatePracticeDummy(double dt) {
+    _dummyGuardElapsed += dt;
+    player2.infiniteHealth = dummyInfiniteHealth;
+    player2.incomingDamageMultiplier = practiceDamageScale;
+    final shouldGuard = switch (dummyGuardMode) {
+      PracticeDummyGuardMode.passive => false,
+      PracticeDummyGuardMode.alwaysGuard => true,
+      PracticeDummyGuardMode.timedGuard => _dummyGuardElapsed % 1.6 < 0.8,
+    };
+    if (shouldGuard) {
+      player2.block();
+    } else {
+      player2.unblock();
+    }
+  }
+
+  /// Returns both fighters to repeatable training positions without clearing
+  /// accumulated session statistics or the best combo record.
+  void resetPracticeDummy() {
+    if (rules.mode != GameMode.practice) return;
+    player1.resetForRound(x: -3);
+    player2.resetForRound(x: 3);
+    player2.infiniteHealth = dummyInfiniteHealth;
+    player2.incomingDamageMultiplier = practiceDamageScale;
+    _dummyGuardElapsed = 0;
+    player1Combo.resetCurrent();
+  }
+
+  void clearPracticeStats() {
+    if (rules.mode != GameMode.practice) return;
+    practiceDamageDealt = 0;
+    practiceHitsLanded = 0;
+    practiceThrowsLanded = 0;
+    player1Combo.reset();
   }
 
   void recordPracticeThrow() {
