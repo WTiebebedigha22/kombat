@@ -22,7 +22,7 @@ Punches and kicks now use explicit startup, active and recovery windows on the g
 ## Controls
 
 Player 1: W/A/D to jump / move back / move forward; J punch; K kick; L block; H special; Y launcher; U throw.
-Player 2 (Local Versus): Arrow keys to move; Numpad 1 punch; Numpad 2 kick; Numpad 3 block; Numpad 4 special; Numpad 6 launcher; Numpad 5 throw.
+Player 2 (Local Versus): Arrow keys to move; Numpad 1 punch; Numpad 2 kick; Numpad 3 block; Numpad 4 special; Numpad 6 launcher; Numpad 5 throw. Phones and tablets also show on-screen movement and attack controls for Player 1.
 
 Confirmed hits build super meter (12 points per clean hit, 5 against a block). A special costs 50 meter. Each roster fighter has a distinct special name, damage profile and reach; specials use their own startup, active and recovery windows and are available to both human and CPU fighters.
 
