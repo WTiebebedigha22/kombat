@@ -6,7 +6,7 @@ import '../components/fighters/fighter_components.dart';
 /// holding a key cannot automatically buffer repeated punches or kicks.
 class InputHandler {
   final FighterComponent player1;
-  final FighterComponent player2;
+  FighterComponent player2;
   final bool player2Human;
 
   static const p1Up = LogicalKeyboardKey.keyW;
@@ -57,7 +57,7 @@ class InputHandler {
       player1.unblock();
     }
     if (pressedKeys.contains(p1Up)) {
-      if (! _previousKeys.contains(p1Up)) player1.jump();
+      if (!_previousKeys.contains(p1Up)) player1.jump();
     } else if (pressedKeys.contains(p1Right)) {
       player1.moveForward(dt);
     } else if (pressedKeys.contains(p1Left)) {
