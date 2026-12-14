@@ -5,7 +5,7 @@ enum MatchState { ready, fighting, roundEnd, matchEnd }
 
 class MatchManager extends Component {
   final FighterComponent fighter1;
-  final FighterComponent fighter2;
+  FighterComponent fighter2;
   MatchState state = MatchState.ready;
   int round = 1;
   int maxRounds = 3;
