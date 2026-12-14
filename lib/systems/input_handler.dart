@@ -34,6 +34,7 @@ class InputHandler {
   final Set<LogicalKeyboardKey> pressedKeys = {};
   final Set<LogicalKeyboardKey> _virtualKeys = {};
   final Set<LogicalKeyboardKey> _previousKeys = {};
+  bool _throwTechThisFrame = false;
   Set<LogicalKeyboardKey> get _activeKeys => {...pressedKeys, ..._virtualKeys};
 
   InputHandler({
@@ -44,6 +45,13 @@ class InputHandler {
   });
 
   void update(double dt) {
+    _throwTechThisFrame = _justPressed(p1Throw) &&
+        _justPressed(p2Throw) &&
+        (player1.position.x - player2.position.x).abs() <= 1.45;
+    if (_throwTechThisFrame) {
+      player1.performThrowTech();
+      player2.performThrowTech();
+    }
     _handlePlayer1(dt);
     if (player2Human) _handlePlayer2(dt);
     _previousKeys
@@ -58,7 +66,7 @@ class InputHandler {
       _activeKeys.contains(key) && !_previousKeys.contains(key);
 
   void _handlePlayer1(double dt) {
-    if (_justPressed(p1Throw)) {
+    if (!_throwTechThisFrame && _justPressed(p1Throw)) {
       if (player1.performThrow(player2)) onThrowLanded?.call();
     } else if (_justPressed(p1Launcher)) {
       player1.performLauncher();
@@ -86,7 +94,7 @@ class InputHandler {
   }
 
   void _handlePlayer2(double dt) {
-    if (_justPressed(p2Throw)) {
+    if (!_throwTechThisFrame && _justPressed(p2Throw)) {
       player2.performThrow(player1);
     } else if (_justPressed(p2Launcher)) {
       player2.performLauncher();
