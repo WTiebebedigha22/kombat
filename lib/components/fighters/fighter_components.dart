@@ -67,7 +67,6 @@ class FighterComponent extends Component3D {
       state == FighterState.launching ||
       state == FighterState.throwing ||
       state == FighterState.launched ||
-      state == FighterState.knockedDown ||
       state == FighterState.recovering ||
       state == FighterState.jumping;
 
@@ -206,9 +205,9 @@ class FighterComponent extends Component3D {
 
   void takeDamage(double damage, {bool launch = false, bool knockdown = false}) {
     if (health <= 0) return;
-    final actualDamage = isBlocking ? damage * 0.2 : damage;
+    final actualDamage = isBlocking && !knockdown ? damage * 0.2 : damage;
     health = (health - actualDamage).clamp(0.0, maxHealth);
-    if (!isBlocking) {
+    if (!isBlocking || knockdown) {
       state = health <= 0 ? FighterState.knockedDown : launch ? FighterState.launched : knockdown ? FighterState.knockedDown : FighterState.hit;
       _stateElapsed = 0;
       _airborneElapsed = 0;
