@@ -33,6 +33,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   double practiceDamageDealt = 0;
   int practiceHitsLanded = 0;
   int practiceThrowsLanded = 0;
+  bool showHitboxes = false;
+  bool showFrameData = false;
   final ComboTracker player1Combo = ComboTracker();
 
   KombatGame({
@@ -162,7 +164,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         (character) => character.id == modeProgression.currentOpponentId,
       );
       final previousOpponent = player2;
-      await previousOpponent.removeFromParent();
+      previousOpponent.removeFromParent();
 
       player2 = GenericFighter(
         side: FighterSide.right,
@@ -197,6 +199,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         final dealtDamage = previousHealth - player2.health;
         if (dealtDamage > 0 && !player2.isBlocking) {
           player1Combo.registerHit(dealtDamage);
+          player1.confirmAttackHit();
         }
         player1.gainMeter(player2.isBlocking ? 5 : 12);
         hitbox.deactivate();
@@ -205,7 +208,11 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     for (final hitbox in player2.hitboxes) {
       final body = player1.bodyHitbox;
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
+        final previousHealth = player1.health;
         player1.takeDamage(hitbox.damage, launch: hitbox.launches);
+        if (previousHealth > player1.health && !player1.isBlocking) {
+          player2.confirmAttackHit();
+        }
         player2.gainMeter(player1.isBlocking ? 5 : 12);
         hitbox.deactivate();
       }
