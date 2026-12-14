@@ -27,7 +27,7 @@ class _TouchControlsState extends State<TouchControls> {
         final ready = widget.game.player1.health >= 0 &&
             widget.game.inputHandler.pressedKeys.isEmpty;
         if (ready != _ready) setState(() => _ready = ready);
-      } on LateInitializationError {
+      } catch (_) {
         // Do not expose controls until the fighters and input handler exist.
       }
     });
