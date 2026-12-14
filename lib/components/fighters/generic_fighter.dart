@@ -38,8 +38,9 @@ class GenericFighter extends FighterComponent {
     kickStartupMultiplier = character.kickStartupMultiplier;
     parryWindowDuration = character.parryWindow;
     counterDamage = character.counterDamage;
-    final signature = character.specialMoves.where((move) => move.isSpecial).firstOrNull;
-    if (signature != null) {
+    final signatures = character.specialMoves.where((move) => move.isSpecial).toList();
+    if (signatures.isNotEmpty) {
+      final signature = signatures.first;
       specialDamage = signature.damage;
       specialRange = signature.range;
       specialMeterCost = signature.meterCost;
