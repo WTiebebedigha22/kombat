@@ -16,6 +16,10 @@ class CharacterData {
   final List<Move> specialMoves;
   final String modelPath;
   final String portraitPath;
+  final double punchStartupMultiplier;
+  final double kickStartupMultiplier;
+  final double parryWindow;
+  final double counterDamage;
 
   const CharacterData({
     required this.id,
@@ -33,6 +37,10 @@ class CharacterData {
     this.specialMoves = const [],
     required this.modelPath,
     this.portraitPath = '',
+    this.punchStartupMultiplier = 1.0,
+    this.kickStartupMultiplier = 1.0,
+    this.parryWindow = 0.16,
+    this.counterDamage = 8,
   });
 }
 
@@ -50,6 +58,10 @@ const characterRoster = <CharacterData>[
     kickDamage: 15,
     specialDamage: 28,
     specialRange: 2.9,
+    punchStartupMultiplier: 0.9,
+    kickStartupMultiplier: 1.05,
+    parryWindow: 0.18,
+    counterDamage: 9,
     specialMoveName: 'Eye of the Sky',
     specialMoveDescription: 'A fast, long-reaching burst of focused solar force.',
     modelPath: 'assets/models/generic/horus_egyptian_god.glb',
@@ -65,6 +77,10 @@ const characterRoster = <CharacterData>[
     kickDamage: 16,
     specialDamage: 32,
     specialRange: 2.2,
+    punchStartupMultiplier: 1.12,
+    kickStartupMultiplier: 1.12,
+    parryWindow: 0.14,
+    counterDamage: 11,
     specialMoveName: 'Scales of Judgment',
     specialMoveDescription: 'A heavy close-range judgment strike.',
     modelPath: 'assets/models/generic/anubis_warrior.glb',
@@ -80,6 +96,10 @@ const characterRoster = <CharacterData>[
     kickDamage: 14,
     specialDamage: 24,
     specialRange: 3.4,
+    punchStartupMultiplier: 0.92,
+    kickStartupMultiplier: 0.95,
+    parryWindow: 0.15,
+    counterDamage: 8,
     specialMoveName: 'Rift Spear',
     specialMoveDescription: 'A quick extended-range spear technique.',
     modelPath: 'assets/models/generic/maasai_warrior.glb',
@@ -95,6 +115,10 @@ const characterRoster = <CharacterData>[
     kickDamage: 14,
     specialDamage: 27,
     specialRange: 2.5,
+    punchStartupMultiplier: 1.08,
+    kickStartupMultiplier: 1.08,
+    parryWindow: 0.22,
+    counterDamage: 12,
     specialMoveName: 'Shieldbreaker',
     specialMoveDescription: 'A powerful, measured counter strike.',
     modelPath: 'assets/models/generic/zulu_warrior.glb',
@@ -110,6 +134,10 @@ const characterRoster = <CharacterData>[
     kickDamage: 15,
     specialDamage: 26,
     specialRange: 2.8,
+    punchStartupMultiplier: 1.0,
+    kickStartupMultiplier: 1.0,
+    parryWindow: 0.17,
+    counterDamage: 10,
     specialMoveName: 'Royal Decree',
     specialMoveDescription: 'A balanced sweeping staff technique.',
     modelPath: 'assets/models/generic/african_king.glb',
@@ -125,6 +153,10 @@ const characterRoster = <CharacterData>[
     kickDamage: 16,
     specialDamage: 30,
     specialRange: 2.5,
+    punchStartupMultiplier: 1.1,
+    kickStartupMultiplier: 1.08,
+    parryWindow: 0.15,
+    counterDamage: 11,
     specialMoveName: 'Sunfire Rupture',
     specialMoveDescription: 'A heavy blast of royal solar energy.',
     modelPath: 'assets/models/generic/egyptian_pharaoh.glb',
