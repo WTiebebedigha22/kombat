@@ -2,8 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import '../components/fighters/fighter_components.dart';
 
-/// Keyboard adapter. Movement is continuous; attacks are edge-triggered so
-/// holding a key cannot automatically buffer repeated punches or kicks.
+/// Keyboard adapter. Attacks are edge-triggered; block and movement are held.
 class InputHandler {
   final FighterComponent player1;
   FighterComponent player2;
@@ -16,6 +15,7 @@ class InputHandler {
   static const p1Punch = LogicalKeyboardKey.keyJ;
   static const p1Kick = LogicalKeyboardKey.keyK;
   static const p1Block = LogicalKeyboardKey.keyL;
+  static const p1Special = LogicalKeyboardKey.keyH;
 
   static const p2Up = LogicalKeyboardKey.arrowUp;
   static const p2Down = LogicalKeyboardKey.arrowDown;
@@ -24,6 +24,7 @@ class InputHandler {
   static const p2Punch = LogicalKeyboardKey.numpad1;
   static const p2Kick = LogicalKeyboardKey.numpad2;
   static const p2Block = LogicalKeyboardKey.numpad3;
+  static const p2Special = LogicalKeyboardKey.numpad4;
 
   final Set<LogicalKeyboardKey> pressedKeys = {};
   final Set<LogicalKeyboardKey> _previousKeys = {};
@@ -46,7 +47,9 @@ class InputHandler {
       pressedKeys.contains(key) && !_previousKeys.contains(key);
 
   void _handlePlayer1(double dt) {
-    if (_justPressed(p1Punch)) {
+    if (_justPressed(p1Special)) {
+      player1.performSpecial();
+    } else if (_justPressed(p1Punch)) {
       player1.performPunch();
     } else if (_justPressed(p1Kick)) {
       player1.performKick();
@@ -68,7 +71,9 @@ class InputHandler {
   }
 
   void _handlePlayer2(double dt) {
-    if (_justPressed(p2Punch)) {
+    if (_justPressed(p2Special)) {
+      player2.performSpecial();
+    } else if (_justPressed(p2Punch)) {
       player2.performPunch();
     } else if (_justPressed(p2Kick)) {
       player2.performKick();
