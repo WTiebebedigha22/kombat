@@ -9,6 +9,7 @@ class InputHandler {
   FighterComponent player2;
   final bool player2Human;
   final void Function()? onThrowLanded;
+  final void Function(FighterSide side)? onAirRecovery;
 
   static const p1Up = LogicalKeyboardKey.keyW;
   static const p1Down = LogicalKeyboardKey.keyS;
@@ -48,6 +49,7 @@ class InputHandler {
     required this.player2,
     this.player2Human = true,
     this.onThrowLanded,
+    this.onAirRecovery,
   });
 
   void update(double dt) {
@@ -96,6 +98,9 @@ class InputHandler {
       _activeKeys.contains(key) && !_previousKeys.contains(key);
 
   void _handlePlayer1(double dt) {
+    if (_justPressed(p1Down) && player1.performAirRecovery()) {
+      onAirRecovery?.call(FighterSide.left);
+    }
     if (_justPressed(p1Parry)) player1.performParry();
     if (_justPressed(p1Launcher)) {
       player1.performLauncher();
@@ -123,6 +128,9 @@ class InputHandler {
   }
 
   void _handlePlayer2(double dt) {
+    if (_justPressed(p2Down) && player2.performAirRecovery()) {
+      onAirRecovery?.call(FighterSide.right);
+    }
     if (_justPressed(p2Parry)) player2.performParry();
     if (_justPressed(p2Launcher)) {
       player2.performLauncher();
