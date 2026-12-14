@@ -12,6 +12,7 @@ import '../models/game_mode.dart';
 import '../models/arena_data.dart';
 import '../models/character_data.dart';
 import '../systems/combat_ai.dart';
+import '../systems/combo_tracker.dart';
 import '../systems/input_handler.dart';
 import 'match_manager.dart';
 import 'mode_progression.dart';
@@ -28,6 +29,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   late InputHandler inputHandler;
   late ModeProgression modeProgression;
   CombatAi? cpu;
+  final ComboTracker player1Combo = ComboTracker();
+  final ComboTracker player2Combo = ComboTracker();
   bool _handlingMatchEnd = false;
 
   KombatGame({
@@ -88,7 +91,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       cpu = CombatAi(
         self: player2,
         opponent: player1,
-        difficulty: rules.difficulty,
+        difficulty: modeProgression.currentDifficulty,
       );
     }
 
@@ -116,6 +119,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   @override
   void update(double dt) {
     super.update(dt);
+    player1Combo.update(dt);
+    player2Combo.update(dt);
     if (matchManager.state == MatchState.fighting) {
       modeProgression.update(
         Duration(microseconds: (dt * Duration.microsecondsPerSecond).round()),
@@ -150,7 +155,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         (character) => character.id == modeProgression.currentOpponentId,
       );
       final previousOpponent = player2;
-      await previousOpponent.removeFromParent();
+      previousOpponent.removeFromParent();
 
       player2 = GenericFighter(
         side: FighterSide.right,
@@ -164,6 +169,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         opponent: player1,
         difficulty: modeProgression.currentDifficulty,
       );
+      player1Combo.resetChain();
+      player2Combo.resetChain();
       matchManager.startMatch();
     } finally {
       _handlingMatchEnd = false;
@@ -174,14 +181,16 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     for (final hitbox in player1.hitboxes) {
       final body = player2.bodyHitbox;
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
-        player2.takeDamage(hitbox.damage);
+        final multiplier = player1Combo.registerHit();
+        player2.takeDamage(hitbox.damage * multiplier);
         hitbox.deactivate();
       }
     }
     for (final hitbox in player2.hitboxes) {
       final body = player1.bodyHitbox;
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
-        player1.takeDamage(hitbox.damage);
+        final multiplier = player2Combo.registerHit();
+        player1.takeDamage(hitbox.damage * multiplier);
         hitbox.deactivate();
       }
     }
