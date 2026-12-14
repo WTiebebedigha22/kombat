@@ -47,11 +47,24 @@ class CombatAi {
 
     if (self.state == FighterState.hit ||
         self.state == FighterState.knockedDown ||
-        self.state == FighterState.punching ||
-        self.state == FighterState.kicking ||
-        self.state == FighterState.special ||
-        self.state == FighterState.jumping) {
+        self.state == FighterState.jumping ||
+        ((self.state == FighterState.punching ||
+          self.state == FighterState.kicking ||
+          self.state == FighterState.special ||
+          self.state == FighterState.launching) &&
+          !self.canCancelAttack)) {
       return;
+    }
+    if (self.canCancelAttack && distance < self.specialRange + 0.35) {
+      if (self.superMeter.canSpend(self.specialMeterCost) && self.performSpecial()) {
+        _actionCooldown = difficulty == AiDifficulty.champion ? 0.72 : 0.95;
+        return;
+      }
+      if (distance < 1.8 && _random.nextDouble() < _aggression) {
+        self.performKick();
+        _actionCooldown = 0.55;
+        return;
+      }
     }
     if (_decisionTimer > 0) {
       _maintainSpacing(distance, dt);
