@@ -107,6 +107,8 @@ class _TouchControlsState extends State<TouchControls> {
               ]),
               const SizedBox(height: 6),
               Row(mainAxisSize: MainAxisSize.min, children: [
+                _tap('PARRY', () => widget.game.player1.performParry()),
+                const SizedBox(width: 6),
                 _tap('LAUNCH', () => widget.game.player1.performLauncher()),
                 const SizedBox(width: 6),
                 _tap('THROW', () {
