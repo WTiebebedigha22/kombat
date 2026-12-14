@@ -1,9 +1,10 @@
 import 'dart:math';
+
 import '../components/fighters/fighter_components.dart';
 import '../components/fighters/fighter_state.dart';
 import '../models/game_mode.dart';
 
-/// Utility-based, frame-rate independent opponent controller.
+/// Utility-based, frame-rate-independent opponent controller.
 class CombatAi {
   final FighterComponent self;
   final FighterComponent opponent;
@@ -12,7 +13,13 @@ class CombatAi {
   double _decisionTimer = 0;
   double _actionCooldown = 0;
   bool enabled = true;
-  CombatAi({required this.self, required this.opponent, this.difficulty = AiDifficulty.adept, int? seed}) : _random = Random(seed);
+
+  CombatAi({
+    required this.self,
+    required this.opponent,
+    this.difficulty = AiDifficulty.adept,
+    int? seed,
+  }) : _random = Random(seed);
 
   double get _reactionDelay {
     switch (difficulty) {
@@ -21,6 +28,7 @@ class CombatAi {
       case AiDifficulty.champion: return 0.18;
     }
   }
+
   double get _aggression {
     switch (difficulty) {
       case AiDifficulty.novice: return 0.35;
@@ -30,42 +38,81 @@ class CombatAi {
   }
 
   void update(double dt) {
-    if (!enabled || self.health <= 0 || opponent.health <= 0) {
-      return;
-    }
+    if (!enabled || self.health <= 0 || opponent.health <= 0) return;
     _decisionTimer -= dt;
     _actionCooldown = max(0, _actionCooldown - dt).toDouble();
     final dx = opponent.position.x - self.position.x;
     self.facingRight = dx >= 0;
     final distance = dx.abs();
-    if (self.state == FighterState.hit || self.state == FighterState.knockedDown ||
-        self.state == FighterState.punching || self.state == FighterState.kicking ||
+
+    if (self.state == FighterState.hit ||
+        self.state == FighterState.knockedDown ||
+        self.state == FighterState.punching ||
+        self.state == FighterState.kicking ||
+        self.state == FighterState.special ||
         self.state == FighterState.jumping) {
       return;
     }
-    if (_decisionTimer > 0) { _maintainSpacing(distance); return; }
+    if (_decisionTimer > 0) {
+      _maintainSpacing(distance, dt);
+      return;
+    }
     _decisionTimer = _reactionDelay * (0.8 + _random.nextDouble() * 0.4);
-    final threat = opponent.state == FighterState.punching || opponent.state == FighterState.kicking;
+    final threat = opponent.state == FighterState.punching ||
+        opponent.state == FighterState.kicking ||
+        opponent.state == FighterState.special;
     final lowHealth = self.health / self.maxHealth < 0.28;
-    if (threat && distance < 2.1 && (difficulty == AiDifficulty.champion || _random.nextDouble() < 0.7)) {
-      self.block(); _actionCooldown = 0.24; return;
+
+    if (threat && distance < 2.1 &&
+        (difficulty == AiDifficulty.champion || _random.nextDouble() < 0.7)) {
+      self.block();
+      _actionCooldown = 0.24;
+      return;
     }
     self.unblock();
     if (_actionCooldown > 0) return;
-    if (distance > 2.25) { self.moveForward(); return; }
-    if (distance < 1.15 && lowHealth && _random.nextDouble() < 0.45) { self.moveBackward(); return; }
+
+    if (self.superMeter.canSpend(self.specialMeterCost) &&
+        distance < self.specialRange + 0.5 &&
+        _random.nextDouble() < _aggression * 0.55) {
+      if (self.performSpecial()) {
+        _actionCooldown = difficulty == AiDifficulty.champion ? 1.0 : 1.3;
+        return;
+      }
+    }
+    if (distance > 2.25) {
+      self.moveForward(dt);
+      return;
+    }
+    if (distance < 1.15 && lowHealth && _random.nextDouble() < 0.45) {
+      self.moveBackward(dt);
+      return;
+    }
     final roll = _random.nextDouble();
     if (distance < 1.75 && roll < _aggression * 0.58) {
-      self.performKick(); _actionCooldown = difficulty == AiDifficulty.champion ? 0.62 : 0.82;
+      self.performKick();
+      _actionCooldown = difficulty == AiDifficulty.champion ? 0.62 : 0.82;
     } else if (distance < 1.45 && roll < _aggression) {
-      self.performPunch(); _actionCooldown = 0.58;
+      self.performPunch();
+      _actionCooldown = 0.58;
     } else if (roll < 0.18) {
-      self.block(); _actionCooldown = 0.3;
-    } else { _maintainSpacing(distance); }
+      self.block();
+      _actionCooldown = 0.3;
+    } else {
+      _maintainSpacing(distance, dt);
+    }
   }
-  void _maintainSpacing(double distance) {
-    if (distance > 3.0) self.moveForward();
-    if (distance < 0.9 && _random.nextDouble() < 0.08) self.moveBackward();
+
+  void _maintainSpacing(double distance, double dt) {
+    if (distance > 3.0) self.moveForward(dt);
+    if (distance < 0.9 && _random.nextDouble() < 0.08) {
+      self.moveBackward(dt);
+    }
   }
-  void reset() { _decisionTimer = 0; _actionCooldown = 0; self.unblock(); }
+
+  void reset() {
+    _decisionTimer = 0;
+    _actionCooldown = 0;
+    self.unblock();
+  }
 }

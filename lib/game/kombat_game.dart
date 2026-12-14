@@ -128,7 +128,6 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       }
     }
 
-    // MatchManager is a child component and is updated by Flame exactly once.
     checkCollisions();
     if (matchManager.state == MatchState.matchEnd && !_handlingMatchEnd) {
       unawaited(_handleMatchEnd());
@@ -143,7 +142,6 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
           playerWon: matchManager.player1Wins > matchManager.player2Wins,
         );
       }
-
       if (modeProgression.status != ModeSessionStatus.active) return;
 
       final nextData = characterRoster.firstWhere(
@@ -175,6 +173,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       final body = player2.bodyHitbox;
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
         player2.takeDamage(hitbox.damage);
+        player1.gainMeter(player2.isBlocking ? 5 : 12);
         hitbox.deactivate();
       }
     }
@@ -182,6 +181,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       final body = player1.bodyHitbox;
       if (hitbox.isActive && body != null && body.intersects(hitbox)) {
         player1.takeDamage(hitbox.damage);
+        player2.gainMeter(player1.isBlocking ? 5 : 12);
         hitbox.deactivate();
       }
     }

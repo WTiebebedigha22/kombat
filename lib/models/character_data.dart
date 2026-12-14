@@ -9,6 +9,10 @@ class CharacterData {
   final double speed;
   final double punchDamage;
   final double kickDamage;
+  final double specialDamage;
+  final double specialRange;
+  final String specialMoveName;
+  final String specialMoveDescription;
   final List<Move> specialMoves;
   final String modelPath;
   final String portraitPath;
@@ -22,6 +26,10 @@ class CharacterData {
     this.speed = 2.5,
     this.punchDamage = 10,
     this.kickDamage = 15,
+    this.specialDamage = 26,
+    this.specialRange = 2.4,
+    this.specialMoveName = 'Ancestor Strike',
+    this.specialMoveDescription = 'A focused burst of ancestral energy.',
     this.specialMoves = const [],
     required this.modelPath,
     this.portraitPath = '',
@@ -40,6 +48,10 @@ const characterRoster = <CharacterData>[
     speed: 2.7,
     punchDamage: 10,
     kickDamage: 15,
+    specialDamage: 28,
+    specialRange: 2.9,
+    specialMoveName: 'Eye of the Sky',
+    specialMoveDescription: 'A fast, long-reaching burst of focused solar force.',
     modelPath: 'assets/models/generic/horus_egyptian_god.glb',
   ),
   CharacterData(
@@ -51,17 +63,25 @@ const characterRoster = <CharacterData>[
     speed: 2.3,
     punchDamage: 11,
     kickDamage: 16,
+    specialDamage: 32,
+    specialRange: 2.2,
+    specialMoveName: 'Scales of Judgment',
+    specialMoveDescription: 'A heavy close-range judgment strike.',
     modelPath: 'assets/models/generic/anubis_warrior.glb',
   ),
   CharacterData(
     id: 'maasai-warrior',
     name: 'Maasai Warrior',
     culture: 'Maasai',
-    description: 'Spear-bearing warrior reference; agile reach-focused archetype.',
+    description: 'Spear-bearing warrior reference; agile reach-focused combat archetype.',
     health: 95,
     speed: 2.8,
     punchDamage: 9,
     kickDamage: 14,
+    specialDamage: 24,
+    specialRange: 3.4,
+    specialMoveName: 'Rift Spear',
+    specialMoveDescription: 'A quick extended-range spear technique.',
     modelPath: 'assets/models/generic/maasai_warrior.glb',
   ),
   CharacterData(
@@ -73,6 +93,10 @@ const characterRoster = <CharacterData>[
     speed: 2.2,
     punchDamage: 11,
     kickDamage: 14,
+    specialDamage: 27,
+    specialRange: 2.5,
+    specialMoveName: 'Shieldbreaker',
+    specialMoveDescription: 'A powerful, measured counter strike.',
     modelPath: 'assets/models/generic/zulu_warrior.glb',
   ),
   CharacterData(
@@ -84,6 +108,10 @@ const characterRoster = <CharacterData>[
     speed: 2.4,
     punchDamage: 10,
     kickDamage: 15,
+    specialDamage: 26,
+    specialRange: 2.8,
+    specialMoveName: 'Royal Decree',
+    specialMoveDescription: 'A balanced sweeping staff technique.',
     modelPath: 'assets/models/generic/african_king.glb',
   ),
   CharacterData(
@@ -95,6 +123,10 @@ const characterRoster = <CharacterData>[
     speed: 2.2,
     punchDamage: 11,
     kickDamage: 16,
+    specialDamage: 30,
+    specialRange: 2.5,
+    specialMoveName: 'Sunfire Rupture',
+    specialMoveDescription: 'A heavy blast of royal solar energy.',
     modelPath: 'assets/models/generic/egyptian_pharaoh.glb',
   ),
 ];

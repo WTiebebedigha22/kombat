@@ -21,8 +21,10 @@ Punches and kicks now use explicit startup, active and recovery windows on the g
 
 ## Controls
 
-Player 1: W/A/D to jump / move back / move forward; J punch; K kick; L block.
-Player 2 (Local Versus): Arrow keys to move; Numpad 1 punch; Numpad 2 kick; Numpad 3 block.
+Player 1: W/A/D to jump / move back / move forward; J punch; K kick; L block; H special.
+Player 2 (Local Versus): Arrow keys to move; Numpad 1 punch; Numpad 2 kick; Numpad 3 block; Numpad 4 special.
+
+Confirmed hits build super meter (12 points per clean hit, 5 against a block). A special costs 50 meter. Each roster fighter has a distinct special name, damage profile and reach; specials use their own startup, active and recovery windows and are available to both human and CPU fighters.
 
 ## Modes
 
@@ -52,7 +54,7 @@ flutter run
 1. Rig and retarget the imported fighter models; add original combat animation sets. The runtime already selects matching GLB clips by fighter state when available, while static meshes use the documented fallback.
 2. Expand arena dressing, lighting, camera choreography and interactive hazards.
 3. Tune startup, active and recovery frames per character and move; add combo routes and cancel windows.
-4. Add combo routes, special moves, meter, throws, launchers, knockdowns and original finishers.
+4. Expand combo routes and cancel windows; add throws, launchers, knockdown recovery and original finishers.
 5. Complete all six mode-specific session loops.
 6. Add touch/gamepad input, audio, accessibility and Android performance profiling.
 

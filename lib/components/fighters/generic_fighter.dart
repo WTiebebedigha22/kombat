@@ -32,6 +32,8 @@ class GenericFighter extends FighterComponent {
     speed = character.speed;
     punchDamage = character.punchDamage;
     kickDamage = character.kickDamage;
+    specialDamage = character.specialDamage;
+    specialRange = character.specialRange;
 
     final model = await ModelParser.parse(character.modelPath);
     _modelComponent = ModelComponent(
@@ -48,7 +50,6 @@ class GenericFighter extends FighterComponent {
     super.update(dt);
     elapsedTime += dt;
     if (state == FighterState.idle && _modelComponent?.animationNames.isEmpty != false) {
-      // Temporary readable idle motion for the currently static source meshes.
       position.y = 0.1 * sin(elapsedTime * 2);
     } else if (state != FighterState.jumping) {
       position.y = 0;
@@ -67,6 +68,7 @@ class GenericFighter extends FighterComponent {
       FighterState.walking => const ['walk', 'run', 'move'],
       FighterState.punching => const ['punch', 'jab', 'attack'],
       FighterState.kicking => const ['kick', 'attack'],
+      FighterState.special => const ['special', 'power', 'cast', 'attack'],
       FighterState.blocking => const ['block', 'guard'],
       FighterState.hit => const ['hit', 'hurt', 'damage'],
       FighterState.knockedDown => const ['knockdown', 'fall', 'death'],
@@ -87,8 +89,6 @@ class GenericFighter extends FighterComponent {
         return;
       }
     }
-    // No matching clip: do not invoke a nonexistent animation. The combat
-    // controller still runs its timing and hitbox windows independently.
     _lastPlayedClip = null;
   }
 }
