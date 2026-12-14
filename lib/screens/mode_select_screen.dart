@@ -155,7 +155,7 @@ class FightScreen extends StatelessWidget {
           children: [
             GameWidget(game: game),
             IgnorePointer(child: CombatHud(game: game)),
-            TouchControls(game: game),
+            Positioned(left: 0, right: 0, bottom: 0, child: TouchControls(game: game)),
           ],
         );
       }),
