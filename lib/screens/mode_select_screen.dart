@@ -5,6 +5,7 @@ import '../models/arena_data.dart';
 import '../models/character_data.dart';
 import 'package:flame/game.dart';
 import '../widgets/combat_hud.dart';
+import '../widgets/touch_controls.dart';
 
 class ModeSelectScreen extends StatefulWidget {
   const ModeSelectScreen({super.key});
@@ -154,6 +155,7 @@ class FightScreen extends StatelessWidget {
           children: [
             GameWidget(game: game),
             IgnorePointer(child: CombatHud(game: game)),
+            TouchControls(game: game),
           ],
         );
       }),
