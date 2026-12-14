@@ -1,11 +1,9 @@
 import 'package:flame_3d/components.dart';
 import 'package:vector_math/vector_math.dart';
+import '../../systems/super_meter.dart';
 import 'fighter_state.dart';
 
 /// Shared, frame-rate-independent fighter combat controller.
-///
-/// Attack timings are measured in frames at 60 FPS. Hitboxes are spawned only
-/// during active frames and follow the fighter's local transform.
 class FighterComponent extends Component3D {
   final FighterSide side;
   FighterState state = FighterState.idle;
@@ -13,9 +11,13 @@ class FighterComponent extends Component3D {
   double maxHealth = 100;
   double punchDamage = 10;
   double kickDamage = 15;
+  double specialDamage = 26;
+  double specialRange = 2.4;
+  double specialMeterCost = 50;
   double speed = 2.5;
   bool isBlocking = false;
   bool facingRight = true;
+  final SuperMeter superMeter = SuperMeter();
   final List<Hitbox> hitboxes = [];
   Hitbox? bodyHitbox;
 
@@ -29,6 +31,9 @@ class FighterComponent extends Component3D {
   static const double _kickStartup = 9 / 60;
   static const double _kickActive = 4 / 60;
   static const double _kickRecovery = 18 / 60;
+  static const double _specialStartup = 15 / 60;
+  static const double _specialActive = 6 / 60;
+  static const double _specialRecovery = 30 / 60;
   static const double _jumpDuration = 0.55;
 
   FighterComponent({required this.side}) {
@@ -52,6 +57,7 @@ class FighterComponent extends Component3D {
       state == FighterState.knockedDown ||
       state == FighterState.punching ||
       state == FighterState.kicking ||
+      state == FighterState.special ||
       state == FighterState.jumping;
 
   void moveForward([double dt = 1 / 60]) {
@@ -98,6 +104,27 @@ class FighterComponent extends Component3D {
         offset: Vector3(facingRight ? 1.25 : -1.25, 0.35, 0),
         size: Vector3(0.95, 0.65, 0.7),
       );
+
+  /// Uses meter for a character-tuned special attack. Returns false when the
+  /// fighter is locked, defeated, or does not have enough meter.
+  bool performSpecial() {
+    if (_isLocked || isBlocking || health <= 0 ||
+        !superMeter.spend(specialMeterCost)) {
+      return false;
+    }
+    _startAttack(
+      state: FighterState.special,
+      damage: specialDamage,
+      startup: _specialStartup,
+      active: _specialActive,
+      recovery: _specialRecovery,
+      offset: Vector3(facingRight ? specialRange * 0.58 : -specialRange * 0.58, 0.9, 0),
+      size: Vector3(specialRange, 0.85, 0.9),
+    );
+    return true;
+  }
+
+  void gainMeter(double amount) => superMeter.add(amount);
 
   void _startAttack({
     required FighterState state,
@@ -180,7 +207,8 @@ class FighterComponent extends Component3D {
       state = FighterState.idle;
       _stateElapsed = 0;
     } else if (state == FighterState.punching ||
-        state == FighterState.kicking) {
+        state == FighterState.kicking ||
+        state == FighterState.special) {
       _updateAttack();
     }
 
