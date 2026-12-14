@@ -34,6 +34,10 @@ class GenericFighter extends FighterComponent {
     kickDamage = character.kickDamage;
     specialDamage = character.specialDamage;
     specialRange = character.specialRange;
+    punchStartupMultiplier = character.punchStartupMultiplier;
+    kickStartupMultiplier = character.kickStartupMultiplier;
+    parryWindowDuration = character.parryWindow;
+    counterDamage = character.counterDamage;
 
     final model = await ModelParser.parse(character.modelPath);
     _modelComponent = ModelComponent(
@@ -74,6 +78,7 @@ class GenericFighter extends FighterComponent {
       FighterState.launched => const ['launch', 'hit', 'hurt'],
       FighterState.recovering => const ['getup', 'recover', 'stand'],
       FighterState.blocking => const ['block', 'guard'],
+      FighterState.parrying => const ['parry', 'counter', 'block'],
       FighterState.hit => const ['hit', 'hurt', 'damage'],
       FighterState.knockedDown => const ['knockdown', 'fall', 'death'],
       FighterState.jumping => const ['jump'],

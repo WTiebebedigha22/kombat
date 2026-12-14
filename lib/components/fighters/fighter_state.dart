@@ -13,6 +13,7 @@ enum FighterState {
   launched,
   recovering,
   blocking,
+  parrying,
   hit,
   knockedDown,
   jumping,

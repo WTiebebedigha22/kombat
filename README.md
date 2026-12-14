@@ -21,8 +21,8 @@ Punches, kicks, specials and launchers use explicit startup, active and recovery
 
 ## Controls
 
-Player 1: W/A/D to jump / move back / move forward; J punch; K kick; L block; H special; Y launcher; U throw.
-Player 2 (Local Versus): Arrow keys to move; Numpad 1 punch; Numpad 2 kick; Numpad 3 block; Numpad 4 special; Numpad 6 launcher; Numpad 5 throw. Phones and tablets also show on-screen movement and attack controls for Player 1.
+Player 1: W/A/D to jump / move back / move forward; J punch; K kick; L block; H special; Y launcher; U throw; I parry.
+Player 2 (Local Versus): Arrow keys to move; Numpad 1 punch; Numpad 2 kick; Numpad 3 block; Numpad 4 special; Numpad 6 launcher; Numpad 5 throw; Numpad 7 parry. Phones and tablets also show on-screen movement and attack controls for Player 1.
 
 Confirmed hits build super meter (12 points per clean hit, 5 against a block). A special costs 50 meter. Each roster fighter has a distinct special name, damage profile and reach; specials use their own startup, active and recovery windows and are available to both human and CPU fighters.
 
@@ -65,3 +65,8 @@ The initial selectable visual prototypes are listed in `lib/models/character_dat
 ## Cultural approach
 
 The roster will represent distinct traditions rather than treating Africa as one mythology. Character bios and abilities should be reviewed against credible cultural sources, and mythological figures should be treated respectfully. Game mechanics and visual interpretations will be original.
+
+
+### Character combat profiles and defensive play
+
+The current roster has individual punch/kick startup tuning, parry-window duration and counter-punish damage. Parry is a short timing action (Player 1: **I**, Player 2: **Numpad 7**, or the mobile **PARRY** control). A successful parry interrupts the incoming attacker, deals the defender's character-tuned counter damage and grants meter. The CPU can attempt parries based on difficulty and converts confirmed hits into combo enders when its cancel window is open.
