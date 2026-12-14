@@ -162,7 +162,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         (character) => character.id == modeProgression.currentOpponentId,
       );
       final previousOpponent = player2;
-      await previousOpponent.removeFromParent();
+      previousOpponent.removeFromParent();
 
       player2 = GenericFighter(
         side: FighterSide.right,
