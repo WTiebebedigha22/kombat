@@ -74,3 +74,7 @@ The current roster has individual punch/kick startup tuning, parry-window durati
 ### Air recovery / air tech
 
 A launched fighter can spend one recovery per launch by pressing **S** (Player 1) or **Down Arrow** (Player 2) during the early launch window. The air tech snaps the fighter back to the arena floor with a short recovery animation, resets that fighter's active combo and juggle tracking, and prevents an immediate hit during the recovery animation. The mobile **AIR TECH** control provides the same action. Missing the timing window leaves the normal launch and knockdown sequence unchanged.
+
+### Arena hazards
+
+The Storm Throne and Ancestral Baobab now run deterministic stage-hazard cycles: a warning window, a short active danger lane, then a cooldown before the next pulse. The danger alternates between the left and right floor lanes. Fighters on the marked lane take one guard-reducible hit per pulse; airborne fighters avoid floor hazards. Other arenas remain hazard-free. The game exposes a concise hazard status label for the combat HUD to display.
