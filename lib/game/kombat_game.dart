@@ -343,6 +343,13 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     player2Combo.reset();
   }
 
+  bool performPlayer1AirRecovery() {
+    if (!player1.performAirRecovery()) return false;
+    player1Juggle.reset();
+    player1Combo.resetCurrent();
+    return true;
+  }
+
   void recordPracticeThrow() {
     if (rules.mode == GameMode.practice) practiceThrowsLanded++;
   }
