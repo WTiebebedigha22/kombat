@@ -74,3 +74,7 @@ The current roster has individual punch/kick startup tuning, parry-window durati
 ### Air recovery / air tech
 
 A launched fighter can spend one recovery per launch by pressing **S** (Player 1) or **Down Arrow** (Player 2) during the early launch window. The air tech snaps the fighter back to the arena floor with a short recovery animation, resets that fighter's active combo and juggle tracking, and prevents an immediate hit during the recovery animation. The mobile **AIR TECH** control provides the same action. Missing the timing window leaves the normal launch and knockdown sequence unchanged.
+
+### Character signature specials
+
+Each roster fighter has an authored special-move profile rather than sharing one generic frame-data preset. Profiles define startup, active and recovery frames, hitbox reach and height, meter cost, damage, vertical placement, and whether a clean hit launches. Horus and the Maasai Warrior favor quicker reach; Anubis, the Zulu Warrior and the Pharaoh trade longer startup for heavier launch-capable hits; the Royal Champion uses a wider balanced staff sweep. These profiles remain independent of replacement GLB models.
