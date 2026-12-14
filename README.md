@@ -17,7 +17,7 @@ KomBat takes inspiration from the competitive fighting-game genre: readable roun
 
 ## Combat timing
 
-Punches, kicks, specials and launchers use explicit startup, active and recovery windows on the game update clock. Attack hitboxes are only created during active frames and track the fighter's position. A live combo tracker counts unblocked consecutive hits inside a 1.15-second link window, totals combo damage, retains the best chain and displays the active window in the HUD. Holding an attack key does not automatically repeat the move; release and press again. Character-specific frame data and cancel routes remain part of the next balancing pass.
+Punches, kicks, specials and launchers use explicit startup, active and recovery windows on the game update clock. Attack hitboxes are only created during active frames and track the fighter's position. A live combo tracker counts unblocked consecutive hits inside a 1.15-second link window, totals combo damage, retains the best chain and displays the active window in the HUD. A confirmed clean hit opens a short hit-confirm cancel window for a follow-up punch, kick or special; blocked chip damage does not grant a cancel. Holding an attack key does not automatically repeat the move; release and press again.
 
 ## Controls
 
@@ -28,7 +28,7 @@ Confirmed hits build super meter (12 points per clean hit, 5 against a block). A
 
 ## Modes
 
-Arcade, Survival and Time Attack progression are implemented in the mode session controller. Practice now runs as an endless training session against a stationary dummy: knockouts reset both fighters without leaving the mode, and the HUD tracks player damage, landed hits and successful throws. The dummy does not attack. Infinite-health toggles, frame-data display, hitbox visualizers and gamepad support remain planned.
+Arcade, Survival and Time Attack progression are implemented in the mode session controller. Practice now runs as an endless training session against a stationary dummy: knockouts reset both fighters without leaving the mode, and the HUD tracks player damage, landed hits, successful throws and combo records. Training tools toggle a side-view schematic of fighter hurtboxes and active attack hitboxes, plus live move state, startup/active/recovery phase and hit-cancel readiness. The dummy does not attack. Infinite-health toggles and gamepad support remain planned.
 
 ## Assets
 
