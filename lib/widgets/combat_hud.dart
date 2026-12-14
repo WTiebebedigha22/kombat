@@ -88,6 +88,31 @@ class _CombatHudState extends State<CombatHud> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (widget.game.arenaHazardStatus != 'NO STAGE HAZARD')
+              Container(
+                margin: const EdgeInsets.only(top: 7),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: widget.game.arenaHazardStatus == 'STAGE HAZARD ACTIVE'
+                      ? const Color(0xCC8D2E27)
+                      : const Color(0xCC25202E),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: widget.game.arenaHazardStatus == 'STAGE HAZARD ACTIVE'
+                        ? const Color(0xFFE46B54)
+                        : const Color(0xFF9D7BFF),
+                  ),
+                ),
+                child: Text(
+                  widget.game.arenaHazardStatus,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+              ),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _healthBar(p1.character.name, p1.health, p1.maxHealth, p1.superMeter.value),
               const SizedBox(width: 18),
