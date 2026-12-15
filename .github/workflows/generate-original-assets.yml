@@ -1,0 +1,76 @@
+name: Generate original KomBat models and audio
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/original-roster-models-and-audio
+    paths:
+      - tool/blender/generate_original_roster.py
+      - tool/generate_audio_assets.py
+      - .github/workflows/generate-original-assets.yml
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Generate six original fighter models
+        run: blender --background --python tool/blender/generate_original_roster.py
+      - name: Generate original sound effects and music
+        run: python3 tool/generate_audio_assets.py
+      - name: Validate generated assets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import wave
+          models = sorted(Path('assets/models/original').glob('*.glb'))
+          assert len(models) == 6, f'Expected 6 models, found {len(models)}'
+          for model in models:
+              data = model.read_bytes()
+              assert data[:4] == b'glTF', f'Invalid GLB: {model}'
+              assert len(data) > 10000, f'Suspiciously small model: {model}'
+          audio = sorted(Path('assets/audio/sfx').glob('*.wav')) + sorted(Path('assets/audio/music').glob('*.wav'))
+          assert len(audio) >= 15, f'Expected generated SFX and music, found {len(audio)}'
+          for sound in audio:
+              with wave.open(str(sound), 'rb') as wav:
+                  assert wav.getframerate() == 48000
+                  assert wav.getnchannels() == 1
+                  assert wav.getsampwidth() == 2
+          print(f'Validated {len(models)} GLBs and {len(audio)} WAV files')
+          PY
+      - name: Package original models and audio
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          files = sorted(Path('assets/models/original').glob('*.glb'))
+          files += sorted(Path('assets/audio').rglob('*.wav'))
+          with ZipFile('kombat-original-models-and-audio.zip', 'w', ZIP_DEFLATED) as archive:
+              for path in files:
+                  archive.write(path, path)
+          print(f'Packaged {len(files)} generated assets')
+          PY
+      - name: Upload downloadable asset bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: kombat-original-models-and-audio
+          path: kombat-original-models-and-audio.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit generated binaries
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/models/original assets/audio/sfx assets/audio/music
+          git commit -m "Generate original KomBat fighter models and audio assets"
+          git push origin HEAD:$GITHUB_REF_NAME

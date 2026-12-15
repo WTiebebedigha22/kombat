@@ -28,6 +28,7 @@ flutter:
   
   assets:
     - assets/models/generic/
+    - assets/models/original/
     - assets/models/generic/textures/
     - assets/models/arena/
     - assets/images/ui/
