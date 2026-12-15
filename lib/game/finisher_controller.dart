@@ -73,6 +73,7 @@ class FinisherController {
     if (elapsed < cinematicDuration) return;
     final defender = _defender;
     if (defender != null && defender.health > 0) {
+      defender.unblock();
       defender.takeDamage(defender.health + 1);
     }
     state = FinisherState.spent;
