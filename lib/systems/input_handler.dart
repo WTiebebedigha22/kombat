@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:gamepads/gamepads.dart';
 import '../components/fighters/fighter_components.dart';
 import '../components/fighters/fighter_state.dart';
 import 'combat_rules.dart';
@@ -11,6 +14,7 @@ class InputHandler {
   final bool player2Human;
   final void Function()? onThrowLanded;
   final void Function(FighterSide side)? onAirRecovery;
+  final void Function(String status)? onGamepadStatus;
   final void Function(FighterSide side)? onFinisher;
 
   static const p1Up = LogicalKeyboardKey.keyW;
@@ -42,11 +46,14 @@ class InputHandler {
   final Set<LogicalKeyboardKey> pressedKeys = {};
   final Set<LogicalKeyboardKey> _virtualKeys = {};
   final Set<LogicalKeyboardKey> _previousKeys = {};
+  final Map<String, Set<LogicalKeyboardKey>> _gamepadKeys = {};
+  final Map<String, String> _gamepadNames = {};
+  final List<StreamSubscription<dynamic>> _gamepadSubscriptions = [];
   bool _p1ThrowPending = false;
   bool _p2ThrowPending = false;
   double _p1ThrowAge = 0;
   double _p2ThrowAge = 0;
-  Set<LogicalKeyboardKey> get _activeKeys => {...pressedKeys, ..._virtualKeys};
+  Set<LogicalKeyboardKey> get _activeKeys => {...pressedKeys, ..._virtualKeys, ..._gamepadKeys.values.expand((keys) => keys)};
 
   InputHandler({
     required this.player1,
@@ -54,6 +61,7 @@ class InputHandler {
     this.player2Human = true,
     this.onThrowLanded,
     this.onAirRecovery,
+    this.onGamepadStatus,
     this.onFinisher,
   });
 
@@ -94,6 +102,110 @@ class InputHandler {
     _previousKeys
       ..clear()
       ..addAll(_activeKeys);
+  }
+
+  Future<void> initializeGamepads() async {
+    try {
+      final pads = await Gamepads.list();
+      for (final pad in pads) {
+        _registerGamepad(pad.id, pad.name);
+      }
+      _gamepadSubscriptions.add(Gamepads.onConnected.listen(
+        (event) => _registerGamepad(event.gamepadId, event.name),
+      ));
+      _gamepadSubscriptions.add(Gamepads.onDisconnected.listen(
+        (event) => _unregisterGamepad(event.gamepadId),
+      ));
+      _gamepadSubscriptions.add(Gamepads.normalizedEvents.listen(_handleGamepadEvent));
+      _publishGamepadStatus();
+    } catch (_) {
+      onGamepadStatus?.call('GAMEPAD INPUT UNAVAILABLE');
+    }
+  }
+
+  void _registerGamepad(String id, String name) {
+    if (_gamepadNames.containsKey(id)) return;
+    if (_gamepadNames.isNotEmpty && !player2Human) return;
+    _gamepadNames[id] = name;
+    _gamepadKeys[id] = <LogicalKeyboardKey>{};
+    _publishGamepadStatus();
+  }
+
+  void _unregisterGamepad(String id) {
+    _gamepadNames.remove(id);
+    _gamepadKeys.remove(id);
+    _publishGamepadStatus();
+  }
+
+  void _publishGamepadStatus() {
+    onGamepadStatus?.call(_gamepadNames.isEmpty
+        ? 'NO CONTROLLER CONNECTED'
+        : _gamepadNames.values.join('  •  '));
+  }
+
+  void _setPadKey(String id, LogicalKeyboardKey key, bool pressed) {
+    final keys = _gamepadKeys[id];
+    if (keys == null) return;
+    if (pressed) {
+      keys.add(key);
+    } else {
+      keys.remove(key);
+    }
+  }
+
+  void _handleGamepadEvent(NormalizedGamepadEvent event) {
+    final id = event.gamepadId;
+    if (!_gamepadKeys.containsKey(id)) return;
+    final p1 = _gamepadNames.keys.first == id;
+    if (event.button != null) {
+      final bindings = p1
+          ? <GamepadButton, LogicalKeyboardKey>{
+              GamepadButton.a: p1Punch,
+              GamepadButton.b: p1Kick,
+              GamepadButton.x: p1Block,
+              GamepadButton.y: p1Special,
+              GamepadButton.leftBumper: p1Launcher,
+              GamepadButton.rightBumper: p1Throw,
+              GamepadButton.leftTrigger: p1Parry,
+              GamepadButton.rightTrigger: p1Finisher,
+              GamepadButton.dpadUp: p1Up,
+              GamepadButton.dpadDown: p1Down,
+              GamepadButton.dpadLeft: p1Left,
+              GamepadButton.dpadRight: p1Right,
+            }
+          : <GamepadButton, LogicalKeyboardKey>{
+              GamepadButton.a: p2Punch,
+              GamepadButton.b: p2Kick,
+              GamepadButton.x: p2Block,
+              GamepadButton.y: p2Special,
+              GamepadButton.leftBumper: p2Launcher,
+              GamepadButton.rightBumper: p2Throw,
+              GamepadButton.leftTrigger: p2Parry,
+              GamepadButton.rightTrigger: p2Finisher,
+              GamepadButton.dpadUp: p2Up,
+              GamepadButton.dpadDown: p2Down,
+              GamepadButton.dpadLeft: p2Left,
+              GamepadButton.dpadRight: p2Right,
+            };
+      final mapped = bindings[event.button];
+      if (mapped != null) _setPadKey(id, mapped, event.value >= 0.5);
+    }
+    if (event.axis == GamepadAxis.leftStickX) {
+      _setPadKey(id, p1 ? p1Left : p2Left, event.value < -0.25);
+      _setPadKey(id, p1 ? p1Right : p2Right, event.value > 0.25);
+    } else if (event.axis == GamepadAxis.leftStickY) {
+      _setPadKey(id, p1 ? p1Up : p2Up, event.value > 0.55);
+      _setPadKey(id, p1 ? p1Down : p2Down, event.value < -0.55);
+    }
+  }
+
+  Future<void> dispose() async {
+    for (final subscription in _gamepadSubscriptions) {
+      await subscription.cancel();
+    }
+    _gamepadSubscriptions.clear();
+    _gamepadKeys.clear();
+    _gamepadNames.clear();
   }
 
   void pressKey(LogicalKeyboardKey key) => _virtualKeys.add(key);

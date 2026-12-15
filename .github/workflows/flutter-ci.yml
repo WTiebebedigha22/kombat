@@ -19,6 +19,7 @@ on:
       - feature/arena-hazards
       - feature/arena-hazard-hud
       - feature/air-recovery-tech-clean
+      - feature/bluetooth-gamepad-support
   pull_request:
     branches:
       - master

@@ -87,3 +87,22 @@ Each roster fighter has an authored special-move profile rather than sharing one
 ### Character finishers
 
 Each fighter has an original, non-graphic finisher identity. A finisher becomes available when the opponent falls to 20% health or lower, the attacker has at least 50 super meter, and the fighters are within close range. Player 1 presses **O** (or the mobile **FINISH** control); Player 2 presses **Numpad 8** in Local Versus. The 1.35-second cinematic is deterministic and model-independent: combat pauses, the HUD displays the character's finisher name, and the knockout is applied at the end. Finishers can be used once per round and are disabled in Practice.
+
+
+### Bluetooth and USB gamepad controls
+
+Pair an Xbox, PlayStation, Switch Pro or standard HID controller in the device's Bluetooth settings before opening a fight. KomBat detects controllers connected before or during a match and shows their names in the in-match connection indicator. Wired USB HID controllers are supported where the device/OS exposes them.
+
+| Gamepad input | Combat action |
+| --- | --- |
+| Left stick / D-pad | Move and jump / air recovery |
+| A / Cross | Punch |
+| B / Circle | Kick |
+| X / Square (hold) | Block |
+| Y / Triangle | Character special |
+| Left bumper / L1 | Launcher |
+| Right bumper / R1 | Throw |
+| Left trigger / L2 | Parry |
+| Right trigger / R2 | Finisher |
+
+The first connected controller controls Player 1. In Local Versus, the second controller controls Player 2. In CPU modes, additional controllers are ignored so the AI retains Player 2. Keyboard and touchscreen controls remain available at the same time. Controller labels follow the standard Xbox layout; PlayStation labels are shown in parentheses.

@@ -50,7 +50,9 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                   const SizedBox(height: 8),
                   const Text('LEGENDS OF THE ANCESTORS', textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12, letterSpacing: 4, color: Colors.white70)),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 12),
+                  const Text('BLUETOOTH GAMEPADS SUPPORTED  •  PAIR IN DEVICE SETTINGS', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, letterSpacing: 1.4, color: Colors.white54)),
+                  const SizedBox(height: 24),
                   Row(children: [
                     const Expanded(child: Text('CPU DIFFICULTY', style: TextStyle(color: Colors.white70, letterSpacing: 2))),
                     DropdownButton<AiDifficulty>(
@@ -156,6 +158,28 @@ class FightScreen extends StatelessWidget {
           children: [
             GameWidget(game: game),
             Positioned.fill(child: HitboxDebugOverlay(game: game)),
+            Positioned(
+              top: 58,
+              left: 12,
+              child: ValueListenableBuilder<String>(
+                valueListenable: game.gamepadStatus,
+                builder: (context, status, _) => DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: const Color(0xCC111018),
+                    border: Border.all(color: const Color(0xFF76502E)),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.sports_esports, size: 14, color: Color(0xFFE7B15B)),
+                      const SizedBox(width: 6),
+                      Text(status, style: const TextStyle(fontSize: 10, letterSpacing: 1, color: Colors.white70)),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
             CombatHud(game: game),
             Positioned(left: 0, right: 0, bottom: 0, child: TouchControls(game: game)),
           ],
