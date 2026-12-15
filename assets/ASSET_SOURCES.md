@@ -13,6 +13,11 @@ Every binary below is a Mint-original GLB published under CC0 1.0 Universal. The
 | `assets/models/generic/african_king.glb` | African King in Royal Robes | West African-inspired fighter / NPC reference | 2,505,560 bytes | [Mint](https://mint.gg/free-3d-models/african-king-in-royal-robes) |
 | `assets/models/generic/egyptian_pharaoh.glb` | Ancient Egyptian Pharaoh | Historical NPC / alternate reference | 1,844,464 bytes | [Mint](https://mint.gg/free-3d-models/ancient-egyptian-pharaoh) |
 
+| `assets/models/generic/african_queen.glb` | African Queen in Royal Dress | Generic West African royal figure reference; not a definitive depiction of a named Orisha | 2,504,648 bytes | [Mint](https://mint.gg/free-3d-models/african-queen-in-royal-dress) |
+| `assets/models/generic/african_woman.glb` | African Woman in Traditional Dress | Generic West African female figure reference | 2,965,360 bytes | [Mint](https://mint.gg/free-3d-models/african-woman-in-traditional-dress) |
+| `assets/models/generic/african_man.glb` | African Man in Traditional Dress | Generic West African male figure reference | 1,477,484 bytes | [Mint](https://mint.gg/free-3d-models/african-man-in-traditional-dress) |
+| `assets/models/generic/ancient_egyptian_queen.glb` | Ancient Egyptian Queen | Egyptian historical character reference only | 1,995,700 bytes | [Mint](https://mint.gg/free-3d-models/ancient-egyptian-queen) |
+
 ## Arena and environment models
 
 | Repository file | Model | Intended use | Published size | Source |
@@ -24,7 +29,7 @@ Every binary below is a Mint-original GLB published under CC0 1.0 Universal. The
 
 ## Technical caveat
 
-The imported character figures are static meshes without skeletons, skin weights or animation clips. Horus and Anubis are currently loaded as the two in-game visual prototypes, but their attack, idle, hit and knockout animations still need rigging and retargeting. The Maasai, Zulu and African King models remain source references until they receive the same treatment.
+The imported character figures are static meshes without skeletons, skin weights or animation clips. Four additional CC0 references are available for the expanded roster. The African Queen, African Woman and African Man assets are generic costume/figure references, not verified portrayals of Ọ̀ṣun, Ọya or Anansi. Mami Wata and Nana Buluku still need dedicated, culturally reviewed character models; do not substitute unrelated cultural figures. Horus and Anubis are currently loaded as the two in-game visual prototypes, but their attack, idle, hit and knockout animations still need rigging and retargeting. The Maasai, Zulu and African King models remain source references until they receive the same treatment.
 
 Keep original binaries intact. Put Blender-rigged derivatives under `assets/models/rigged/` and retain a record of the source model and derivative export settings.
 
