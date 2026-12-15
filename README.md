@@ -21,8 +21,8 @@ Punches, kicks, specials and launchers use explicit startup, active and recovery
 
 ## Controls
 
-Player 1: W/A/D to jump / move back / move forward; J punch; K kick; L block; H special; Y launcher; U throw; I parry.
-Player 2 (Local Versus): Arrow keys to move; Numpad 1 punch; Numpad 2 kick; Numpad 3 block; Numpad 4 special; Numpad 6 launcher; Numpad 5 throw; Numpad 7 parry. Phones and tablets also show on-screen movement and attack controls for Player 1.
+Player 1: W/A/D to jump / move back / move forward; J punch; K kick; L block; H special; Y launcher; U throw; I parry; O finisher.
+Player 2 (Local Versus): Arrow keys to move; Numpad 1 punch; Numpad 2 kick; Numpad 3 block; Numpad 4 special; Numpad 6 launcher; Numpad 5 throw; Numpad 7 parry; Numpad 8 finisher. Phones and tablets also show on-screen movement and attack controls for Player 1.
 
 Confirmed hits build super meter (12 points per clean hit, 5 against a block). A special costs 50 meter. Each roster fighter has a distinct special name, damage profile and reach; specials use their own startup, active and recovery windows and are available to both human and CPU fighters.
 
@@ -82,3 +82,8 @@ The Storm Throne and Ancestral Baobab now run deterministic stage-hazard cycles:
 ### Character signature specials
 
 Each roster fighter has an authored special-move profile rather than sharing one generic frame-data preset. Profiles define startup, active and recovery frames, hitbox reach and height, meter cost, damage, vertical placement, and whether a clean hit launches. Horus and the Maasai Warrior favor quicker reach; Anubis, the Zulu Warrior and the Pharaoh trade longer startup for heavier launch-capable hits; the Royal Champion uses a wider balanced staff sweep. These profiles remain independent of replacement GLB models.
+
+
+### Character finishers
+
+Each fighter has an original, non-graphic finisher identity. A finisher becomes available when the opponent falls to 20% health or lower, the attacker has at least 50 super meter, and the fighters are within close range. Player 1 presses **O** (or the mobile **FINISH** control); Player 2 presses **Numpad 8** in Local Versus. The 1.35-second cinematic is deterministic and model-independent: combat pauses, the HUD displays the character's finisher name, and the knockout is applied at the end. Finishers can be used once per round and are disabled in Practice.
