@@ -11,7 +11,7 @@ KomBat takes inspiration from the competitive fighting-game genre: readable roun
 - CPU opponent with novice, adept and champion reaction profiles.
 - Match lifecycle with round scoring and timed round transitions.
 - Mode-selection screen: Arcade, Versus CPU, Local Versus, Practice, Survival and Time Attack.
-- Six selectable visual fighter prototypes: Horus, Anubis, Maasai Warrior, Zulu Warrior, The Royal Champion and The Pharaoh.
+- Twelve selectable fighters spanning Ancient Egyptian, Yoruba, Maasai, Zulu, Akan/Asante, Fon/Dahomey and West/Central African water-spirit traditions.
 - Five selectable arenas with procedural 3D architecture and imported African / Egyptian landmarks.
 - Ten imported CC0 GLB assets, with source and licence register.
 
@@ -24,7 +24,7 @@ Punches, kicks, specials and launchers use explicit startup, active and recovery
 Player 1: W/A/D to jump / move back / move forward; J punch; K kick; L block; H special; Y launcher; U throw; I parry; O finisher.
 Player 2 (Local Versus): Arrow keys to move; Numpad 1 punch; Numpad 2 kick; Numpad 3 block; Numpad 4 special; Numpad 6 launcher; Numpad 5 throw; Numpad 7 parry; Numpad 8 finisher. Phones and tablets also show on-screen movement and attack controls for Player 1.
 
-Confirmed hits build super meter (12 points per clean hit, 5 against a block). A special costs 50 meter. Each roster fighter has a distinct special name, damage profile and reach; specials use their own startup, active and recovery windows and are available to both human and CPU fighters.
+Confirmed hits build super meter (12 points per clean hit, 5 against a block). A special costs 50 meter. Each roster fighter has a distinct special name, damage profile, reach and frame-data profile; specials use their own startup, active and recovery windows and are available to both human and CPU fighters.
 
 ## Modes
 
@@ -60,7 +60,7 @@ flutter run
 
 ## Character roster
 
-The initial selectable visual prototypes are listed in `lib/models/character_data.dart`. They combine Egyptian deities with African cultural warrior references. They are not all deities, and the game must not mislabel historical or cultural archetypes as gods. Next roster expansion should prioritize well-sourced figures from Yoruba, Akan, Fon, Igbo, Kushite, and other distinct traditions.
+The selectable roster is listed in `lib/models/character_data.dart`. It now includes Horus, Anubis, Maasai Warrior, Zulu Warrior, The Royal Champion, The Pharaoh, Ṣàngó, Ọ̀ṣun, Ọya, Anansi, Mami Wata and Nana Buluku. These figures are not interchangeable: Mami Wata represents diverse regional water-spirit traditions, Anansi is a storytelling trickster, and warrior archetypes are not labelled as deities. See `docs/CHARACTER_LORE_NOTES.md` for the cultural framing and current asset status.
 
 ## Cultural approach
 
@@ -81,7 +81,7 @@ The Storm Throne and Ancestral Baobab now run deterministic stage-hazard cycles:
 
 ### Character signature specials
 
-Each roster fighter has an authored special-move profile rather than sharing one generic frame-data preset. Profiles define startup, active and recovery frames, hitbox reach and height, meter cost, damage, vertical placement, and whether a clean hit launches. Horus and the Maasai Warrior favor quicker reach; Anubis, the Zulu Warrior and the Pharaoh trade longer startup for heavier launch-capable hits; the Royal Champion uses a wider balanced staff sweep. These profiles remain independent of replacement GLB models.
+Each roster fighter has an authored special-move profile rather than sharing one generic frame-data preset. Profiles define startup, active and recovery frames, hitbox reach and height, meter cost, damage, vertical placement, and whether a clean hit launches. Horus, the Maasai Warrior, Ọya and Anansi favor speed or counter timing; Anubis, Ṣàngó and Nana Buluku trade longer startup for heavier launch-capable hits; Ọ̀ṣun and Mami Wata emphasize controlled reach; the Royal Champion remains a balanced staff fighter. These profiles remain independent of replacement GLB models.
 
 
 ### Character finishers
