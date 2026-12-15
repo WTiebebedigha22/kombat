@@ -210,7 +210,7 @@ const characterRoster = <CharacterData>[
     specialMoveName: 'River Mirror',
     specialMoveDescription: 'A flowing, extended-range strike that rewards spacing and timing.',
     specialMoves: [Move(name: 'River Mirror', state: FighterState.special, damage: 24, startupFrames: 12, activeFrames: 7, recoveryFrames: 25, range: 3.4, isSpecial: true, hitboxHeight: 0.9, verticalOffset: 0.8, meterCost: 45)],
-    modelPath: 'assets/models/generic/african_king.glb',
+    modelPath: 'assets/models/generic/african_queen.glb',
     usesPlaceholderModel: true,
   ),
   CharacterData(
@@ -231,7 +231,7 @@ const characterRoster = <CharacterData>[
     specialMoveName: 'Storm Passage',
     specialMoveDescription: 'A rapid advancing wind strike with a narrow punish window.',
     specialMoves: [Move(name: 'Storm Passage', state: FighterState.special, damage: 25, startupFrames: 9, activeFrames: 6, recoveryFrames: 27, range: 3.3, isSpecial: true, hitboxHeight: 1.0, verticalOffset: 0.85, meterCost: 42)],
-    modelPath: 'assets/models/generic/african_king.glb',
+    modelPath: 'assets/models/generic/african_woman.glb',
     usesPlaceholderModel: true,
   ),
   CharacterData(
@@ -252,7 +252,7 @@ const characterRoster = <CharacterData>[
     specialMoveName: 'Web of Reversal',
     specialMoveDescription: 'A quick feint-like counter strike designed to catch careless approaches.',
     specialMoves: [Move(name: 'Web of Reversal', state: FighterState.special, damage: 22, startupFrames: 10, activeFrames: 6, recoveryFrames: 23, range: 2.9, isSpecial: true, hitboxHeight: 0.8, verticalOffset: 0.8, meterCost: 40)],
-    modelPath: 'assets/models/generic/african_king.glb',
+    modelPath: 'assets/models/generic/african_man.glb',
     usesPlaceholderModel: true,
   ),
   CharacterData(
