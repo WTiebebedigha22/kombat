@@ -37,6 +37,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   CombatAi? cpu;
   final FinisherController finisher = FinisherController();
   bool _handlingMatchEnd = false;
+  bool _finisherCameraActive = false;
+  int _observedMatchRound = 1;
   double practiceDamageDealt = 0;
   int practiceHitsLanded = 0;
   int practiceThrowsLanded = 0;
@@ -151,7 +153,17 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   @override
   void update(double dt) {
     super.update(dt);
+    final wasFinisherActive = finisher.isActive;
     finisher.update(dt);
+    if (wasFinisherActive && !finisher.isActive && _finisherCameraActive) {
+      camera.position = Vector3(0, 4, 10);
+      camera.target = Vector3(0, 1, 0);
+      _finisherCameraActive = false;
+    }
+    if (matchManager.round != _observedMatchRound) {
+      _observedMatchRound = matchManager.round;
+      finisher.resetForRound();
+    }
     player1Combo.update(dt);
     player2Combo.update(dt);
     if (matchManager.state == MatchState.fighting && !finisher.isActive &&
@@ -345,12 +357,19 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         ? player1.character.id
         : player2.character.id;
     final distance = (attacker.position.x - defender.position.x).abs();
-    return finisher.tryStart(
+    final started = finisher.tryStart(
       attacker: attacker,
       defender: defender,
       characterId: characterId,
       distance: distance,
     );
+    if (started) {
+      final midpoint = (attacker.position.x + defender.position.x) / 2;
+      camera.position = Vector3(midpoint, 3.1, 7.2);
+      camera.target = Vector3(midpoint, 1, 0);
+      _finisherCameraActive = true;
+    }
+    return started;
   }
 
   void _updatePracticeDummy(double dt) {
