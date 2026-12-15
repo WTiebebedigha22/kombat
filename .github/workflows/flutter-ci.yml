@@ -15,6 +15,7 @@ on:
       - feature/advanced-combo-and-juggle-systems
       - feature/parry-counter-character-moves
       - feature/character-signature-specials-v3
+      - feature/character-finishers-v1
       - feature/arena-hazards
       - feature/arena-hazard-hud
       - feature/air-recovery-tech-clean
