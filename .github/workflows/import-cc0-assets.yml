@@ -3,7 +3,7 @@ name: Import verified CC0 3D assets
 on:
   push:
     branches:
-      - feature/asset-import-3d-arenas
+      - feature/expanded-roster-model-assets
     paths:
       - tool/download_assets.py
       - .github/workflows/import-cc0-assets.yml
