@@ -77,9 +77,9 @@ void main() {
     test('all roster characters have distinct finisher identities', () {
       expect(finisherDefinitions.keys, containsAll([
         'horus', 'anubis', 'maasai-warrior',
-        'zulu-warrior', 'royal-champion', 'pharaoh',
+        'zulu-warrior', 'royal-champion', 'pharaoh',\n        'sango', 'oshun', 'oya', 'anansi', 'mami-wata', 'nana-buluku',
       ]));
-      expect(finisherDefinitions.values.map((item) => item.name).toSet(), hasLength(6));
+      expect(finisherDefinitions.values.map((item) => item.name).toSet(), hasLength(12));
     });
   });
 }
