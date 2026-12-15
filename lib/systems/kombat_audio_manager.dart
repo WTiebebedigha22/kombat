@@ -43,7 +43,7 @@ class KombatAudioManager {
       _ => 'punch_light',
     };
     await player.stop();
-    await player.setVolume(volume.clamp(0.0, 1.0));
+    await player.setVolume(volume.clamp(0.0, 1.0).toDouble());
     await player.play(AssetSource('audio/sfx/$safeCue.wav'));
   }
 
