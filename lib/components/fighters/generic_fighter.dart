@@ -38,6 +38,19 @@ class GenericFighter extends FighterComponent {
     kickStartupMultiplier = character.kickStartupMultiplier;
     parryWindowDuration = character.parryWindow;
     counterDamage = character.counterDamage;
+    final signatures = character.specialMoves.where((move) => move.isSpecial).toList();
+    if (signatures.isNotEmpty) {
+      final signature = signatures.first;
+      specialDamage = signature.damage;
+      specialRange = signature.range;
+      specialMeterCost = signature.meterCost;
+      specialStartupFrames = signature.startupFrames;
+      specialActiveFrames = signature.activeFrames;
+      specialRecoveryFrames = signature.recoveryFrames;
+      specialHitboxHeight = signature.hitboxHeight;
+      specialVerticalOffset = signature.verticalOffset;
+      specialLaunches = signature.launches;
+    }
 
     final model = await ModelParser.parse(character.modelPath);
     _modelComponent = ModelComponent(

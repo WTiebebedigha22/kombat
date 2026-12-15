@@ -78,3 +78,7 @@ A launched fighter can spend one recovery per launch by pressing **S** (Player 1
 ### Arena hazards
 
 The Storm Throne and Ancestral Baobab now run deterministic stage-hazard cycles: a warning window, a short active danger lane, then a cooldown before the next pulse. The danger alternates between the left and right floor lanes. Fighters on the marked lane take one guard-reducible hit per pulse; airborne fighters avoid floor hazards. Other arenas remain hazard-free. The game exposes a concise hazard status label for the combat HUD to display.
+
+### Character signature specials
+
+Each roster fighter has an authored special-move profile rather than sharing one generic frame-data preset. Profiles define startup, active and recovery frames, hitbox reach and height, meter cost, damage, vertical placement, and whether a clean hit launches. Horus and the Maasai Warrior favor quicker reach; Anubis, the Zulu Warrior and the Pharaoh trade longer startup for heavier launch-capable hits; the Royal Champion uses a wider balanced staff sweep. These profiles remain independent of replacement GLB models.
