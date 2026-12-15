@@ -17,6 +17,7 @@ import '../systems/combo_tracker.dart';
 import '../systems/combat_rules.dart';
 import '../systems/arena_hazard_controller.dart';
 import 'match_manager.dart';
+import 'finisher_controller.dart';
 import 'mode_progression.dart';
 
 enum PracticeDummyGuardMode { passive, alwaysGuard, timedGuard }
@@ -34,6 +35,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   late InputHandler inputHandler;
   late ModeProgression modeProgression;
   CombatAi? cpu;
+  final FinisherController finisher = FinisherController();
   bool _handlingMatchEnd = false;
   double practiceDamageDealt = 0;
   int practiceHitsLanded = 0;
@@ -106,6 +108,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       player2: player2,
       player2Human: !rules.cpuControlledPlayerTwo && rules.mode != GameMode.practice,
       onThrowLanded: recordPracticeThrow,
+      onFinisher: (side) => tryFinisher(side),
       onAirRecovery: (side) {
         if (side == FighterSide.left) {
           player1Juggle.reset();
@@ -148,9 +151,11 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   @override
   void update(double dt) {
     super.update(dt);
+    finisher.update(dt);
     player1Combo.update(dt);
     player2Combo.update(dt);
-    if (matchManager.state == MatchState.fighting) {
+    if (matchManager.state == MatchState.fighting && !finisher.isActive &&
+        finisher.state != FinisherState.spent) {
       modeProgression.update(
         Duration(microseconds: (dt * Duration.microsecondsPerSecond).round()),
       );
@@ -181,6 +186,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       if (rules.mode == GameMode.practice) {
         player1.resetForRound(x: -3);
         player2.resetForRound(x: 3);
+        finisher.resetForRound();
         matchManager.startMatch();
         return;
       }
@@ -191,6 +197,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       }
       if (modeProgression.status != ModeSessionStatus.active) return;
 
+      finisher.resetForRound();
       final nextData = characterRoster.firstWhere(
         (character) => character.id == modeProgression.currentOpponentId,
       );
@@ -322,6 +329,29 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   }
 
   String get arenaHazardStatus => arenaHazards.statusLabel;
+
+  String get finisherStatus => finisher.statusLabel;
+
+  /// Attempts the Player 1 finisher from keyboard or touch controls.
+  bool tryPlayer1Finisher() => tryFinisher(FighterSide.left);
+
+  bool tryFinisher(FighterSide side) {
+    if (matchManager.state != MatchState.fighting || rules.mode == GameMode.practice) {
+      return false;
+    }
+    final attacker = side == FighterSide.left ? player1 : player2;
+    final defender = side == FighterSide.left ? player2 : player1;
+    final characterId = side == FighterSide.left
+        ? player1.character.id
+        : player2.character.id;
+    final distance = (attacker.position.x - defender.position.x).abs();
+    return finisher.tryStart(
+      attacker: attacker,
+      defender: defender,
+      characterId: characterId,
+      distance: distance,
+    );
+  }
 
   void _updatePracticeDummy(double dt) {
     _dummyGuardElapsed += dt;
