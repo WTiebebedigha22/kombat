@@ -21,6 +21,10 @@ CHARACTER_MODELS = (
     "zulu_warrior.glb",
     "african_king.glb",
     "egyptian_pharaoh.glb",
+    "african_queen.glb",
+    "african_woman.glb",
+    "african_man.glb",
+    "ancient_egyptian_queen.glb",
 )
 GLB_MAGIC = 0x46546C67
 JSON_CHUNK = 0x4E4F534A
@@ -65,7 +69,7 @@ def main() -> int:
         "--model-dir",
         type=Path,
         default=MODEL_DIR,
-        help="directory containing the six roster GLBs",
+        help="directory containing the registered fighter GLBs",
     )
     parser.add_argument(
         "--require-rigged",
