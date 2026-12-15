@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - feature/original-roster-models-and-audio
+      - fix/generated-assets-validation
+      - master
     paths:
       - tool/blender/generate_original_roster.py
       - tool/generate_audio_assets.py
@@ -23,9 +25,9 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
       - name: Generate six original fighter models
-        run: blender --background --python tool/blender/generate_original_roster.py
+        run: PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tool/blender/generate_original_roster.py
       - name: Generate original sound effects and music
         run: python3 tool/generate_audio_assets.py
       - name: Validate generated assets
