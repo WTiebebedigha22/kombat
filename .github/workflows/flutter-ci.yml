@@ -59,6 +59,8 @@ jobs:
         run: python3 -m py_compile tool/validate_character_rigs.py tool/blender/rig_static_characters.py
       - name: Validate Blender rig profile JSON
         run: python3 -m json.tool tool/blender/rig_profiles.json > /dev/null
+      - name: Download registered CC0 GLB models for validation
+        run: python3 tool/download_assets.py
       - name: Validate character GLB readiness
         run: python3 tool/validate_character_rigs.py
       - name: Analyze
