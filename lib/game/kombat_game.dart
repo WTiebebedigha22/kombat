@@ -182,7 +182,9 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       }
     }
 
-    checkCollisions();
+    if (!finisher.isActive && finisher.state != FinisherState.spent) {
+      checkCollisions();
+    }
     if (matchManager.state == MatchState.matchEnd && !_handlingMatchEnd) {
       unawaited(_handleMatchEnd());
     }
