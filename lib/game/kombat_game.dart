@@ -19,6 +19,7 @@ import '../systems/arena_hazard_controller.dart';
 import 'match_manager.dart';
 import 'finisher_controller.dart';
 import 'mode_progression.dart';
+import '../systems/kombat_audio_manager.dart';
 
 enum PracticeDummyGuardMode { passive, alwaysGuard, timedGuard }
 
@@ -36,6 +37,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   late ModeProgression modeProgression;
   CombatAi? cpu;
   final FinisherController finisher = FinisherController();
+  final KombatAudioManager audio = KombatAudioManager();
   bool _handlingMatchEnd = false;
   final ValueNotifier<String> gamepadStatus = ValueNotifier('SEARCHING FOR CONTROLLERS');
   bool _finisherCameraActive = false;
@@ -150,12 +152,14 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     ));
 
     modeProgression.start();
+    unawaited(audio.startMusic());
     matchManager.startMatch();
   }
 
   @override
   void onRemove() {
     inputHandler.dispose();
+    unawaited(audio.dispose());
     gamepadStatus.dispose();
     super.onRemove();
   }
@@ -202,6 +206,10 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
 
   Future<void> _handleMatchEnd() async {
     _handlingMatchEnd = true;
+    unawaited(audio.play(
+      matchManager.player1Wins > matchManager.player2Wins ? 'victory' : 'defeat',
+      volume: 0.55,
+    ));
     player1Combo.resetCurrent();
     player2Combo.resetCurrent();
     player1Juggle.reset();
@@ -257,6 +265,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
           continue;
         }
         if (player2.tryParry()) {
+          unawaited(audio.play('parry'));
           player1.applyCounterStun();
           player1.takeDamage(player2.counterDamage);
           player2.gainMeter(18);
@@ -271,6 +280,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
           hitbox.damage,
           player1Combo.hits,
         );
+        unawaited(audio.play(scaledDamage >= 18 ? 'heavy' : 'punch'));
         player2.takeDamage(
           scaledDamage,
           launch: hitbox.launches && !targetAirborne,
@@ -304,6 +314,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
           continue;
         }
         if (player1.tryParry()) {
+          unawaited(audio.play('parry'));
           player2.applyCounterStun();
           player2.takeDamage(player1.counterDamage);
           player1.gainMeter(18);
@@ -318,6 +329,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
           hitbox.damage,
           player2Combo.hits,
         );
+        unawaited(audio.play(scaledDamage >= 18 ? 'heavy' : 'punch'));
         player1.takeDamage(
           scaledDamage,
           launch: hitbox.launches && !targetAirborne,
@@ -376,6 +388,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       distance: distance,
     );
     if (started) {
+      unawaited(audio.play('finisher', volume: 0.95));
       final midpoint = (attacker.position.x + defender.position.x) / 2;
       camera.position = Vector3(midpoint, 3.1, 7.2);
       camera.target = Vector3(midpoint, 1, 0);
