@@ -11,6 +11,7 @@ class InputHandler {
   final bool player2Human;
   final void Function()? onThrowLanded;
   final void Function(FighterSide side)? onAirRecovery;
+  final void Function(FighterSide side)? onFinisher;
 
   static const p1Up = LogicalKeyboardKey.keyW;
   static const p1Down = LogicalKeyboardKey.keyS;
@@ -23,6 +24,7 @@ class InputHandler {
   static const p1Launcher = LogicalKeyboardKey.keyY;
   static const p1Throw = LogicalKeyboardKey.keyU;
   static const p1Parry = LogicalKeyboardKey.keyI;
+  static const p1Finisher = LogicalKeyboardKey.keyO;
 
   static const p2Up = LogicalKeyboardKey.arrowUp;
   static const p2Down = LogicalKeyboardKey.arrowDown;
@@ -35,6 +37,7 @@ class InputHandler {
   static const p2Launcher = LogicalKeyboardKey.numpad6;
   static const p2Throw = LogicalKeyboardKey.numpad5;
   static const p2Parry = LogicalKeyboardKey.numpad7;
+  static const p2Finisher = LogicalKeyboardKey.numpad8;
 
   final Set<LogicalKeyboardKey> pressedKeys = {};
   final Set<LogicalKeyboardKey> _virtualKeys = {};
@@ -51,6 +54,7 @@ class InputHandler {
     this.player2Human = true,
     this.onThrowLanded,
     this.onAirRecovery,
+    this.onFinisher,
   });
 
   void update(double dt) {
@@ -99,6 +103,7 @@ class InputHandler {
       _activeKeys.contains(key) && !_previousKeys.contains(key);
 
   void _handlePlayer1(double dt) {
+    if (_justPressed(p1Finisher)) onFinisher?.call(FighterSide.left);
     if (_justPressed(p1Down) && player1.performAirRecovery()) {
       onAirRecovery?.call(FighterSide.left);
     }
@@ -129,6 +134,7 @@ class InputHandler {
   }
 
   void _handlePlayer2(double dt) {
+    if (_justPressed(p2Finisher)) onFinisher?.call(FighterSide.right);
     if (_justPressed(p2Down) && player2.performAirRecovery()) {
       onAirRecovery?.call(FighterSide.right);
     }
