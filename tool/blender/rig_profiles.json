@@ -19,6 +19,18 @@
     },
     "egyptian_pharaoh.glb": {
       "notes": "Royal humanoid reference. Inspect headdress, skirt and jewelry for weight bleeding."
+    },
+    "african_queen.glb": {
+      "notes": "West African royal figure reference. Inspect broad skirt, headdress, jewelry and fly-whisk prop; do not treat the generic asset as an approved depiction of a specific Orisha."
+    },
+    "african_woman.glb": {
+      "notes": "West African traditional-dress reference. Inspect headwrap, garment folds and jewelry. This is a generic visual reference, not an approved depiction of Ọya or Mami Wata."
+    },
+    "african_man.glb": {
+      "notes": "West African traditional-dress reference. Inspect robe, cap and folds. This is a generic visual reference for a human interpretation of Anansi, not a spider-form depiction."
+    },
+    "ancient_egyptian_queen.glb": {
+      "notes": "Ancient Egyptian royal figure. Keep this model within Egyptian character references; do not assign it to Fon/Dahomey or other unrelated traditions."
     }
   },
   "review_required": [

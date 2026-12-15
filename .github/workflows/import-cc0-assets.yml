@@ -3,7 +3,8 @@ name: Import verified CC0 3D assets
 on:
   push:
     branches:
-      - feature/asset-import-3d-arenas
+      - master
+      - feature/expanded-roster-model-assets
     paths:
       - tool/download_assets.py
       - .github/workflows/import-cc0-assets.yml
@@ -18,7 +19,7 @@ jobs:
       - name: Checkout feature branch
         uses: actions/checkout@v4
         with:
-          ref: feature/asset-import-3d-arenas
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
       - name: Download and validate CC0 GLB files
         run: python3 tool/download_assets.py
@@ -32,4 +33,4 @@ jobs:
             exit 0
           fi
           git commit -m "Import verified CC0 African and Egyptian 3D assets"
-          git push origin HEAD:feature/asset-import-3d-arenas
+          git push origin HEAD:$GITHUB_REF_NAME
