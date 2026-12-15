@@ -113,6 +113,26 @@ class _CombatHudState extends State<CombatHud> {
                   ),
                 ),
               ),
+            if (widget.game.finisherStatus.isNotEmpty)
+              Container(
+                margin: const EdgeInsets.only(top: 8, bottom: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                decoration: BoxDecoration(
+                  color: const Color(0xEE21172E),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFFE7B15B), width: 1.4),
+                ),
+                child: Text(
+                  widget.game.finisherStatus,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFFFFD78A),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 2,
+                  ),
+                ),
+              ),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _healthBar(p1.character.name, p1.health, p1.maxHealth, p1.superMeter.value),
               const SizedBox(width: 18),
