@@ -81,7 +81,6 @@ class FinisherController {
   void resetForRound() {
     state = FinisherState.ready;
     elapsed = 0;
-    _attacker = null;
     _defender = null;
     definition = null;
   }
