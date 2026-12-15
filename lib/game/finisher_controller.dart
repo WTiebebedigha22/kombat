@@ -13,7 +13,7 @@ const finisherDefinitions = <String, FinisherDefinition>{
   'zulu-warrior': FinisherDefinition('Thunder of the Shield', 'A rhythmic shield-breaker ends the contest.'),
   'royal-champion': FinisherDefinition('Decree of the Crown', 'A sweeping royal staff flourish claims the arena.'),
   'pharaoh': FinisherDefinition('Eclipse of the Sun', 'A radiant solar seal brings the match to its close.'),
-}
+};
 
 enum FinisherState { ready, cinematic, spent }
 
@@ -25,7 +25,6 @@ class FinisherController {
 
   FinisherState state = FinisherState.ready;
   double elapsed = 0;
-  FighterComponent? _attacker;
   FighterComponent? _defender;
   FinisherDefinition? definition;
 
@@ -57,7 +56,6 @@ class FinisherController {
         !attacker.superMeter.spend(meterCost)) {
       return false;
     }
-    _attacker = attacker;
     _defender = defender;
     definition = finisherDefinitions[characterId] ??
         const FinisherDefinition('Ancestor’s Wrath', 'A final ancestral flourish.');
@@ -77,7 +75,6 @@ class FinisherController {
       defender.takeDamage(defender.health + 1);
     }
     state = FinisherState.spent;
-    _attacker = null;
     _defender = null;
   }
 
