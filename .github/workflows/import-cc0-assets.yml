@@ -1,6 +1,7 @@
 name: Import verified CC0 3D assets
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - master
@@ -23,6 +24,27 @@ jobs:
           fetch-depth: 0
       - name: Download and validate CC0 GLB files
         run: python3 tool/download_assets.py
+      - name: Package model library
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          root = Path('assets/models')
+          files = sorted(root.rglob('*.glb'))
+          if not files:
+              raise SystemExit('No GLB models were downloaded')
+          with ZipFile('kombat-character-and-arena-models.zip', 'w', ZIP_DEFLATED) as archive:
+              for path in files:
+                  archive.write(path, path.relative_to(root))
+          print(f'Packaged {len(files)} GLB models')
+          PY
+      - name: Upload model ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: kombat-character-and-arena-models
+          path: kombat-character-and-arena-models.zip
+          if-no-files-found: error
+          retention-days: 30
       - name: Commit binary assets
         run: |
           git config user.name "github-actions[bot]"
