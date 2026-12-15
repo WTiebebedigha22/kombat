@@ -13,6 +13,12 @@ const finisherDefinitions = <String, FinisherDefinition>{
   'zulu-warrior': FinisherDefinition('Thunder of the Shield', 'A rhythmic shield-breaker ends the contest.'),
   'royal-champion': FinisherDefinition('Decree of the Crown', 'A sweeping royal staff flourish claims the arena.'),
   'pharaoh': FinisherDefinition('Eclipse of the Sun', 'A radiant solar seal brings the match to its close.'),
+  'sango': FinisherDefinition('Thunderstone Verdict', 'A thunderous royal strike closes the contest.'),
+  'oshun': FinisherDefinition('River of Gold', 'A flowing arc of water and light ends the duel.'),
+  'oya': FinisherDefinition('Tempest Crossing', 'A storm-wind flourish sweeps through the arena.'),
+  'anansi': FinisherDefinition('The Last Thread', 'A clever final feint turns the opponent’s momentum against them.'),
+  'mami-wata': FinisherDefinition('Tide of the Deep', 'A ceremonial wave carries the final blow across the arena.'),
+  'nana-buluku': FinisherDefinition('First Dawn', 'A primordial pulse brings the battle to its close.'),
 };
 
 enum FinisherState { ready, cinematic, spent }
