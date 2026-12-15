@@ -12,7 +12,7 @@ void main() {
 
     test('every roster entry has a model asset path', () {
       for (final character in characterRoster) {
-        expect(character.modelPath, startsWith('assets/models/generic/'));
+        expect(character.modelPath, anyOf(startsWith('assets/models/generic/'), startsWith('assets/models/original/')));
         expect(character.modelPath, endsWith('.glb'));
       }
     });
@@ -25,12 +25,13 @@ void main() {
       ]));
     });
 
-    test('new fighters are explicitly marked as temporary visual placeholders', () {
+    test('new fighters use their dedicated original model assets', () {
       final newFighters = characterRoster.where((character) => [
         'sango', 'oshun', 'oya', 'anansi', 'mami-wata', 'nana-buluku',
       ].contains(character.id));
       expect(newFighters, hasLength(6));
-      expect(newFighters.every((character) => character.usesPlaceholderModel), isTrue);
+      expect(newFighters.every((character) => !character.usesPlaceholderModel), isTrue);
+      expect(newFighters.every((character) => character.modelPath.startsWith('assets/models/original/')), isTrue);
     });
 
     test('contains mythology and multiple African cultural references', () {
