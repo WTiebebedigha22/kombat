@@ -20,6 +20,7 @@ on:
       - feature/arena-hazard-hud
       - feature/air-recovery-tech-clean
       - feature/bluetooth-gamepad-support
+      - feature/expanded-african-mythology-roster
   pull_request:
     branches:
       - master
