@@ -1,0 +1,63 @@
+name: Rig original mythology roster
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - tool/blender/rig_static_characters.py
+      - tool/blender/rig_profiles.json
+      - .github/workflows/rig-original-roster.yml
+
+permissions:
+  contents: read
+
+jobs:
+  rig-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy
+      - name: Generate reviewable rigs and eight animation clips per fighter
+        run: |
+          mkdir -p build/rigged-original
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tool/blender/rig_static_characters.py -- \
+            --input-dir assets/models/original \
+            --output-dir build/rigged-original \
+            --models sango.glb oshun.glb oya.glb anansi.glb mami_wata.glb nana_buluku.glb \
+            --overwrite
+      - name: Validate GLB skins and animation clips
+        run: |
+          python3 - <<'PY'
+          import json
+          import struct
+          from pathlib import Path
+
+          outputs = sorted(Path("build/rigged-original").glob("*.glb"))
+          assert len(outputs) == 6, f"Expected six rigged drafts, found {len(outputs)}"
+          for path in outputs:
+              data = path.read_bytes()
+              assert data[:4] == b"glTF", f"{path.name}: invalid GLB header"
+              version, total_length = struct.unpack_from("<II", data, 4)
+              assert version == 2 and total_length == len(data), f"{path.name}: invalid GLB container"
+              json_length, chunk_type = struct.unpack_from("<II", data, 12)
+              assert chunk_type == 0x4E4F534A, f"{path.name}: missing JSON chunk"
+              gltf = json.loads(data[20:20 + json_length].decode("utf-8").rstrip(" \\0"))
+              assert gltf.get("skins"), f"{path.name}: no skin exported"
+              animations = gltf.get("animations", [])
+              names = {item.get("name", "").lower() for item in animations}
+              required = {"idle", "walk", "punch", "kick", "block", "hit", "jump", "knockdown"}
+              assert len(animations) >= 8, f"{path.name}: expected eight animation clips, got {len(animations)}"
+              missing = {clip for clip in required if not any(name == clip or name.endswith("_" + clip) for name in names)}
+              assert not missing, f"{path.name}: missing animation names {sorted(missing)}; found {sorted(names)}"
+              print(f"{path.name}: {len(gltf['skins'])} skin(s), {len(animations)} clips")
+          PY
+      - name: Upload rigged review drafts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kombat-rigged-original-roster-drafts
+          path: build/rigged-original/*.glb
+          if-no-files-found: error
+          retention-days: 30

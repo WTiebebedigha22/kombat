@@ -31,6 +31,24 @@
     },
     "ancient_egyptian_queen.glb": {
       "notes": "Ancient Egyptian royal figure. Keep this model within Egyptian character references; do not assign it to Fon/Dahomey or other unrelated traditions."
+    },
+    "sango.glb": {
+      "notes": "Original stylised Ṣàngó-inspired humanoid mesh. Validate shoulder, forearm and waist weighting; retain the double-axe silhouette as authored geometry until accessory separation is reviewed."
+    },
+    "oshun.glb": {
+      "notes": "Original stylised Ọ̀ṣun-inspired humanoid mesh. Inspect flowing garment and adornment deformation; keep jewelry and rigid props from collapsing under limb weights."
+    },
+    "oya.glb": {
+      "notes": "Original stylised Ọya-inspired humanoid mesh. Inspect headwrap, garment and shoulder deformation across all clips."
+    },
+    "anansi.glb": {
+      "notes": "Original stylised Anansi-inspired humanoid mesh. This is a humanoid interpretation, not a spider-form rig; review silhouette and accessory weights."
+    },
+    "mami_wata.glb": {
+      "notes": "Original stylised Mami Wata-inspired humanoid mesh. Inspect hair, ornaments and flowing garment; do not infer a universal regional depiction."
+    },
+    "nana_buluku.glb": {
+      "notes": "Original stylised Nana Buluku-inspired humanoid mesh. Inspect robe and head/ornament deformation; preserve a dignified, deliberate pose."
     }
   },
   "review_required": [
