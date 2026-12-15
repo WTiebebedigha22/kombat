@@ -37,6 +37,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   CombatAi? cpu;
   final FinisherController finisher = FinisherController();
   bool _handlingMatchEnd = false;
+  final ValueNotifier<String> gamepadStatus = ValueNotifier('SEARCHING FOR CONTROLLERS');
   bool _finisherCameraActive = false;
   int _observedMatchRound = 1;
   double practiceDamageDealt = 0;
@@ -110,6 +111,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       player2: player2,
       player2Human: !rules.cpuControlledPlayerTwo && rules.mode != GameMode.practice,
       onThrowLanded: recordPracticeThrow,
+      onGamepadStatus: (status) => gamepadStatus.value = status,
       onFinisher: (side) => tryFinisher(side),
       onAirRecovery: (side) {
         if (side == FighterSide.left) {
@@ -121,6 +123,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         }
       },
     );
+    await inputHandler.initializeGamepads();
     if (rules.cpuControlledPlayerTwo) {
       cpu = CombatAi(
         self: player2,
@@ -148,6 +151,13 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
 
     modeProgression.start();
     matchManager.startMatch();
+  }
+
+  @override
+  void onRemove() {
+    inputHandler.dispose();
+    gamepadStatus.dispose();
+    super.onRemove();
   }
 
   @override
