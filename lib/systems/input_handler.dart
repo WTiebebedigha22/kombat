@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:gamepads/gamepads.dart';
@@ -165,6 +167,7 @@ class InputHandler {
               GamepadButton.leftBumper: p1Launcher,
               GamepadButton.rightBumper: p1Throw,
               GamepadButton.leftTrigger: p1Parry,
+              GamepadButton.rightTrigger: p1Finisher,
               GamepadButton.dpadUp: p1Up,
               GamepadButton.dpadDown: p1Down,
               GamepadButton.dpadLeft: p1Left,
@@ -178,6 +181,7 @@ class InputHandler {
               GamepadButton.leftBumper: p2Launcher,
               GamepadButton.rightBumper: p2Throw,
               GamepadButton.leftTrigger: p2Parry,
+              GamepadButton.rightTrigger: p2Finisher,
               GamepadButton.dpadUp: p2Up,
               GamepadButton.dpadDown: p2Down,
               GamepadButton.dpadLeft: p2Left,
