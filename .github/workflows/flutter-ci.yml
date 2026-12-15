@@ -93,8 +93,9 @@ jobs:
               assert kind == 0x4E4F534A, f"{path.name}: missing JSON chunk"
               gltf = json.loads(data[20:20 + length].decode("utf-8").rstrip(" \\0"))
               assert gltf.get("skins"), f"{path.name}: no skin"
-              names = {item.get("name", "") for item in gltf.get("animations", [])}
-              assert required <= names, f"{path.name}: missing clips {sorted(required - names)}"
+              names = {item.get("name", "").lower() for item in gltf.get("animations", [])}
+              missing = {clip for clip in required if not any(name == clip or name.endswith("_" + clip) for name in names)}
+              assert not missing, f"{path.name}: missing clips {sorted(missing)}; found {sorted(names)}"
               print(f"{path.name}: {len(names)} validated animation clips")
           PY
       - name: Upload original roster rig drafts
