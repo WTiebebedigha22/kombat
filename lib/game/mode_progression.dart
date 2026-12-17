@@ -12,7 +12,7 @@ class ModeProgression {
   final int startingOpponentIndex;
 
   ModeSessionStatus status = ModeSessionStatus.ready;
-  int opponentIndex = 0;
+  int opponentIndex;
   int roundsWon = 0;
   int roundsLost = 0;
   int survivalStreak = 0;
