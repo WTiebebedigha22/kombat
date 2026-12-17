@@ -4,7 +4,7 @@ import 'package:kombat/models/character_data.dart';
 void main() {
   group('Character signature special profiles', () {
     test('every roster fighter has a named special move profile', () {
-      expect(characterRoster, hasLength(12));
+      expect(characterRoster, hasLength(16));
       for (final fighter in characterRoster) {
         expect(fighter.specialMoves, isNotEmpty, reason: fighter.id);
         final special = fighter.specialMoves.first;
