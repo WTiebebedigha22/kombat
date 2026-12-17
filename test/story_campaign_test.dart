@@ -25,6 +25,13 @@ void main() {
       }
     });
 
+    test('each playable champion receives a distinct campaign ending', () {
+      final endings = characterRoster
+          .map((fighter) => StoryCampaign.endingFor(fighter.id))
+          .toSet();
+      expect(endings, hasLength(characterRoster.length));
+    });
+
     test('expanded roster has sixteen unique fighters', () {
       expect(characterRoster, hasLength(16));
       expect(characterRoster.map((fighter) => fighter.id).toSet(), hasLength(16));
