@@ -44,6 +44,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   bool _handlingMatchEnd = false;
   final ValueNotifier<String> gamepadStatus = ValueNotifier('SEARCHING FOR CONTROLLERS');
   final ValueNotifier<String?> storyEnding = ValueNotifier(null);
+  final ValueNotifier<StoryChapter?> storyChapterIntro = ValueNotifier(null);
   final StoryProgressStore storyProgressStore = StoryProgressStore();
   bool _finisherCameraActive = false;
   int _observedMatchRound = 1;
@@ -172,7 +173,11 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
 
     modeProgression.start();
     unawaited(audio.startMusic());
-    matchManager.startMatch();
+    if (rules.mode == GameMode.story) {
+      storyChapterIntro.value = StoryCampaign.chaptersFor(player1CharacterId)[storyStartIndex];
+    } else {
+      matchManager.startMatch();
+    }
   }
 
   @override
@@ -181,7 +186,14 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     unawaited(audio.dispose());
     gamepadStatus.dispose();
     storyEnding.dispose();
+    storyChapterIntro.dispose();
     super.onRemove();
+  }
+
+  void continueStoryChapterIntro() {
+    if (storyChapterIntro.value == null || matchManager.state != MatchState.matchEnd) return;
+    storyChapterIntro.value = null;
+    matchManager.startMatch();
   }
 
   @override
@@ -257,7 +269,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
           arenaId: arenaId,
           difficulty: rules.difficulty.name,
           nextChapterIndex: modeProgression.opponentIndex,
-          victories: modeProgression.roundsWon,
+          victories: storyStartIndex + modeProgression.roundsWon,
           failed: failed,
           completed: completed,
           ending: ending,
@@ -284,7 +296,12 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         opponent: player1,
         difficulty: modeProgression.currentDifficulty,
       );
-      matchManager.startMatch();
+      if (rules.mode == GameMode.story) {
+        final chapters = StoryCampaign.chaptersFor(player1CharacterId);
+        storyChapterIntro.value = chapters[modeProgression.opponentIndex];
+      } else {
+        matchManager.startMatch();
+      }
     } finally {
       _handlingMatchEnd = false;
     }
