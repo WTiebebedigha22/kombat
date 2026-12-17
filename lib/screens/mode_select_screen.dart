@@ -547,6 +547,64 @@ class FightScreen extends StatelessWidget {
                 ),
               ),
             ),
+            ValueListenableBuilder<StoryChapter?>(
+              valueListenable: game.storyChapterIntro,
+              builder: (context, chapter, _) {
+                if (chapter == null) return const SizedBox.shrink();
+                return Positioned.fill(
+                  child: AnimatedOpacity(
+                    opacity: 1,
+                    duration: const Duration(milliseconds: 420),
+                    child: ColoredBox(
+                      color: const Color(0xF209090D),
+                      child: Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(26),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 560),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.auto_awesome_rounded, color: _gold, size: 42),
+                                const SizedBox(height: 14),
+                                Text('CHAPTER ${chapter.number.toString().padLeft(2, '0')}',
+                                  style: const TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 3)),
+                                const SizedBox(height: 10),
+                                Text(chapter.title,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                                const SizedBox(height: 7),
+                                Text(chapter.setting.toUpperCase(),
+                                  style: const TextStyle(color: _gold, fontSize: 10, letterSpacing: 2)),
+                                const SizedBox(height: 20),
+                                Text(chapter.narration,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.6)),
+                                const SizedBox(height: 18),
+                                Text('“${chapter.rivalDialogue}”',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: Color(0xFFE7B15B), fontSize: 14, height: 1.5, fontStyle: FontStyle.italic)),
+                                const SizedBox(height: 26),
+                                FilledButton.icon(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: _gold,
+                                    foregroundColor: _ink,
+                                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                                  ),
+                                  onPressed: game.continueStoryChapterIntro,
+                                  icon: const Icon(Icons.play_arrow_rounded),
+                                  label: const Text('ENTER THE ARENA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
             ValueListenableBuilder<String?>(
               valueListenable: game.storyEnding,
               builder: (context, ending, _) {
