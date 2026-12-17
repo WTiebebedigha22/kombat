@@ -20,7 +20,7 @@ void main() {
         final opponents = chapters.map((chapter) => chapter.opponentId).toList();
         expect(opponents, isNotEmpty);
         expect(opponents, isNot(contains(fighter.id)));
-        expect(chapters.map((chapter) => chapter.number),
+        expect(chapters.map((chapter) => chapter.number).toList(),
             List<int>.generate(chapters.length, (index) => index + 1));
       }
     });
