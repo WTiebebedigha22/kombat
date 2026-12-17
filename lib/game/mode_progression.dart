@@ -87,6 +87,7 @@ class ModeProgression {
     }
 
     switch (mode) {
+      case GameMode.story:
       case GameMode.arcade:
       case GameMode.timeAttack:
         opponentIndex++;

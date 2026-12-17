@@ -5,7 +5,7 @@ import 'package:kombat/models/game_mode.dart';
 void main() {
   group('GameRules', () {
     test('CPU modes enable the CPU opponent', () {
-      for (final mode in [GameMode.arcade, GameMode.versusCpu, GameMode.survival, GameMode.timeAttack]) {
+      for (final mode in [GameMode.story, GameMode.arcade, GameMode.versusCpu, GameMode.survival, GameMode.timeAttack]) {
         expect(GameRules.forMode(mode).cpuControlledPlayerTwo, isTrue);
       }
     });

@@ -297,4 +297,38 @@ const characterRoster = <CharacterData>[
     modelPath: 'assets/models/original/nana_buluku.glb',
     usesPlaceholderModel: false,
   ),
+
+  CharacterData(
+    id: 'yemoja', name: 'Yemoja', culture: 'Yoruba',
+    description: 'A revered Yoruba orisha associated with motherhood and waters; reimagined as a resilient defensive fighter.',
+    health: 112, speed: 2.2, punchDamage: 11, kickDamage: 14, specialDamage: 29, specialRange: 3.6,
+    specialMoveName: 'Mother Tide', specialMoveDescription: 'A protective surge of water that pushes opponents away.',
+    specialMoves: [Move(name: 'Mother Tide', state: FighterState.special, damage: 29, startupFrames: 17, activeFrames: 9, recoveryFrames: 32, range: 3.6, isSpecial: true, hitboxHeight: 1.2, verticalOffset: 0.75, meterCost: 52)],
+    modelPath: 'assets/models/generic/african_woman.glb', usesPlaceholderModel: true,
+  ),
+  CharacterData(
+    id: 'queen-amina', name: 'Queen Amina', culture: 'Hausa / Zazzau',
+    description: 'Inspired by the historical Hausa ruler associated with Zazzau; an original tactical spear-and-shield combat interpretation.',
+    health: 108, speed: 2.5, punchDamage: 10, kickDamage: 15, specialDamage: 28, specialRange: 3.2,
+    specialMoveName: 'Zazzau Breakthrough', specialMoveDescription: 'A disciplined advancing strike that rewards measured spacing.',
+    specialMoves: [Move(name: 'Zazzau Breakthrough', state: FighterState.special, damage: 28, startupFrames: 14, activeFrames: 8, recoveryFrames: 29, range: 3.2, isSpecial: true, hitboxHeight: 1.15, verticalOffset: 0.9, launches: true, meterCost: 50)],
+    modelPath: 'assets/models/generic/african_queen.glb', usesPlaceholderModel: true,
+  ),
+  CharacterData(
+    id: 'amanirenas', name: 'Amanirenas', culture: 'Kushite / Meroitic',
+    description: 'Inspired by the Kushite kandake Amanirenas; an original counter-focused royal warrior interpretation.',
+    health: 110, speed: 2.4, punchDamage: 11, kickDamage: 15, specialDamage: 29, specialRange: 3.0,
+    specialMoveName: "Kandake's Resolve", specialMoveDescription: 'A forceful royal counter that punishes reckless approaches.',
+    specialMoves: [Move(name: "Kandake's Resolve", state: FighterState.special, damage: 29, startupFrames: 15, activeFrames: 8, recoveryFrames: 30, range: 3.0, isSpecial: true, hitboxHeight: 1.25, verticalOffset: 0.9, launches: true, meterCost: 52)],
+    modelPath: 'assets/models/generic/ancient_egyptian_queen.glb', usesPlaceholderModel: true,
+  ),
+  CharacterData(
+    id: 'mansa-musa', name: 'Mansa Musa', culture: 'Mali Empire / Mandé',
+    description: 'Inspired by the historical ruler of the Mali Empire; a composed, resourceful staff fighter in this fictional tournament.',
+    health: 106, speed: 2.3, punchDamage: 10, kickDamage: 15, specialDamage: 27, specialRange: 3.1,
+    specialMoveName: 'Golden Caravan', specialMoveDescription: 'A sweeping staff technique with a measured, commanding reach.',
+    specialMoves: [Move(name: 'Golden Caravan', state: FighterState.special, damage: 27, startupFrames: 13, activeFrames: 9, recoveryFrames: 30, range: 3.1, isSpecial: true, hitboxHeight: 1.0, verticalOffset: 0.85, meterCost: 48)],
+    modelPath: 'assets/models/generic/african_man.glb', usesPlaceholderModel: true,
+  ),
+
 ];

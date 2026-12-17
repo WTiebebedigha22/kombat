@@ -1,4 +1,4 @@
-enum GameMode { arcade, versusCpu, localVersus, practice, survival, timeAttack }
+enum GameMode { story, arcade, versusCpu, localVersus, practice, survival, timeAttack }
 enum AiDifficulty { novice, adept, champion }
 
 class GameRules {
@@ -10,6 +10,7 @@ class GameRules {
   const GameRules({required this.mode, this.difficulty = AiDifficulty.adept, this.roundsToWin = 2, this.timeLimit, this.cpuControlledPlayerTwo = false});
   factory GameRules.forMode(GameMode mode, {AiDifficulty difficulty = AiDifficulty.adept}) {
     switch (mode) {
+      case GameMode.story: return GameRules(mode: mode, difficulty: difficulty, cpuControlledPlayerTwo: true);
       case GameMode.arcade: return GameRules(mode: mode, difficulty: difficulty, cpuControlledPlayerTwo: true);
       case GameMode.versusCpu: return GameRules(mode: mode, difficulty: difficulty, cpuControlledPlayerTwo: true);
       case GameMode.localVersus: return GameRules(mode: mode);

@@ -11,6 +11,7 @@ import '../components/arena/arena_component.dart';
 import '../models/game_mode.dart';
 import '../models/arena_data.dart';
 import '../models/character_data.dart';
+import '../models/story_campaign.dart';
 import '../systems/combat_ai.dart';
 import '../systems/input_handler.dart';
 import '../systems/combo_tracker.dart';
@@ -74,10 +75,13 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     arenaHazards = ArenaHazardController(arena: selectedArena);
     await add(arena);
 
-    final isLadderMode = rules.mode == GameMode.arcade ||
+    final isLadderMode = rules.mode == GameMode.story ||
+        rules.mode == GameMode.arcade ||
         rules.mode == GameMode.survival ||
         rules.mode == GameMode.timeAttack;
-    final opponents = isLadderMode
+    final opponents = rules.mode == GameMode.story
+        ? StoryCampaign.opponentIdsFor(player1CharacterId)
+        : isLadderMode
         ? characterRoster
             .where((character) => character.id != player1CharacterId)
             .map((character) => character.id)
