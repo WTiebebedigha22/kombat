@@ -10,8 +10,8 @@ KomBat takes inspiration from the competitive fighting-game genre: readable roun
 - 1v1 fighter components with frame-timed startup / active / recovery windows, hitboxes, punch, kick, blocking, jump and knockback.
 - CPU opponent with novice, adept and champion reaction profiles.
 - Match lifecycle with round scoring and timed round transitions.
-- Mode-selection screen: Arcade, Versus CPU, Local Versus, Practice, Survival and Time Attack.
-- Twelve selectable fighters spanning Ancient Egyptian, Yoruba, Maasai, Zulu, Akan/Asante, Fon/Dahomey and West/Central African water-spirit traditions.
+- Mode-selection screen: Story, Arcade, Versus CPU, Local Versus, Practice, Survival and Time Attack.
+- Sixteen selectable fighters spanning Ancient Egyptian, Yoruba, Maasai, Zulu, Akan/Asante, Fon/Dahomey and West/Central African water-spirit traditions.
 - Five selectable arenas with procedural 3D architecture and imported African / Egyptian landmarks.
 - Ten imported CC0 GLB assets, with source and licence register.
 
@@ -28,7 +28,7 @@ Confirmed hits build super meter (12 points per clean hit, 5 against a block). A
 
 ## Modes
 
-Arcade, Survival and Time Attack progression are implemented in the mode session controller. Practice runs as an endless training session against a stationary dummy. The training HUD tracks damage, clean hits, throws and combo records, and exposes configurable dummy defence (passive, always guard or timed guard), infinite dummy health, a 25–200% damage multiplier, repeatable fighter positioning and independent session-stat reset. Infinite health preserves damage accounting and hit-confirm behavior, so combo practice still works without ending the session. Training tools also toggle a side-view hurtbox/active-hitbox schematic and live startup/active/recovery frame data. The dummy does not attack. Combat now applies diminishing combo damage (10% per follow-up, with a 45% floor), caps airborne juggle extensions at three clean hits, and resolves simultaneous close-range throw inputs as a throw tech. Each current roster fighter has authored model-independent combo route suggestions shown in Practice.
+Story, Arcade, Survival and Time Attack progression are implemented in the mode session controller. Practice runs as an endless training session against a stationary dummy. The training HUD tracks damage, clean hits, throws and combo records, and exposes configurable dummy defence (passive, always guard or timed guard), infinite dummy health, a 25–200% damage multiplier, repeatable fighter positioning and independent session-stat reset. Infinite health preserves damage accounting and hit-confirm behavior, so combo practice still works without ending the session. Training tools also toggle a side-view hurtbox/active-hitbox schematic and live startup/active/recovery frame data. The dummy does not attack. Combat now applies diminishing combo damage (10% per follow-up, with a 45% floor), caps airborne juggle extensions at three clean hits, and resolves simultaneous close-range throw inputs as a throw tech. Each current roster fighter has authored model-independent combo route suggestions shown in Practice.
 
 ## Assets
 
@@ -58,9 +58,9 @@ flutter run
 5. Complete all six mode-specific session loops.
 6. Add touch/gamepad input, audio, accessibility and Android performance profiling.
 
-## Character roster
+## Story mode\n\nStory mode introduces **The Shattered Crown**, an original eight-chapter campaign. Choose any playable champion, read the chapter briefing and fight through a curated sequence of rivals. Wins advance the campaign; a loss ends the run. The story is a fictional tournament narrative inspired by distinct African histories and storytelling traditions, not a retelling of sacred narratives or a claim about historical events. Chapter briefings, settings, opponent identities and victory lines are authored in `lib/models/story_campaign.dart`.\n\n## Character roster
 
-The selectable roster is listed in `lib/models/character_data.dart`. It now includes Horus, Anubis, Maasai Warrior, Zulu Warrior, The Royal Champion, The Pharaoh, Ṣàngó, Ọ̀ṣun, Ọya, Anansi, Mami Wata and Nana Buluku. These figures are not interchangeable: Mami Wata represents diverse regional water-spirit traditions, Anansi is a storytelling trickster, and warrior archetypes are not labelled as deities. See `docs/CHARACTER_LORE_NOTES.md` for the cultural framing and current asset status.
+The selectable roster is listed in `lib/models/character_data.dart`. It includes Horus, Anubis, Maasai Warrior, Zulu Warrior, The Royal Champion, The Pharaoh, Ṣàngó, Ọ̀ṣun, Ọya, Anansi, Mami Wata, Nana Buluku, Yemoja, Queen Amina, Amanirenas and Mansa Musa. These figures are not interchangeable: Mami Wata represents diverse regional water-spirit traditions, Anansi is a storytelling trickster, and warrior archetypes are not labelled as deities. See `docs/CHARACTER_LORE_NOTES.md` for the cultural framing and current asset status.
 
 ## Cultural approach
 
