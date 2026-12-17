@@ -24,10 +24,11 @@ void main() {
     });
 
     test('contains the expanded roster across distinct African traditions', () {
-      expect(characterRoster, hasLength(12));
+      expect(characterRoster, hasLength(16));
       expect(characterRoster.map((character) => character.culture).toSet().length, greaterThan(5));
       expect(characterRoster.map((character) => character.id), containsAll([
         'sango', 'oshun', 'oya', 'anansi', 'mami-wata', 'nana-buluku',
+        'yemoja', 'queen-amina', 'amanirenas', 'mansa-musa',
       ]));
     });
 
