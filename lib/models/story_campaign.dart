@@ -71,7 +71,7 @@ class StoryCampaign {
       'anubis': 'Anubis becomes keeper of the new accord, ensuring every realm is heard before judgment.',
       'maasai-warrior': 'The Maasai champion carries the accord home as a promise of courage shared, not commanded.',
       'zulu-warrior': 'The Zulu champion turns the final victory into a vow to defend every realm equally.',
-      'royal-champion': 'The Royal Champion lays down the crown and earns a greater title: guardian of the people.',
+      'african-king': 'The Royal Champion lays down the crown and earns a greater title: guardian of the people.',
       'pharaoh': 'The Pharaoh rejects absolute rule and rebuilds the accord as a covenant between equals.',
       'sango': 'Sango tempers the crown’s fire into a beacon, powerful enough to guide but never to enslave.',
       'oshun': 'Ọ̀ṣun restores the broken bonds between the realms, letting diplomacy triumph over domination.',
