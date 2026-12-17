@@ -62,6 +62,10 @@ flutter run
 
 Story mode introduces **The Shattered Crown**, an original eight-chapter campaign. Choose any playable champion, read the chapter briefing and fight through a curated sequence of rivals. Wins advance the campaign; a loss ends the run. The story is a fictional tournament narrative inspired by distinct African histories and storytelling traditions, not a retelling of sacred narratives or a claim about historical events. Chapter briefings, settings, opponent identities and victory lines are authored in `lib/models/story_campaign.dart`.
 
+## Story campaign progress
+
+Story mode saves the selected champion, arena, difficulty and next chapter locally on the device. Leave a run and use **Continue** from the mode menu to resume at the next undefeated rival. Winning a chapter unlocks a short cinematic-style chapter card with setting, narration and rival dialogue before the next fight. Losing ends the run; completing the campaign presents a champion-specific epilogue. Starting a new campaign replaces the previous active run.
+
 ## Character roster
 
 The selectable roster is listed in `lib/models/character_data.dart`. It includes Horus, Anubis, Maasai Warrior, Zulu Warrior, The Royal Champion, The Pharaoh, Ṣàngó, Ọ̀ṣun, Ọya, Anansi, Mami Wata, Nana Buluku, Yemoja, Queen Amina, Amanirenas and Mansa Musa. These figures are not interchangeable: Mami Wata represents diverse regional water-spirit traditions, Anansi is a storytelling trickster, and warrior archetypes are not labelled as deities. See `docs/CHARACTER_LORE_NOTES.md` for the cultural framing and current asset status.
