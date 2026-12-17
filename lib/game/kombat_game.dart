@@ -20,6 +20,7 @@ import '../systems/arena_hazard_controller.dart';
 import 'match_manager.dart';
 import 'finisher_controller.dart';
 import 'mode_progression.dart';
+import 'story_progress_store.dart';
 import '../systems/kombat_audio_manager.dart';
 
 enum PracticeDummyGuardMode { passive, alwaysGuard, timedGuard }
@@ -29,6 +30,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   final String arenaId;
   final String player1CharacterId;
   final String player2CharacterId;
+  final int storyStartIndex;
   late GenericFighter player1;
   late GenericFighter player2;
   late ArenaComponent arena;
@@ -41,6 +43,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   final KombatAudioManager audio = KombatAudioManager();
   bool _handlingMatchEnd = false;
   final ValueNotifier<String> gamepadStatus = ValueNotifier('SEARCHING FOR CONTROLLERS');
+  final ValueNotifier<String?> storyEnding = ValueNotifier(null);
+  final StoryProgressStore storyProgressStore = StoryProgressStore();
   bool _finisherCameraActive = false;
   int _observedMatchRound = 1;
   double practiceDamageDealt = 0;
@@ -63,6 +67,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     this.arenaId = 'ile-ife-courtyard',
     this.player1CharacterId = 'horus',
     this.player2CharacterId = 'anubis',
+    this.storyStartIndex = 0,
   }) : rules = GameRules.forMode(mode, difficulty: difficulty);
 
   @override
@@ -91,7 +96,17 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       mode: rules.mode,
       opponentIds: opponents,
       timeLimit: rules.timeLimit ?? const Duration(seconds: 99),
+      startingOpponentIndex: rules.mode == GameMode.story ? storyStartIndex : 0,
     );
+    if (rules.mode == GameMode.story) {
+      await storyProgressStore.save(StoryProgress(
+        protagonistId: player1CharacterId,
+        arenaId: arenaId,
+        difficulty: rules.difficulty.name,
+        nextChapterIndex: storyStartIndex,
+        victories: storyStartIndex,
+      ));
+    }
 
     final fighter1Data = characterRoster.firstWhere(
       (character) => character.id == player1CharacterId,
@@ -165,6 +180,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     inputHandler.dispose();
     unawaited(audio.dispose());
     gamepadStatus.dispose();
+    storyEnding.dispose();
     super.onRemove();
   }
 
@@ -230,6 +246,22 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         modeProgression.completeRound(
           playerWon: matchManager.player1Wins > matchManager.player2Wins,
         );
+      }
+      if (rules.mode == GameMode.story) {
+        final completed = modeProgression.status == ModeSessionStatus.completed;
+        final failed = modeProgression.status == ModeSessionStatus.failed;
+        final ending = completed ? StoryCampaign.endingFor(player1CharacterId) : null;
+        if (completed) storyEnding.value = ending;
+        await storyProgressStore.save(StoryProgress(
+          protagonistId: player1CharacterId,
+          arenaId: arenaId,
+          difficulty: rules.difficulty.name,
+          nextChapterIndex: modeProgression.opponentIndex,
+          victories: modeProgression.roundsWon,
+          failed: failed,
+          completed: completed,
+          ending: ending,
+        ));
       }
       if (modeProgression.status != ModeSessionStatus.active) return;
 
