@@ -249,7 +249,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
       (value) => value.name == progress.difficulty,
       orElse: () => AiDifficulty.adept,
     );
-    Navigator.of(context).push(MaterialPageRoute(
+    await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => FightScreen(
         mode: GameMode.story,
         difficulty: savedDifficulty,
@@ -260,6 +260,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
         storyStartIndex: progress.nextChapterIndex,
       ),
     ));
+    if (mounted) setState(() { _storyProgressFuture = StoryProgressStore().load(); });
   }
 
   Future<void> _showStoryBrief() async {
@@ -344,7 +345,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
     if (begin == true && mounted) {
       await StoryProgressStore().clear();
       setState(() { _storyProgressFuture = StoryProgressStore().load(); });
-      Navigator.of(context).push(MaterialPageRoute(
+      await Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => FightScreen(
           mode: GameMode.story,
           difficulty: difficulty,
@@ -354,6 +355,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
           player2CharacterId: player2CharacterId,
         ),
       ));
+      if (mounted) setState(() { _storyProgressFuture = StoryProgressStore().load(); });
     }
   }
 
