@@ -191,7 +191,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   }
 
   void continueStoryChapterIntro() {
-    if (storyChapterIntro.value == null || matchManager.state != MatchState.matchEnd) return;
+    if (storyChapterIntro.value == null ||
+        (matchManager.state != MatchState.ready && matchManager.state != MatchState.matchEnd)) return;
     storyChapterIntro.value = null;
     matchManager.startMatch();
   }
