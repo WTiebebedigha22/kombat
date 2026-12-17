@@ -65,6 +65,29 @@ class StoryCampaign {
   static List<String> opponentIdsFor(String protagonistId) =>
       chaptersFor(protagonistId).map((chapter) => chapter.opponentId).toList();
 
+  static String endingFor(String protagonistId) {
+    const endings = <String, String>{
+      'horus': 'Horus returns the Crown to the open sky, pledging that no throne will own the horizon.',
+      'anubis': 'Anubis becomes keeper of the new accord, ensuring every realm is heard before judgment.',
+      'maasai-warrior': 'The Maasai champion carries the accord home as a promise of courage shared, not commanded.',
+      'zulu-warrior': 'The Zulu champion turns the final victory into a vow to defend every realm equally.',
+      'royal-champion': 'The Royal Champion lays down the crown and earns a greater title: guardian of the people.',
+      'pharaoh': 'The Pharaoh rejects absolute rule and rebuilds the accord as a covenant between equals.',
+      'sango': 'Sango tempers the crown’s fire into a beacon, powerful enough to guide but never to enslave.',
+      'oshun': 'Ọ̀ṣun restores the broken bonds between the realms, letting diplomacy triumph over domination.',
+      'oya': 'Ọya opens a new path through the storm, and the realms choose change on their own terms.',
+      'anansi': 'Anansi tells a new story in which no single hero owns the ending.',
+      'mami-wata': 'Mami Wata returns the fragments to the waters, where every realm may approach in peace.',
+      'nana-buluku': 'Nana Buluku entrusts the future to the champions, allowing creation to begin again.',
+      'yemoja': 'Yemoja gathers the realms beneath a shared tide, protecting the fragile peace they chose.',
+      'queen-amina': 'Queen Amina forges a federation of equals, joining strength with responsibility.',
+      'amanirenas': 'Amanirenas secures the accord through resolve and mutual respect, not conquest.',
+      'mansa-musa': 'Mansa Musa funds roads, schools and meeting places so the accord can endure beyond its champions.',
+    };
+    return endings[protagonistId] ??
+        'The chosen champion returns the Crown of Accord to the people and begins a new age of shared purpose.';
+  }
+
   static String opponentName(String id) => characterRoster
       .firstWhere((character) => character.id == id,
           orElse: () => characterRoster.first)
