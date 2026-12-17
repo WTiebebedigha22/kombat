@@ -45,6 +45,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   final ValueNotifier<String> gamepadStatus = ValueNotifier('SEARCHING FOR CONTROLLERS');
   final ValueNotifier<String?> storyEnding = ValueNotifier(null);
   final ValueNotifier<StoryChapter?> storyChapterIntro = ValueNotifier(null);
+  final ValueNotifier<bool> storyFailed = ValueNotifier(false);
   final StoryProgressStore storyProgressStore = StoryProgressStore();
   bool _finisherCameraActive = false;
   int _observedMatchRound = 1;
@@ -187,6 +188,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     gamepadStatus.dispose();
     storyEnding.dispose();
     storyChapterIntro.dispose();
+    storyFailed.dispose();
     super.onRemove();
   }
 
@@ -265,6 +267,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         final failed = modeProgression.status == ModeSessionStatus.failed;
         final ending = completed ? StoryCampaign.endingFor(player1CharacterId) : null;
         if (completed) storyEnding.value = ending;
+        if (failed) storyFailed.value = true;
         await storyProgressStore.save(StoryProgress(
           protagonistId: player1CharacterId,
           arenaId: arenaId,
@@ -276,7 +279,10 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
           ending: ending,
         ));
       }
-      if (modeProgression.status != ModeSessionStatus.active) return;
+      if (modeProgression.status != ModeSessionStatus.active) {
+        if (rules.mode == GameMode.story) matchManager.state = MatchState.ready;
+        return;
+      }
 
       finisher.resetForRound();
       final nextData = characterRoster.firstWhere(
@@ -298,6 +304,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         difficulty: modeProgression.currentDifficulty,
       );
       if (rules.mode == GameMode.story) {
+        matchManager.state = MatchState.ready;
         final chapters = StoryCampaign.chaptersFor(player1CharacterId);
         storyChapterIntro.value = chapters[modeProgression.opponentIndex];
       } else {
