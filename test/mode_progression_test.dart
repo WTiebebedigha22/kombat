@@ -17,6 +17,25 @@ void main() {
       expect(session.status, ModeSessionStatus.completed);
     });
 
+    test('story progression can resume from a saved chapter index', () {
+      final session = ModeProgression(
+        mode: GameMode.story,
+        opponentIds: ['anansi', 'anubis', 'oya'],
+        startingOpponentIndex: 1,
+      )..start();
+      expect(session.currentOpponentId, 'anubis');
+      session.completeRound(playerWon: true);
+      expect(session.currentOpponentId, 'oya');
+      expect(session.roundsWon, 1);
+    });
+
+    test('rejects a resume index outside the campaign', () {
+      expect(
+        () => ModeProgression(mode: GameMode.story, opponentIds: ['anansi'], startingOpponentIndex: 1),
+        throwsArgumentError,
+      );
+    });
+
     test('arcade advances through the ladder and completes after the final rival', () {
       final session = ModeProgression(
         mode: GameMode.arcade,
