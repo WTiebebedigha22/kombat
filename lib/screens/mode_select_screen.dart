@@ -5,6 +5,7 @@ import '../game/kombat_game.dart';
 import '../models/arena_data.dart';
 import '../models/character_data.dart';
 import '../models/game_mode.dart';
+import '../models/story_campaign.dart';
 import '../widgets/combat_hud.dart';
 import '../widgets/hitbox_debug_overlay.dart';
 import '../widgets/touch_controls.dart';
@@ -28,6 +29,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
   String player2CharacterId = 'anubis';
 
   static const modes = <(GameMode, String, String, IconData)>[
+    (GameMode.story, 'STORY MODE', 'Uncover the Shattered Crown across an eight-chapter campaign.', Icons.auto_stories_rounded),
     (GameMode.arcade, 'ARCADE', 'Climb the champion ladder.', Icons.emoji_events_rounded),
     (GameMode.versusCpu, 'VERSUS CPU', 'Challenge an adaptive rival.', Icons.smart_toy_rounded),
     (GameMode.localVersus, 'LOCAL VERSUS', 'Two players. One device.', Icons.people_alt_rounded),
@@ -133,7 +135,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                                 title: mode.$2,
                                 subtitle: mode.$3,
                                 icon: mode.$4,
-                                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                                onTap: mode.$1 == GameMode.story ? _showStoryBrief : () => Navigator.of(context).push(MaterialPageRoute(
                                   builder: (_) => FightScreen(
                                     mode: mode.$1,
                                     difficulty: difficulty,
@@ -175,6 +177,95 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
         ),
       ),
     );
+  }
+
+
+  Future<void> _showStoryBrief() async {
+    final protagonist = characterRoster.firstWhere(
+      (fighter) => fighter.id == player1CharacterId,
+      orElse: () => characterRoster.first,
+    );
+    final chapters = StoryCampaign.chaptersFor(player1CharacterId);
+    final begin = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: _panel,
+        title: const Text(
+          'THE SHATTERED CROWN',
+          style: TextStyle(color: _gold, fontWeight: FontWeight.w900, letterSpacing: 1.2),
+        ),
+        content: SizedBox(
+          width: 520,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('CHOSEN CHAMPION  •  ${protagonist.name}',
+                    style: const TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 12),
+                Text(StoryCampaign.synopsis,
+                    style: const TextStyle(color: Colors.white70, height: 1.5)),
+                const SizedBox(height: 18),
+                const Text('CAMPAIGN CHAPTERS',
+                    style: TextStyle(color: _gold, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                for (final chapter in chapters)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 25,
+                          child: Text(chapter.number.toString().padLeft(2, '0'),
+                              style: const TextStyle(color: _gold, fontWeight: FontWeight.w900)),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(chapter.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                              Text('${chapter.setting}  •  vs ${StoryCampaign.opponentName(chapter.opponentId)}',
+                                  style: const TextStyle(color: _muted, fontSize: 11)),
+                              Text(chapter.narration,
+                                  style: const TextStyle(color: Colors.white60, fontSize: 11, height: 1.35)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 6),
+                const Text('Win each chapter to advance. Losing a match ends the current run.',
+                    style: TextStyle(color: _muted, fontSize: 11, fontStyle: FontStyle.italic)),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('BACK', style: TextStyle(color: _muted))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('BEGIN CAMPAIGN', style: TextStyle(fontWeight: FontWeight.w900)),
+          ),
+        ],
+      ),
+    );
+    if (begin == true && mounted) {
+      Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => FightScreen(
+          mode: GameMode.story,
+          difficulty: difficulty,
+          title: 'STORY • ${StoryCampaign.title}',
+          arenaId: arenaId,
+          player1CharacterId: player1CharacterId,
+          player2CharacterId: player2CharacterId,
+        ),
+      ));
+    }
   }
 
   Widget _buildBrand() => const Column(
