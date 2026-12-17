@@ -51,10 +51,25 @@ class StoryCampaign {
     StoryChapter(number: 8, title: 'A New Accord', setting: 'The Ancestral Convergence', narration: 'The final champion stands before the fractured crown. The last battle will decide whether the realms are ruled by one will or bound by a freely chosen accord.', opponentId: 'sango', rivalDialogue: 'The crown is broken, but its fire remains. Will you rule through fear or stand with the realms?', victoryLine: 'The champions choose a new accord, and the realms begin to rebuild.'),
   ];
 
-  /// Removes a mirror match and keeps chapter numbering contiguous.
+  /// A reserve encounter keeps the campaign at eight fights when the
+  /// selected champion is one of the eight primary rivals.
+  static const reserveChapters = <StoryChapter>[
+    StoryChapter(
+      number: 9,
+      title: 'The Last Witness',
+      setting: 'The Walls of Zazzau',
+      narration: 'A final witness has guarded the last passage to the Convergence. Their challenge will decide whether the champion is ready to face the Crown.',
+      opponentId: 'queen-amina',
+      rivalDialogue: 'A realm is strongest when its people stand together. Show me the strength behind your promise.',
+      victoryLine: 'The final witness opens the road to the Ancestral Convergence.',
+    ),
+  ];
+
+  /// Excludes mirror matches and always presents eight distinct encounters.
   static List<StoryChapter> chaptersFor(String protagonistId) {
-    final selected = chapters
+    final selected = [...chapters, ...reserveChapters]
         .where((chapter) => chapter.opponentId != protagonistId)
+        .take(8)
         .toList();
     return [
       for (var index = 0; index < selected.length; index++)
