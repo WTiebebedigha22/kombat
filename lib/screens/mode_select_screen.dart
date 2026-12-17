@@ -607,6 +607,41 @@ class FightScreen extends StatelessWidget {
                 );
               },
             ),
+            ValueListenableBuilder<bool>(
+              valueListenable: game.storyFailed,
+              builder: (context, failed, _) {
+                if (!failed) return const SizedBox.shrink();
+                return Positioned.fill(
+                  child: ColoredBox(
+                    color: const Color(0xF209090D),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.shield_outlined, color: _gold, size: 54),
+                            const SizedBox(height: 18),
+                            const Text('THE JOURNEY ENDS',
+                              style: TextStyle(color: _gold, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                            const SizedBox(height: 12),
+                            const Text('Your champion has fallen. The campaign is saved as an ended run. Return to the main menu to begin a fresh challenge.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.white70, height: 1.6)),
+                            const SizedBox(height: 24),
+                            FilledButton(
+                              style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink),
+                              onPressed: () => Navigator.of(context).pop(),
+                              child: const Text('RETURN TO MAIN MENU'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
             ValueListenableBuilder<String?>(
               valueListenable: game.storyEnding,
               builder: (context, ending, _) {
