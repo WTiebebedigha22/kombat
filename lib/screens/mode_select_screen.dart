@@ -554,9 +554,12 @@ class FightScreen extends StatelessWidget {
               builder: (context, chapter, _) {
                 if (chapter == null) return const SizedBox.shrink();
                 return Positioned.fill(
-                  child: AnimatedOpacity(
-                    opacity: 1,
-                    duration: const Duration(milliseconds: 420),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 650),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, opacity, child) =>
+                        Opacity(opacity: opacity, child: child),
                     child: ColoredBox(
                       color: const Color(0xF209090D),
                       child: Center(
