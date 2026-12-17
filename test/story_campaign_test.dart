@@ -4,17 +4,24 @@ import 'package:kombat/models/story_campaign.dart';
 
 void main() {
   group('Story campaign', () {
-    test('contains eight chapters with valid roster opponents', () {
+    test('contains eight chapters with valid opponents and authored dialogue', () {
       expect(StoryCampaign.chapters, hasLength(8));
       final ids = characterRoster.map((fighter) => fighter.id).toSet();
       expect(StoryCampaign.chapters.every((chapter) => ids.contains(chapter.opponentId)), isTrue);
+      for (final chapter in StoryCampaign.chapters) {
+        expect(chapter.rivalDialogue, isNotEmpty, reason: chapter.title);
+        expect(chapter.victoryLine, isNotEmpty, reason: chapter.title);
+      }
     });
 
-    test('does not schedule the selected protagonist as their own opponent', () {
+    test('does not schedule the selected protagonist as their own opponent and renumbers chapters', () {
       for (final fighter in characterRoster) {
-        final opponents = StoryCampaign.opponentIdsFor(fighter.id);
+        final chapters = StoryCampaign.chaptersFor(fighter.id);
+        final opponents = chapters.map((chapter) => chapter.opponentId).toList();
         expect(opponents, isNotEmpty);
         expect(opponents, isNot(contains(fighter.id)));
+        expect(chapters.map((chapter) => chapter.number),
+            List<int>.generate(chapters.length, (index) => index + 1));
       }
     });
 
