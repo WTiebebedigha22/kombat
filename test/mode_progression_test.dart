@@ -6,6 +6,17 @@ void main() {
   const opponents = ['sango', 'oshun', 'oya'];
 
   group('ModeProgression', () {
+    test('story mode advances through a finite campaign and completes', () {
+      final session = ModeProgression(mode: GameMode.story, opponentIds: ['anansi', 'anubis']);
+      session.start();
+      expect(session.currentOpponentId, 'anansi');
+      session.completeRound(playerWon: true);
+      expect(session.currentOpponentId, 'anubis');
+      expect(session.status, ModeSessionStatus.active);
+      session.completeRound(playerWon: true);
+      expect(session.status, ModeSessionStatus.completed);
+    });
+
     test('arcade advances through the ladder and completes after the final rival', () {
       final session = ModeProgression(
         mode: GameMode.arcade,
