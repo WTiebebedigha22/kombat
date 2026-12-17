@@ -6,6 +6,7 @@ import '../models/arena_data.dart';
 import '../models/character_data.dart';
 import '../models/game_mode.dart';
 import '../models/story_campaign.dart';
+import '../game/story_progress_store.dart';
 import '../widgets/combat_hud.dart';
 import '../widgets/hitbox_debug_overlay.dart';
 import '../widgets/touch_controls.dart';
@@ -27,6 +28,13 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
   String arenaId = arenas.first.id;
   String player1CharacterId = 'horus';
   String player2CharacterId = 'anubis';
+  late Future<StoryProgress?> _storyProgressFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _storyProgressFuture = StoryProgressStore().load();
+  }
 
   static const modes = <(GameMode, String, String, IconData)>[
     (GameMode.story, 'STORY MODE', 'Uncover the Shattered Crown across an eight-chapter campaign.', Icons.auto_stories_rounded),
@@ -63,7 +71,9 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                     _buildBrand(),
                     const SizedBox(height: 22),
                     _buildHero(),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 12),
+                    _continueCampaignCard(),
+                    const SizedBox(height: 18),
                     _sectionTitle('MATCH SETUP', 'Choose your fighters and battleground'),
                     const SizedBox(height: 12),
                     LayoutBuilder(builder: (context, constraints) {
@@ -180,6 +190,78 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
   }
 
 
+  Widget _continueCampaignCard() => FutureBuilder<StoryProgress?>(
+    future: _storyProgressFuture,
+    builder: (context, snapshot) {
+      final progress = snapshot.data;
+      if (snapshot.connectionState != ConnectionState.done ||
+          progress == null || progress.failed || progress.completed) {
+        return const SizedBox.shrink();
+      }
+      final protagonist = characterRoster.firstWhere(
+        (fighter) => fighter.id == progress.protagonistId,
+        orElse: () => characterRoster.first,
+      );
+      final chapters = StoryCampaign.chaptersFor(progress.protagonistId);
+      final next = progress.nextChapterIndex.clamp(0, chapters.length - 1);
+      return Card(
+        color: _panel,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: _gold.withValues(alpha: .55)),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              const Icon(Icons.bookmark_added_rounded, color: _gold, size: 25),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('RESUME YOUR CAMPAIGN',
+                      style: TextStyle(color: _gold, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                    const SizedBox(height: 3),
+                    Text('${protagonist.name}  •  Chapter ${next + 1} of ${chapters.length}',
+                      style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                  ],
+                ),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink),
+                onPressed: _continueStory,
+                child: const Text('CONTINUE'),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  Future<void> _continueStory() async {
+    final progress = await StoryProgressStore().load();
+    if (!mounted || progress == null || progress.failed || progress.completed) return;
+    final chapters = StoryCampaign.chaptersFor(progress.protagonistId);
+    if (progress.nextChapterIndex >= chapters.length) return;
+    final savedDifficulty = AiDifficulty.values.firstWhere(
+      (value) => value.name == progress.difficulty,
+      orElse: () => AiDifficulty.adept,
+    );
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => FightScreen(
+        mode: GameMode.story,
+        difficulty: savedDifficulty,
+        title: 'STORY • ${StoryCampaign.title}',
+        arenaId: progress.arenaId,
+        player1CharacterId: progress.protagonistId,
+        player2CharacterId: 'anubis',
+        storyStartIndex: progress.nextChapterIndex,
+      ),
+    ));
+  }
+
   Future<void> _showStoryBrief() async {
     final protagonist = characterRoster.firstWhere(
       (fighter) => fighter.id == player1CharacterId,
@@ -260,6 +342,8 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
       ),
     );
     if (begin == true && mounted) {
+      await StoryProgressStore().clear();
+      setState(() { _storyProgressFuture = StoryProgressStore().load(); });
       Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => FightScreen(
           mode: GameMode.story,
@@ -405,6 +489,7 @@ class FightScreen extends StatelessWidget {
   final String arenaId;
   final String player1CharacterId;
   final String player2CharacterId;
+  final int storyStartIndex;
 
   const FightScreen({
     super.key,
@@ -414,6 +499,7 @@ class FightScreen extends StatelessWidget {
     required this.arenaId,
     required this.player1CharacterId,
     required this.player2CharacterId,
+    this.storyStartIndex = 0,
   });
 
   @override
@@ -432,6 +518,7 @@ class FightScreen extends StatelessWidget {
           arenaId: arenaId,
           player1CharacterId: player1CharacterId,
           player2CharacterId: player2CharacterId,
+          storyStartIndex: storyStartIndex,
         );
         return Stack(
           fit: StackFit.expand,
@@ -459,6 +546,48 @@ class FightScreen extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+            ValueListenableBuilder<String?>(
+              valueListenable: game.storyEnding,
+              builder: (context, ending, _) {
+                if (ending == null) return const SizedBox.shrink();
+                return Positioned.fill(
+                  child: ColoredBox(
+                    color: const Color(0xF009090D),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.workspace_premium_rounded, color: _gold, size: 58),
+                              const SizedBox(height: 18),
+                              const Text('THE SHATTERED CROWN',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: _gold, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                              const SizedBox(height: 8),
+                              const Text('CAMPAIGN COMPLETE',
+                                style: TextStyle(color: Colors.white70, fontSize: 11, letterSpacing: 2)),
+                              const SizedBox(height: 22),
+                              Text(ending,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.6)),
+                              const SizedBox(height: 28),
+                              FilledButton(
+                                style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink),
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('RETURN TO MAIN MENU'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
             CombatHud(game: game),
             Positioned(left: 0, right: 0, bottom: 0, child: TouchControls(game: game)),
