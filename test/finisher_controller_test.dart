@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kombat/components/fighters/fighter_components.dart';
 import 'package:kombat/components/fighters/fighter_state.dart';
 import 'package:kombat/game/finisher_controller.dart';
+import 'package:kombat/models/character_data.dart';
+import 'package:kombat/systems/combat_rules.dart';
 
 void main() {
   group('FinisherController', () {
@@ -76,11 +78,16 @@ void main() {
 
     test('all roster characters have distinct finisher identities', () {
       expect(finisherDefinitions.keys, containsAll([
-        'horus', 'anubis', 'maasai-warrior',
-        'zulu-warrior', 'royal-champion', 'pharaoh',
-        'sango', 'oshun', 'oya', 'anansi', 'mami-wata', 'nana-buluku',
+        ...characterRoster.map((fighter) => fighter.id),
       ]));
-      expect(finisherDefinitions.values.map((item) => item.name).toSet(), hasLength(12));
+      expect(finisherDefinitions.keys.toSet(), hasLength(characterRoster.length));
+      expect(finisherDefinitions.values.map((item) => item.name).toSet(), hasLength(characterRoster.length));
+    });
+    test('every roster fighter has at least one authored combo route', () {
+      expect(characterComboRoutes.keys.toSet(), containsAll(characterRoster.map((fighter) => fighter.id)));
+      for (final fighter in characterRoster) {
+        expect(characterComboRoutes[fighter.id], isNotEmpty, reason: fighter.name);
+      }
     });
   });
 }
