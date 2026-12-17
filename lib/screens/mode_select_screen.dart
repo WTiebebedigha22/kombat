@@ -119,7 +119,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                       );
                     }),
                     const SizedBox(height: 24),
-                    _sectionTitle('CHOOSE YOUR FIGHT', 'Six ways to enter the arena'),
+                    _sectionTitle('CHOOSE YOUR FIGHT', 'Seven ways to enter the arena'),
                     const SizedBox(height: 12),
                     LayoutBuilder(builder: (context, constraints) {
                       final columns = constraints.maxWidth >= 660 ? 3 : (constraints.maxWidth >= 400 ? 2 : 1);
