@@ -24,6 +24,7 @@ on:
       - feature/expanded-roster-story-mode
       - feature/combat-evolution
       - feature/tournament-mode
+      - feature/boss-challenge
   pull_request:
     branches:
       - master
