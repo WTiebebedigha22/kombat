@@ -104,7 +104,6 @@ class ModeProgression {
         }
       case GameMode.survival:
         opponentIndex = (opponentIndex + 1) % opponentIds.length;
-      case GameMode.bossChallenge:
       case GameMode.versusCpu:
       case GameMode.localVersus:
       case GameMode.practice:
