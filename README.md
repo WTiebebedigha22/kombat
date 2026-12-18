@@ -62,6 +62,11 @@ flutter run
 
 Story mode introduces **The Shattered Crown**, an original eight-chapter campaign. Choose any playable champion, read the chapter briefing and fight through a curated sequence of rivals. Wins advance the campaign; a loss ends the run. The story is a fictional tournament narrative inspired by distinct African histories and storytelling traditions, not a retelling of sacred narratives or a claim about historical events. Chapter briefings, settings, opponent identities and victory lines are authored in `lib/models/story_campaign.dart`.
 
+
+## Tournament mode
+
+Tournament mode supports eight- and sixteen-fighter single-elimination brackets using the full selectable roster. Choose a champion, arena, difficulty and bracket size; the champion is seeded first and faces a deterministic opponent path through the quarter-final / round-of-16, semi-final and grand final stages. A loss eliminates the run. Active tournaments are saved locally and can be resumed from the mode menu; completed and eliminated runs are retained as terminal outcomes and are not offered as resumable sessions. The tournament bracket is a solo-versus-CPU progression path; other bracket matches are represented by the deterministic seeded path rather than simulated live CPU-versus-CPU bouts.
+
 ## Story campaign progress
 
 Story mode saves the selected champion, arena, difficulty and next chapter locally on the device. Leave a run and use **Continue** from the mode menu to resume at the next undefeated rival. Winning a chapter unlocks a short cinematic-style chapter card with setting, narration and rival dialogue before the next fight. Losing ends the run; completing the campaign presents a champion-specific epilogue. Starting a new campaign replaces the previous active run.
