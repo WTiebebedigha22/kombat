@@ -95,6 +95,7 @@ class ModeProgression {
     switch (mode) {
       case GameMode.story:
       case GameMode.arcade:
+      case GameMode.tournament:
       case GameMode.timeAttack:
         opponentIndex++;
         if (opponentIndex >= opponentIds.length) {
