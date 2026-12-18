@@ -11,7 +11,7 @@ const finisherDefinitions = <String, FinisherDefinition>{
   'anubis': FinisherDefinition('Judgment of the Duat', 'A spectral scale strike delivers the final verdict.'),
   'maasai-warrior': FinisherDefinition('Rift of the Red Earth', 'A precise spear flourish closes the distance.'),
   'zulu-warrior': FinisherDefinition('Thunder of the Shield', 'A rhythmic shield-breaker ends the contest.'),
-  'royal-champion': FinisherDefinition('Decree of the Crown', 'A sweeping royal staff flourish claims the arena.'),
+  'african-king': FinisherDefinition('Decree of the Crown', 'A sweeping royal staff flourish claims the arena.'),
   'pharaoh': FinisherDefinition('Eclipse of the Sun', 'A radiant solar seal brings the match to its close.'),
   'sango': FinisherDefinition('Thunderstone Verdict', 'A thunderous royal strike closes the contest.'),
   'oshun': FinisherDefinition('River of Gold', 'A flowing arc of water and light ends the duel.'),
@@ -19,6 +19,10 @@ const finisherDefinitions = <String, FinisherDefinition>{
   'anansi': FinisherDefinition('The Last Thread', 'A clever final feint turns the opponent’s momentum against them.'),
   'mami-wata': FinisherDefinition('Tide of the Deep', 'A ceremonial wave carries the final blow across the arena.'),
   'nana-buluku': FinisherDefinition('First Dawn', 'A primordial pulse brings the battle to its close.'),
+  'yemoja': FinisherDefinition('Mother of the Deep', 'A protective tide rises and carries the final strike through the arena.'),
+  'queen-amina': FinisherDefinition('Zazzau Sovereign', 'A precise royal spear sequence ends with an unshakable shield advance.'),
+  'amanirenas': FinisherDefinition('Kandake Unbroken', 'A perfectly timed counter turns the opponent’s force into the final verdict.'),
+  'mansa-musa': FinisherDefinition('Golden Empire', 'A sweeping golden staff flourish brings the contest to a commanding close.'),
 };
 
 enum FinisherState { ready, cinematic, spent }

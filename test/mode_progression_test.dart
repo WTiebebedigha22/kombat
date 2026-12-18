@@ -17,6 +17,25 @@ void main() {
       expect(session.status, ModeSessionStatus.completed);
     });
 
+    test('story progression can resume from a saved chapter index', () {
+      final session = ModeProgression(
+        mode: GameMode.story,
+        opponentIds: ['anansi', 'anubis', 'oya'],
+        startingOpponentIndex: 1,
+      )..start();
+      expect(session.currentOpponentId, 'anubis');
+      session.completeRound(playerWon: true);
+      expect(session.currentOpponentId, 'oya');
+      expect(session.roundsWon, 1);
+    });
+
+    test('rejects a resume index outside the campaign', () {
+      expect(
+        () => ModeProgression(mode: GameMode.story, opponentIds: ['anansi'], startingOpponentIndex: 1),
+        throwsArgumentError,
+      );
+    });
+
     test('arcade advances through the ladder and completes after the final rival', () {
       final session = ModeProgression(
         mode: GameMode.arcade,
@@ -39,6 +58,32 @@ void main() {
       session.completeRound(playerWon: true);
       expect(session.status, ModeSessionStatus.completed);
       expect(session.opponentsDefeated, 3);
+    });
+
+
+    test('tournament advances through a finite knockout path', () {
+      final session = ModeProgression(
+        mode: GameMode.tournament,
+        opponentIds: ['seed-8', 'seed-4', 'seed-2'],
+      )..start();
+      expect(session.currentOpponentId, 'seed-8');
+      session.completeRound(playerWon: true);
+      expect(session.currentOpponentId, 'seed-4');
+      expect(session.status, ModeSessionStatus.active);
+      session.completeRound(playerWon: true);
+      session.completeRound(playerWon: true);
+      expect(session.status, ModeSessionStatus.completed);
+      expect(session.roundsWon, 3);
+    });
+
+    test('a tournament loss immediately eliminates the player', () {
+      final session = ModeProgression(
+        mode: GameMode.tournament,
+        opponentIds: ['seed-8', 'seed-4', 'seed-2'],
+      )..start();
+      session.completeRound(playerWon: false);
+      expect(session.status, ModeSessionStatus.failed);
+      expect(session.roundsLost, 1);
     });
 
     test('losing an arcade fight ends the run', () {

@@ -21,11 +21,15 @@ on:
       - feature/air-recovery-tech-clean
       - feature/bluetooth-gamepad-support
       - feature/expanded-african-mythology-roster
+      - feature/expanded-roster-story-mode
+      - feature/combat-evolution
+      - feature/tournament-mode
   pull_request:
     branches:
       - master
       - feature/asset-import-3d-arenas
       - feature/fighter-animation-combat-final
+      - feature/expanded-roster-story-mode
 
 permissions:
   contents: write

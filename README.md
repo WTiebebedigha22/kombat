@@ -62,6 +62,15 @@ flutter run
 
 Story mode introduces **The Shattered Crown**, an original eight-chapter campaign. Choose any playable champion, read the chapter briefing and fight through a curated sequence of rivals. Wins advance the campaign; a loss ends the run. The story is a fictional tournament narrative inspired by distinct African histories and storytelling traditions, not a retelling of sacred narratives or a claim about historical events. Chapter briefings, settings, opponent identities and victory lines are authored in `lib/models/story_campaign.dart`.
 
+
+## Tournament mode
+
+Tournament mode supports eight- and sixteen-fighter single-elimination brackets using the full selectable roster. Choose a champion, arena, difficulty and bracket size; the champion is seeded first and faces a deterministic opponent path through the quarter-final / round-of-16, semi-final and grand final stages. A loss eliminates the run. Active tournaments are saved locally and can be resumed from the mode menu; completed and eliminated runs are retained as terminal outcomes and are not offered as resumable sessions. The tournament bracket is a solo-versus-CPU progression path; other bracket matches are represented by the deterministic seeded path rather than simulated live CPU-versus-CPU bouts.
+
+## Story campaign progress
+
+Story mode saves the selected champion, arena, difficulty and next chapter locally on the device. Leave a run and use **Continue** from the mode menu to resume at the next undefeated rival. Winning a chapter unlocks a short cinematic-style chapter card with setting, narration and rival dialogue before the next fight. Losing ends the run; completing the campaign presents a champion-specific epilogue. Starting a new campaign replaces the previous active run.
+
 ## Character roster
 
 The selectable roster is listed in `lib/models/character_data.dart`. It includes Horus, Anubis, Maasai Warrior, Zulu Warrior, The Royal Champion, The Pharaoh, Ṣàngó, Ọ̀ṣun, Ọya, Anansi, Mami Wata, Nana Buluku, Yemoja, Queen Amina, Amanirenas and Mansa Musa. These figures are not interchangeable: Mami Wata represents diverse regional water-spirit traditions, Anansi is a storytelling trickster, and warrior archetypes are not labelled as deities. See `docs/CHARACTER_LORE_NOTES.md` for the cultural framing and current asset status.
@@ -70,6 +79,10 @@ The selectable roster is listed in `lib/models/character_data.dart`. It includes
 
 The roster will represent distinct traditions rather than treating Africa as one mythology. Character bios and abilities should be reviewed against credible cultural sources, and mythological figures should be treated respectfully. Game mechanics and visual interpretations will be original.
 
+
+### Combat Evolution roster coverage
+
+The authored combo guide now covers all sixteen fighters with at least one fighter-specific route, including launch conversions, spacing confirms and parry-based punishes where appropriate. The finisher catalogue also covers every selectable fighter with a distinct name and flourish; the Royal Champion uses the canonical roster ID `african-king`. These are authored move-guide and finisher identity definitions; production-quality bespoke animations and additional interactive combo-challenge tooling remain future work.
 
 ### Character combat profiles and defensive play
 
@@ -90,7 +103,7 @@ Each roster fighter has an authored special-move profile rather than sharing one
 
 ### Character finishers
 
-Each fighter has an original, non-graphic finisher identity. A finisher becomes available when the opponent falls to 20% health or lower, the attacker has at least 50 super meter, and the fighters are within close range. Player 1 presses **O** (or the mobile **FINISH** control); Player 2 presses **Numpad 8** in Local Versus. The 1.35-second cinematic is deterministic and model-independent: combat pauses, the HUD displays the character's finisher name, and the knockout is applied at the end. Finishers can be used once per round and are disabled in Practice.
+All sixteen roster fighters have an original, non-graphic finisher identity and authored combo-route suggestions. Routes are keyed to stable fighter IDs and describe character-specific confirms, launch conversions and defensive punishes. A finisher becomes available when the opponent falls to 20% health or lower, the attacker has at least 50 super meter, and the fighters are within close range. Player 1 presses **O** (or the mobile **FINISH** control); Player 2 presses **Numpad 8** in Local Versus. The 1.35-second cinematic is deterministic and model-independent: combat pauses, the HUD displays the character's finisher name, and the knockout is applied at the end. Finishers can be used once per round and are disabled in Practice.
 
 
 ### Bluetooth and USB gamepad controls

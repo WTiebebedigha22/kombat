@@ -6,6 +6,8 @@ import '../models/arena_data.dart';
 import '../models/character_data.dart';
 import '../models/game_mode.dart';
 import '../models/story_campaign.dart';
+import '../game/story_progress_store.dart';
+import '../game/tournament_progress_store.dart';
 import '../widgets/combat_hud.dart';
 import '../widgets/hitbox_debug_overlay.dart';
 import '../widgets/touch_controls.dart';
@@ -27,10 +29,20 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
   String arenaId = arenas.first.id;
   String player1CharacterId = 'horus';
   String player2CharacterId = 'anubis';
+  late Future<StoryProgress?> _storyProgressFuture;
+  late Future<TournamentProgress?> _tournamentProgressFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _storyProgressFuture = StoryProgressStore().load();
+    _tournamentProgressFuture = TournamentProgressStore().load();
+  }
 
   static const modes = <(GameMode, String, String, IconData)>[
     (GameMode.story, 'STORY MODE', 'Uncover the Shattered Crown across an eight-chapter campaign.', Icons.auto_stories_rounded),
     (GameMode.arcade, 'ARCADE', 'Climb the champion ladder.', Icons.emoji_events_rounded),
+    (GameMode.tournament, 'TOURNAMENT', 'Enter an 8- or 16-fighter knockout bracket.', Icons.military_tech_rounded),
     (GameMode.versusCpu, 'VERSUS CPU', 'Challenge an adaptive rival.', Icons.smart_toy_rounded),
     (GameMode.localVersus, 'LOCAL VERSUS', 'Two players. One device.', Icons.people_alt_rounded),
     (GameMode.practice, 'PRACTICE', 'Learn combos and defence.', Icons.sports_martial_arts_rounded),
@@ -63,7 +75,10 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                     _buildBrand(),
                     const SizedBox(height: 22),
                     _buildHero(),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 12),
+                    _continueCampaignCard(),
+                    _continueTournamentCard(),
+                    const SizedBox(height: 18),
                     _sectionTitle('MATCH SETUP', 'Choose your fighters and battleground'),
                     const SizedBox(height: 12),
                     LayoutBuilder(builder: (context, constraints) {
@@ -119,7 +134,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                       );
                     }),
                     const SizedBox(height: 24),
-                    _sectionTitle('CHOOSE YOUR FIGHT', 'Seven ways to enter the arena'),
+                    _sectionTitle('CHOOSE YOUR FIGHT', 'Eight ways to enter the arena'),
                     const SizedBox(height: 12),
                     LayoutBuilder(builder: (context, constraints) {
                       final columns = constraints.maxWidth >= 660 ? 3 : (constraints.maxWidth >= 400 ? 2 : 1);
@@ -135,7 +150,11 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                                 title: mode.$2,
                                 subtitle: mode.$3,
                                 icon: mode.$4,
-                                onTap: mode.$1 == GameMode.story ? _showStoryBrief : () => Navigator.of(context).push(MaterialPageRoute(
+                                onTap: mode.$1 == GameMode.story
+                                    ? _showStoryBrief
+                                    : mode.$1 == GameMode.tournament
+                                    ? _showTournamentSetup
+                                    : () => Navigator.of(context).push(MaterialPageRoute(
                                   builder: (_) => FightScreen(
                                     mode: mode.$1,
                                     difficulty: difficulty,
@@ -179,6 +198,198 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
     );
   }
 
+
+  Widget _continueCampaignCard() => FutureBuilder<StoryProgress?>(
+    future: _storyProgressFuture,
+    builder: (context, snapshot) {
+      final progress = snapshot.data;
+      if (snapshot.connectionState != ConnectionState.done ||
+          progress == null || progress.failed || progress.completed) {
+        return const SizedBox.shrink();
+      }
+      final protagonist = characterRoster.firstWhere(
+        (fighter) => fighter.id == progress.protagonistId,
+        orElse: () => characterRoster.first,
+      );
+      final chapters = StoryCampaign.chaptersFor(progress.protagonistId);
+      final next = progress.nextChapterIndex.clamp(0, chapters.length - 1);
+      return Card(
+        color: _panel,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: _gold.withValues(alpha: .55)),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              const Icon(Icons.bookmark_added_rounded, color: _gold, size: 25),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('RESUME YOUR CAMPAIGN',
+                      style: TextStyle(color: _gold, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                    const SizedBox(height: 3),
+                    Text('${protagonist.name}  •  Chapter ${next + 1} of ${chapters.length}',
+                      style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                  ],
+                ),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink),
+                onPressed: _continueStory,
+                child: const Text('CONTINUE'),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  Future<void> _continueStory() async {
+    final progress = await StoryProgressStore().load();
+    if (!mounted || progress == null || progress.failed || progress.completed) return;
+    final chapters = StoryCampaign.chaptersFor(progress.protagonistId);
+    if (progress.nextChapterIndex >= chapters.length) return;
+    final savedDifficulty = AiDifficulty.values.firstWhere(
+      (value) => value.name == progress.difficulty,
+      orElse: () => AiDifficulty.adept,
+    );
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => FightScreen(
+        mode: GameMode.story,
+        difficulty: savedDifficulty,
+        title: 'STORY • ${StoryCampaign.title}',
+        arenaId: progress.arenaId,
+        player1CharacterId: progress.protagonistId,
+        player2CharacterId: 'anubis',
+        storyStartIndex: progress.nextChapterIndex,
+      ),
+    ));
+    if (mounted) setState(() { _storyProgressFuture = StoryProgressStore().load(); });
+  }
+
+
+  Widget _continueTournamentCard() => FutureBuilder<TournamentProgress?>(
+    future: _tournamentProgressFuture,
+    builder: (context, snapshot) {
+      final progress = snapshot.data;
+      if (snapshot.connectionState != ConnectionState.done ||
+          progress == null || progress.failed || progress.completed) {
+        return const SizedBox.shrink();
+      }
+      final fighter = characterRoster.firstWhere(
+        (item) => item.id == progress.championId,
+        orElse: () => characterRoster.first,
+      );
+      return Card(
+        color: _panel,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: _gold.withValues(alpha: .35)),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              const Icon(Icons.military_tech_rounded, color: _gold, size: 25),
+              const SizedBox(width: 12),
+              Expanded(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('RESUME TOURNAMENT', style: TextStyle(
+                    color: _gold, fontWeight: FontWeight.w900, letterSpacing: 1,
+                  )),
+                  const SizedBox(height: 3),
+                  Text('${fighter.name}  •  ${TournamentBracket.roundName(progress.size, progress.nextMatchIndex)}',
+                    style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                ],
+              )),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink),
+                onPressed: _continueTournament,
+                child: const Text('CONTINUE'),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  Future<void> _showTournamentSetup() async {
+    final size = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: _panel,
+        title: const Text('CHOOSE TOURNAMENT SIZE', style: TextStyle(
+          color: _gold, fontWeight: FontWeight.w900, letterSpacing: 1,
+        )),
+        content: const Text(
+          'Choose your bracket. Every match is a knockout; one loss ends the run.',
+          style: TextStyle(color: Colors.white70, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, null),
+            child: const Text('BACK', style: TextStyle(color: _muted)),
+          ),
+          OutlinedButton(
+            onPressed: () => Navigator.pop(dialogContext, 8),
+            child: const Text('8 FIGHTERS'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink),
+            onPressed: () => Navigator.pop(dialogContext, 16),
+            child: const Text('16 FIGHTERS'),
+          ),
+        ],
+      ),
+    );
+    if (size == null || !mounted) return;
+    await TournamentProgressStore().clear();
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => FightScreen(
+        mode: GameMode.tournament,
+        difficulty: difficulty,
+        title: 'TOURNAMENT • $size FIGHTERS',
+        arenaId: arenaId,
+        player1CharacterId: player1CharacterId,
+        player2CharacterId: player2CharacterId,
+        tournamentSize: size,
+      ),
+    ));
+    if (mounted) setState(() {
+      _tournamentProgressFuture = TournamentProgressStore().load();
+    });
+  }
+
+  Future<void> _continueTournament() async {
+    final progress = await TournamentProgressStore().load();
+    if (!mounted || progress == null || progress.failed || progress.completed) return;
+    final savedDifficulty = AiDifficulty.values.firstWhere(
+      (value) => value.name == progress.difficulty,
+      orElse: () => AiDifficulty.adept,
+    );
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => FightScreen(
+        mode: GameMode.tournament,
+        difficulty: savedDifficulty,
+        title: 'TOURNAMENT • ${progress.size} FIGHTERS',
+        arenaId: progress.arenaId,
+        player1CharacterId: progress.championId,
+        player2CharacterId: 'anubis',
+        tournamentSize: progress.size,
+        tournamentStartIndex: progress.nextMatchIndex,
+      ),
+    ));
+    if (mounted) setState(() {
+      _tournamentProgressFuture = TournamentProgressStore().load();
+    });
+  }
 
   Future<void> _showStoryBrief() async {
     final protagonist = characterRoster.firstWhere(
@@ -260,7 +471,9 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
       ),
     );
     if (begin == true && mounted) {
-      Navigator.of(context).push(MaterialPageRoute(
+      await StoryProgressStore().clear();
+      setState(() { _storyProgressFuture = StoryProgressStore().load(); });
+      await Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => FightScreen(
           mode: GameMode.story,
           difficulty: difficulty,
@@ -270,6 +483,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
           player2CharacterId: player2CharacterId,
         ),
       ));
+      if (mounted) setState(() { _storyProgressFuture = StoryProgressStore().load(); });
     }
   }
 
@@ -405,6 +619,9 @@ class FightScreen extends StatelessWidget {
   final String arenaId;
   final String player1CharacterId;
   final String player2CharacterId;
+  final int storyStartIndex;
+  final int tournamentSize;
+  final int tournamentStartIndex;
 
   const FightScreen({
     super.key,
@@ -414,6 +631,9 @@ class FightScreen extends StatelessWidget {
     required this.arenaId,
     required this.player1CharacterId,
     required this.player2CharacterId,
+    this.storyStartIndex = 0,
+    this.tournamentSize = 8,
+    this.tournamentStartIndex = 0,
   });
 
   @override
@@ -432,6 +652,9 @@ class FightScreen extends StatelessWidget {
           arenaId: arenaId,
           player1CharacterId: player1CharacterId,
           player2CharacterId: player2CharacterId,
+          storyStartIndex: storyStartIndex,
+          tournamentSize: tournamentSize,
+          tournamentStartIndex: tournamentStartIndex,
         );
         return Stack(
           fit: StackFit.expand,
@@ -459,6 +682,207 @@ class FightScreen extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+
+            if (mode == GameMode.tournament)
+              Positioned(
+                top: 94,
+                left: 12,
+                child: ValueListenableBuilder<String>(
+                  valueListenable: game.tournamentRoundLabel,
+                  builder: (context, label, _) => DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0xE6111018),
+                      border: Border.all(color: _gold),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                      child: Text(label, style: const TextStyle(
+                        color: _gold, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.5,
+                      )),
+                    ),
+                  ),
+                ),
+              ),
+            if (mode == GameMode.tournament)
+              ValueListenableBuilder<String?>(
+                valueListenable: game.tournamentResult,
+                builder: (context, result, _) {
+                  if (result == null) return const SizedBox.shrink();
+                  final champion = result == 'CHAMPION';
+                  return Positioned.fill(
+                    child: ColoredBox(
+                      color: const Color(0xF209090D),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(28),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(champion ? Icons.emoji_events_rounded : Icons.shield_outlined,
+                                color: _gold, size: 58),
+                              const SizedBox(height: 18),
+                              Text(champion ? 'TOURNAMENT CHAMPION' : 'TOURNAMENT ELIMINATED',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: _gold, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                              const SizedBox(height: 12),
+                              Text(champion
+                                  ? '${characterRoster.firstWhere((fighter) => fighter.id == player1CharacterId).name} has conquered the ${tournamentSize}-fighter bracket.'
+                                  : 'The knockout run has ended. Return to the menu and enter a new tournament.',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: Colors.white70, height: 1.6)),
+                              const SizedBox(height: 24),
+                              FilledButton(
+                                style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink),
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('RETURN TO MAIN MENU'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ValueListenableBuilder<StoryChapter?>(
+              valueListenable: game.storyChapterIntro,
+              builder: (context, chapter, _) {
+                if (chapter == null) return const SizedBox.shrink();
+                return Positioned.fill(
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 650),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, opacity, child) =>
+                        Opacity(opacity: opacity, child: child),
+                    child: ColoredBox(
+                      color: const Color(0xF209090D),
+                      child: Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(26),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 560),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.auto_awesome_rounded, color: _gold, size: 42),
+                                const SizedBox(height: 14),
+                                Text('CHAPTER ${chapter.number.toString().padLeft(2, '0')}',
+                                  style: const TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 3)),
+                                const SizedBox(height: 10),
+                                Text(chapter.title,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                                const SizedBox(height: 7),
+                                Text(chapter.setting.toUpperCase(),
+                                  style: const TextStyle(color: _gold, fontSize: 10, letterSpacing: 2)),
+                                const SizedBox(height: 20),
+                                Text(chapter.narration,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.6)),
+                                const SizedBox(height: 18),
+                                Text('“${chapter.rivalDialogue}”',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: Color(0xFFE7B15B), fontSize: 14, height: 1.5, fontStyle: FontStyle.italic)),
+                                const SizedBox(height: 26),
+                                FilledButton.icon(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: _gold,
+                                    foregroundColor: _ink,
+                                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                                  ),
+                                  onPressed: game.continueStoryChapterIntro,
+                                  icon: const Icon(Icons.play_arrow_rounded),
+                                  label: const Text('ENTER THE ARENA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: game.storyFailed,
+              builder: (context, failed, _) {
+                if (!failed) return const SizedBox.shrink();
+                return Positioned.fill(
+                  child: ColoredBox(
+                    color: const Color(0xF209090D),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.shield_outlined, color: _gold, size: 54),
+                            const SizedBox(height: 18),
+                            const Text('THE JOURNEY ENDS',
+                              style: TextStyle(color: _gold, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                            const SizedBox(height: 12),
+                            const Text('Your champion has fallen. The campaign is saved as an ended run. Return to the main menu to begin a fresh challenge.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.white70, height: 1.6)),
+                            const SizedBox(height: 24),
+                            FilledButton(
+                              style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink),
+                              onPressed: () => Navigator.of(context).pop(),
+                              child: const Text('RETURN TO MAIN MENU'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            ValueListenableBuilder<String?>(
+              valueListenable: game.storyEnding,
+              builder: (context, ending, _) {
+                if (ending == null) return const SizedBox.shrink();
+                return Positioned.fill(
+                  child: ColoredBox(
+                    color: const Color(0xF009090D),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.workspace_premium_rounded, color: _gold, size: 58),
+                              const SizedBox(height: 18),
+                              const Text('THE SHATTERED CROWN',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: _gold, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2)),
+                              const SizedBox(height: 8),
+                              const Text('CAMPAIGN COMPLETE',
+                                style: TextStyle(color: Colors.white70, fontSize: 11, letterSpacing: 2)),
+                              const SizedBox(height: 22),
+                              Text(ending,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.6)),
+                              const SizedBox(height: 28),
+                              FilledButton(
+                                style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink),
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('RETURN TO MAIN MENU'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
             CombatHud(game: game),
             Positioned(left: 0, right: 0, bottom: 0, child: TouchControls(game: game)),

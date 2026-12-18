@@ -9,9 +9,10 @@ class ModeProgression {
   final GameMode mode;
   final List<String> opponentIds;
   final Duration timeLimit;
+  final int startingOpponentIndex;
 
   ModeSessionStatus status = ModeSessionStatus.ready;
-  int opponentIndex = 0;
+  int opponentIndex;
   int roundsWon = 0;
   int roundsLost = 0;
   int survivalStreak = 0;
@@ -22,10 +23,15 @@ class ModeProgression {
     required this.mode,
     required List<String> opponentIds,
     this.timeLimit = const Duration(seconds: 99),
+    this.startingOpponentIndex = 0,
   })  : opponentIds = List.unmodifiable(opponentIds),
+        opponentIndex = startingOpponentIndex,
         remainingTime = timeLimit {
     if (opponentIds.isEmpty) {
       throw ArgumentError.value(opponentIds, 'opponentIds', 'Must not be empty');
+    }
+    if (startingOpponentIndex < 0 || startingOpponentIndex >= opponentIds.length) {
+      throw ArgumentError.value(startingOpponentIndex, 'startingOpponentIndex', 'Must identify an available opponent');
     }
     if (timeLimit <= Duration.zero) {
       throw ArgumentError.value(timeLimit, 'timeLimit', 'Must be positive');
@@ -89,6 +95,7 @@ class ModeProgression {
     switch (mode) {
       case GameMode.story:
       case GameMode.arcade:
+      case GameMode.tournament:
       case GameMode.timeAttack:
         opponentIndex++;
         if (opponentIndex >= opponentIds.length) {
