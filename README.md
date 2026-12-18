@@ -63,6 +63,10 @@ flutter run
 Story mode introduces **The Shattered Crown**, an original eight-chapter campaign. Choose any playable champion, read the chapter briefing and fight through a curated sequence of rivals. Wins advance the campaign; a loss ends the run. The story is a fictional tournament narrative inspired by distinct African histories and storytelling traditions, not a retelling of sacred narratives or a claim about historical events. Chapter briefings, settings, opponent identities and victory lines are authored in `lib/models/story_campaign.dart`.
 
 
+## Boss Challenge
+
+Boss Challenge is a five-guardian solo gauntlet featuring Anubis, Ṣàngó, Amanirenas, Mansa Musa and Nana Buluku. Each guardian has a rising health and damage profile, a named encounter banner and an increasingly difficult CPU opponent. Wins advance to the next guardian; a loss ends the run. Progress is saved locally and can be resumed from the mode menu. The encounter roster and stat scaling are defined in `lib/models/boss_challenge.dart`; these are gameplay profiles built on existing fighter models, not claims of canonical lore or new bespoke boss animations.
+
 ## Tournament mode
 
 Tournament mode supports eight- and sixteen-fighter single-elimination brackets using the full selectable roster. Choose a champion, arena, difficulty and bracket size; the champion is seeded first and faces a deterministic opponent path through the quarter-final / round-of-16, semi-final and grand final stages. A loss eliminates the run. Active tournaments are saved locally and can be resumed from the mode menu; completed and eliminated runs are retained as terminal outcomes and are not offered as resumable sessions. The tournament bracket is a solo-versus-CPU progression path; other bracket matches are represented by the deterministic seeded path rather than simulated live CPU-versus-CPU bouts.
