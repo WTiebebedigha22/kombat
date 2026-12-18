@@ -23,6 +23,7 @@ on:
       - feature/expanded-african-mythology-roster
       - feature/expanded-roster-story-mode
       - feature/combat-evolution
+      - feature/tournament-mode
   pull_request:
     branches:
       - master
