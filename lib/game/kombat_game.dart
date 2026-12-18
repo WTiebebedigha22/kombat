@@ -12,6 +12,7 @@ import '../models/game_mode.dart';
 import '../models/arena_data.dart';
 import '../models/character_data.dart';
 import '../models/story_campaign.dart';
+import '../models/boss_challenge.dart';
 import '../systems/combat_ai.dart';
 import '../systems/input_handler.dart';
 import '../systems/combo_tracker.dart';
@@ -34,6 +35,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   final int storyStartIndex;
   final int tournamentSize;
   final int tournamentStartIndex;
+  final int bossStartIndex;
   late GenericFighter player1;
   late GenericFighter player2;
   late ArenaComponent arena;
@@ -51,6 +53,9 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   final ValueNotifier<bool> storyFailed = ValueNotifier(false);
   final StoryProgressStore storyProgressStore = StoryProgressStore();
   final TournamentProgressStore tournamentProgressStore = TournamentProgressStore();
+  final BossChallengeProgressStore bossProgressStore = BossChallengeProgressStore();
+  final ValueNotifier<String> bossRoundLabel = ValueNotifier('BOSS CHALLENGE');
+  final ValueNotifier<String?> bossResult = ValueNotifier(null);
   final ValueNotifier<String> tournamentRoundLabel = ValueNotifier('TOURNAMENT');
   final ValueNotifier<String?> tournamentResult = ValueNotifier(null);
   bool _finisherCameraActive = false;
@@ -78,6 +83,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     this.storyStartIndex = 0,
     this.tournamentSize = 8,
     this.tournamentStartIndex = 0,
+    this.bossStartIndex = 0,
   }) : rules = GameRules.forMode(mode, difficulty: difficulty);
 
   @override
@@ -93,10 +99,13 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     final isLadderMode = rules.mode == GameMode.story ||
         rules.mode == GameMode.arcade ||
         rules.mode == GameMode.tournament ||
+        rules.mode == GameMode.bossChallenge ||
         rules.mode == GameMode.survival ||
         rules.mode == GameMode.timeAttack;
     final opponents = rules.mode == GameMode.story
         ? StoryCampaign.opponentIdsFor(player1CharacterId)
+        : rules.mode == GameMode.bossChallenge
+        ? BossChallenge.opponentIds
         : rules.mode == GameMode.tournament
         ? TournamentBracket.opponentsFor(
             rosterIds: characterRoster.map((character) => character.id).toList(),
@@ -115,8 +124,18 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       timeLimit: rules.timeLimit ?? const Duration(seconds: 99),
       startingOpponentIndex: rules.mode == GameMode.story
           ? storyStartIndex
-          : rules.mode == GameMode.tournament ? tournamentStartIndex : 0,
+          : rules.mode == GameMode.tournament ? tournamentStartIndex
+          : rules.mode == GameMode.bossChallenge ? bossStartIndex : 0,
     );
+    if (rules.mode == GameMode.bossChallenge) {
+      final encounter = BossChallenge.encounterAt(bossStartIndex);
+      bossRoundLabel.value = encounter.title;
+      await bossProgressStore.save(BossChallengeProgress(
+        championId: player1CharacterId, arenaId: arenaId,
+        difficulty: rules.difficulty.name, nextBossIndex: bossStartIndex,
+        victories: bossStartIndex,
+      ));
+    }
     if (rules.mode == GameMode.tournament) {
       tournamentRoundLabel.value = TournamentBracket.roundName(tournamentSize, tournamentStartIndex);
       await tournamentProgressStore.save(TournamentProgress(
@@ -148,7 +167,10 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     );
     player1 = GenericFighter(side: FighterSide.left, character: fighter1Data);
     await add(player1);
-    player2 = GenericFighter(side: FighterSide.right, character: fighter2Data);
+    final initialOpponent = rules.mode == GameMode.bossChallenge
+        ? BossChallenge.empoweredFighter(fighter2Data, bossStartIndex)
+        : fighter2Data;
+    player2 = GenericFighter(side: FighterSide.right, character: initialOpponent);
     await add(player2);
     player2.infiniteHealth = rules.mode == GameMode.practice && dummyInfiniteHealth;
     player2.incomingDamageMultiplier = practiceDamageScale;
@@ -219,6 +241,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     storyFailed.dispose();
     tournamentRoundLabel.dispose();
     tournamentResult.dispose();
+    bossRoundLabel.dispose();
+    bossResult.dispose();
     super.onRemove();
   }
 
@@ -292,6 +316,19 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
           playerWon: matchManager.player1Wins > matchManager.player2Wins,
         );
       }
+      if (rules.mode == GameMode.bossChallenge) {
+        final completed = modeProgression.status == ModeSessionStatus.completed;
+        final failed = modeProgression.status == ModeSessionStatus.failed;
+        if (completed) bossResult.value = 'CHAMPION';
+        if (failed) bossResult.value = 'DEFEATED';
+        await bossProgressStore.save(BossChallengeProgress(
+          championId: player1CharacterId, arenaId: arenaId,
+          difficulty: rules.difficulty.name,
+          nextBossIndex: modeProgression.opponentIndex.clamp(0, BossChallenge.encounters.length - 1),
+          victories: modeProgression.roundsWon,
+          failed: failed, completed: completed,
+        ));
+      }
       if (rules.mode == GameMode.tournament) {
         final completed = modeProgression.status == ModeSessionStatus.completed;
         final failed = modeProgression.status == ModeSessionStatus.failed;
@@ -337,9 +374,12 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       final previousOpponent = player2;
       previousOpponent.removeFromParent();
 
+      final nextOpponent = rules.mode == GameMode.bossChallenge
+          ? BossChallenge.empoweredFighter(nextData, modeProgression.opponentIndex)
+          : nextData;
       player2 = GenericFighter(
         side: FighterSide.right,
-        character: nextData,
+        character: nextOpponent,
       );
       await add(player2);
       matchManager.fighter2 = player2;
@@ -349,6 +389,9 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         opponent: player1,
         difficulty: modeProgression.currentDifficulty,
       );
+      if (rules.mode == GameMode.bossChallenge) {
+        bossRoundLabel.value = BossChallenge.encounterAt(modeProgression.opponentIndex).title;
+      }
       if (rules.mode == GameMode.tournament) {
         tournamentRoundLabel.value = TournamentBracket.roundName(tournamentSize, modeProgression.opponentIndex);
       }
