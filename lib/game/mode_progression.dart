@@ -96,6 +96,7 @@ class ModeProgression {
       case GameMode.story:
       case GameMode.arcade:
       case GameMode.tournament:
+      case GameMode.bossChallenge:
       case GameMode.timeAttack:
         opponentIndex++;
         if (opponentIndex >= opponentIds.length) {
@@ -103,6 +104,7 @@ class ModeProgression {
         }
       case GameMode.survival:
         opponentIndex = (opponentIndex + 1) % opponentIds.length;
+      case GameMode.bossChallenge:
       case GameMode.versusCpu:
       case GameMode.localVersus:
       case GameMode.practice:
