@@ -325,7 +325,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
           championId: player1CharacterId, arenaId: arenaId,
           difficulty: rules.difficulty.name,
           nextBossIndex: modeProgression.opponentIndex.clamp(0, BossChallenge.encounters.length - 1),
-          victories: modeProgression.roundsWon,
+          victories: bossStartIndex + modeProgression.roundsWon,
           failed: failed, completed: completed,
         ));
       }
