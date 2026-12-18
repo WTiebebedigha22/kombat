@@ -20,7 +20,7 @@ void main() {
       );
       expect(opponents, hasLength(7));
       expect(opponents.toSet(), hasLength(7));
-      expect(opponents.first, 'mansa-musa');
+      expect(opponents.first, 'oshun');
     });
 
     test('creates a fifteen-match path covering every other roster fighter', () {
