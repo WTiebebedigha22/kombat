@@ -1,4 +1,4 @@
-enum GameMode { story, arcade, tournament, versusCpu, localVersus, practice, survival, timeAttack }
+enum GameMode { story, arcade, tournament, bossChallenge, versusCpu, localVersus, practice, survival, timeAttack }
 enum AiDifficulty { novice, adept, champion }
 
 class GameRules {
@@ -13,6 +13,7 @@ class GameRules {
       case GameMode.story: return GameRules(mode: mode, difficulty: difficulty, cpuControlledPlayerTwo: true);
       case GameMode.arcade: return GameRules(mode: mode, difficulty: difficulty, cpuControlledPlayerTwo: true);
       case GameMode.tournament: return GameRules(mode: mode, difficulty: difficulty, cpuControlledPlayerTwo: true);
+      case GameMode.bossChallenge: return GameRules(mode: mode, difficulty: difficulty, cpuControlledPlayerTwo: true);
       case GameMode.versusCpu: return GameRules(mode: mode, difficulty: difficulty, cpuControlledPlayerTwo: true);
       case GameMode.localVersus: return GameRules(mode: mode);
       case GameMode.practice: return GameRules(mode: mode, roundsToWin: 1);

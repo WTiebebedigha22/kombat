@@ -6,6 +6,7 @@ import '../models/arena_data.dart';
 import '../models/character_data.dart';
 import '../models/game_mode.dart';
 import '../models/story_campaign.dart';
+import '../models/boss_challenge.dart';
 import '../game/story_progress_store.dart';
 import '../game/tournament_progress_store.dart';
 import '../widgets/combat_hud.dart';
@@ -31,18 +32,21 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
   String player2CharacterId = 'anubis';
   late Future<StoryProgress?> _storyProgressFuture;
   late Future<TournamentProgress?> _tournamentProgressFuture;
+  late Future<BossChallengeProgress?> _bossProgressFuture;
 
   @override
   void initState() {
     super.initState();
     _storyProgressFuture = StoryProgressStore().load();
     _tournamentProgressFuture = TournamentProgressStore().load();
+    _bossProgressFuture = BossChallengeProgressStore().load();
   }
 
   static const modes = <(GameMode, String, String, IconData)>[
     (GameMode.story, 'STORY MODE', 'Uncover the Shattered Crown across an eight-chapter campaign.', Icons.auto_stories_rounded),
     (GameMode.arcade, 'ARCADE', 'Climb the champion ladder.', Icons.emoji_events_rounded),
     (GameMode.tournament, 'TOURNAMENT', 'Enter an 8- or 16-fighter knockout bracket.', Icons.military_tech_rounded),
+    (GameMode.bossChallenge, 'BOSS CHALLENGE', 'Face five empowered guardians. Each victory brings a harder boss.', Icons.whatshot_rounded),
     (GameMode.versusCpu, 'VERSUS CPU', 'Challenge an adaptive rival.', Icons.smart_toy_rounded),
     (GameMode.localVersus, 'LOCAL VERSUS', 'Two players. One device.', Icons.people_alt_rounded),
     (GameMode.practice, 'PRACTICE', 'Learn combos and defence.', Icons.sports_martial_arts_rounded),
@@ -78,6 +82,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                     const SizedBox(height: 12),
                     _continueCampaignCard(),
                     _continueTournamentCard(),
+                    _continueBossChallengeCard(),
                     const SizedBox(height: 18),
                     _sectionTitle('MATCH SETUP', 'Choose your fighters and battleground'),
                     const SizedBox(height: 12),
@@ -154,6 +159,8 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                                     ? _showStoryBrief
                                     : mode.$1 == GameMode.tournament
                                     ? _showTournamentSetup
+                                    : mode.$1 == GameMode.bossChallenge
+                                    ? _startBossChallenge
                                     : () => Navigator.of(context).push(MaterialPageRoute(
                                   builder: (_) => FightScreen(
                                     mode: mode.$1,
@@ -319,6 +326,89 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
       );
     },
   );
+
+  Widget _continueBossChallengeCard() => FutureBuilder<BossChallengeProgress?>(
+    future: _bossProgressFuture,
+    builder: (context, snapshot) {
+      final progress = snapshot.data;
+      if (snapshot.connectionState != ConnectionState.done ||
+          progress == null || progress.failed || progress.completed) {
+        return const SizedBox.shrink();
+      }
+      final fighter = characterRoster.firstWhere(
+        (item) => item.id == progress.championId,
+        orElse: () => characterRoster.first,
+      );
+      final boss = BossChallenge.encounterAt(progress.nextBossIndex);
+      return Card(
+        color: _panel,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: _gold.withValues(alpha: .5)),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            const Icon(Icons.whatshot_rounded, color: _gold, size: 25),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('RESUME BOSS CHALLENGE', style: TextStyle(
+                color: _gold, fontWeight: FontWeight.w900, letterSpacing: 1,
+              )),
+              const SizedBox(height: 3),
+              Text('${fighter.name} • ${boss.title}',
+                style: const TextStyle(color: Colors.white70, fontSize: 11)),
+            ])),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink),
+              onPressed: _continueBossChallenge,
+              child: const Text('CONTINUE'),
+            ),
+          ]),
+        ),
+      );
+    },
+  );
+
+  Future<void> _startBossChallenge() async {
+    await BossChallengeProgressStore().clear();
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => FightScreen(
+        mode: GameMode.bossChallenge,
+        difficulty: difficulty,
+        title: 'BOSS CHALLENGE • FIVE GUARDIANS',
+        arenaId: arenaId,
+        player1CharacterId: player1CharacterId,
+        player2CharacterId: BossChallenge.opponentIds.first,
+      ),
+    ));
+    if (mounted) setState(() {
+      _bossProgressFuture = BossChallengeProgressStore().load();
+    });
+  }
+
+  Future<void> _continueBossChallenge() async {
+    final progress = await BossChallengeProgressStore().load();
+    if (!mounted || progress == null || progress.failed || progress.completed) return;
+    final savedDifficulty = AiDifficulty.values.firstWhere(
+      (value) => value.name == progress.difficulty,
+      orElse: () => AiDifficulty.adept,
+    );
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => FightScreen(
+        mode: GameMode.bossChallenge,
+        difficulty: savedDifficulty,
+        title: 'BOSS CHALLENGE • FIVE GUARDIANS',
+        arenaId: progress.arenaId,
+        player1CharacterId: progress.championId,
+        player2CharacterId: BossChallenge.opponentIds[progress.nextBossIndex],
+        bossStartIndex: progress.nextBossIndex,
+      ),
+    ));
+    if (mounted) setState(() {
+      _bossProgressFuture = BossChallengeProgressStore().load();
+    });
+  }
 
   Future<void> _showTournamentSetup() async {
     final size = await showDialog<int>(
@@ -622,6 +712,7 @@ class FightScreen extends StatelessWidget {
   final int storyStartIndex;
   final int tournamentSize;
   final int tournamentStartIndex;
+  final int bossStartIndex;
 
   const FightScreen({
     super.key,
@@ -634,6 +725,7 @@ class FightScreen extends StatelessWidget {
     this.storyStartIndex = 0,
     this.tournamentSize = 8,
     this.tournamentStartIndex = 0,
+    this.bossStartIndex = 0,
   });
 
   @override
@@ -655,6 +747,7 @@ class FightScreen extends StatelessWidget {
           storyStartIndex: storyStartIndex,
           tournamentSize: tournamentSize,
           tournamentStartIndex: tournamentStartIndex,
+          bossStartIndex: bossStartIndex,
         );
         return Stack(
           fit: StackFit.expand,
@@ -740,6 +833,64 @@ class FightScreen extends StatelessWidget {
                               ),
                             ],
                           ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            if (mode == GameMode.bossChallenge)
+              Positioned(
+                top: 94, left: 12,
+                child: ValueListenableBuilder<String>(
+                  valueListenable: game.bossRoundLabel,
+                  builder: (context, label, _) => DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0xE6111018),
+                      border: Border.all(color: _gold, width: 1.4),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                      child: Text(label, style: const TextStyle(
+                        color: _gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.1,
+                      )),
+                    ),
+                  ),
+                ),
+              ),
+            if (mode == GameMode.bossChallenge)
+              ValueListenableBuilder<String?>(
+                valueListenable: game.bossResult,
+                builder: (context, result, _) {
+                  if (result == null) return const SizedBox.shrink();
+                  final champion = result == 'CHAMPION';
+                  return Positioned.fill(
+                    child: ColoredBox(
+                      color: const Color(0xF209090D),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(28),
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(champion ? Icons.workspace_premium_rounded : Icons.shield_outlined,
+                              color: _gold, size: 60),
+                            const SizedBox(height: 18),
+                            Text(champion ? 'GUARDIANS CONQUERED' : 'CHALLENGE ENDED',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: _gold, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+                            const SizedBox(height: 12),
+                            Text(champion
+                                ? '${characterRoster.firstWhere((fighter) => fighter.id == player1CharacterId).name} has defeated all five guardians.'
+                                : 'The guardian has prevailed. Return to the arena menu to begin a fresh challenge.',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Colors.white70, height: 1.6)),
+                            const SizedBox(height: 24),
+                            FilledButton(
+                              style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _ink),
+                              onPressed: () => Navigator.of(context).pop(),
+                              child: const Text('RETURN TO MAIN MENU'),
+                            ),
+                          ]),
                         ),
                       ),
                     ),
