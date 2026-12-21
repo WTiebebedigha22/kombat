@@ -8,7 +8,7 @@ KomBat takes inspiration from the competitive fighting-game genre: readable roun
 
 - Flutter + Flame 3D.
 - 1v1 fighter components with frame-timed startup / active / recovery windows, hitboxes, punch, kick, blocking, jump and knockback.
-- CPU opponent with novice, adept and champion reaction profiles.
+- CPU opponent with novice, adept and champion reaction profiles plus match-local pattern recognition that adjusts defensive responses to repeated attacks.
 - Match lifecycle with round scoring and timed round transitions.
 - Mode-selection screen: Story, Arcade, Versus CPU, Local Versus, Practice, Survival and Time Attack.
 - Sixteen selectable fighters spanning Ancient Egyptian, Yoruba, Maasai, Zulu, Akan/Asante, Fon/Dahomey and West/Central African water-spirit traditions.
@@ -18,6 +18,10 @@ KomBat takes inspiration from the competitive fighting-game genre: readable roun
 ## Combat timing
 
 Punches, kicks, specials and launchers use explicit startup, active and recovery windows on the game update clock. Attack hitboxes are only created during active frames and track the fighter's position. A live combo tracker counts unblocked consecutive hits inside a 1.15-second link window, totals combo damage, retains the best chain and displays the active window in the HUD. A confirmed clean hit opens a short hit-confirm cancel window for a follow-up punch, kick or special; blocked chip damage does not grant a cancel. Holding an attack key does not automatically repeat the move; release and press again.
+
+## Adaptive CPU behaviour
+
+CPU fighters observe attack-state transitions across a match and track repeated punches, kicks and specials. Repeated quick attacks encourage a stronger guard response; repeated heavy attacks or specials increase the chance of a timed parry. The model counts attack transitions rather than render frames, resets between matches and remains bounded by the selected difficulty's reaction profile. This is a lightweight tactical adaptation layer, not persistent player profiling or machine-learning training.
 
 ## Controls
 
@@ -39,6 +43,10 @@ The reproducible importer is `python3 tool/download_assets.py`. Run `python3 too
 ## Blender rigging pipeline
 
 A Blender-based automatic rigging draft tool is available at `tool/blender/rig_static_characters.py`. It builds a starter humanoid skeleton, proximity-based skin weights and eight draft animation clips for the six static prototype models. Run it with Blender 4.2+ using the instructions in `tool/blender/README.md`. Outputs are intentionally ignored by Git under `assets/models/rigged-drafts/` until reviewed. These are blocking-pass rigs, not production-ready character art: inspect deformations, costume/accessory weighting and model-specific anatomy in Blender before promoting any export into the game.
+
+## Android test builds
+
+The **Build Android test APK** GitHub Actions workflow runs on demand and for qualifying pull requests. It resolves Flutter dependencies, runs static analysis and the test suite, builds a release APK, verifies the output and uploads the installable APK with a SHA-256 checksum as a 30-day workflow artifact. A successful workflow is required before describing an APK as verified.
 
 ## Development
 

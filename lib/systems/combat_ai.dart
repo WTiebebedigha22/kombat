@@ -3,6 +3,7 @@ import 'dart:math';
 import '../components/fighters/fighter_components.dart';
 import '../components/fighters/fighter_state.dart';
 import '../models/game_mode.dart';
+import 'opponent_pattern_model.dart';
 
 /// Utility-based, frame-rate-independent opponent controller.
 class CombatAi {
@@ -13,6 +14,8 @@ class CombatAi {
   double _decisionTimer = 0;
   double _actionCooldown = 0;
   bool enabled = true;
+  final OpponentPatternModel patterns = OpponentPatternModel();
+  String? _lastObservedAttackState;
 
   CombatAi({
     required this.self,
@@ -44,6 +47,11 @@ class CombatAi {
     final dx = opponent.position.x - self.position.x;
     self.facingRight = dx >= 0;
     final distance = dx.abs();
+    final opponentAttackState = opponent.state.name;
+    if (opponentAttackState != _lastObservedAttackState) {
+      patterns.record(opponentAttackState);
+      _lastObservedAttackState = opponentAttackState;
+    }
 
     if (self.state == FighterState.hit ||
         self.state == FighterState.knockedDown ||
@@ -78,8 +86,20 @@ class CombatAi {
 
     if (threat && distance < 2.1 &&
         (difficulty == AiDifficulty.champion || _random.nextDouble() < 0.7)) {
-      if (_random.nextDouble() < (difficulty == AiDifficulty.champion ? 0.62 : 0.28)) {
-        self.performParry();
+      final learnedResponse = patterns.recommendedResponse;
+      final learnedChance = (patterns.repetitionPressure * 0.65).clamp(0.0, 0.65);
+      final parryChance = learnedResponse == 'parry'
+          ? max(0.62, difficulty == AiDifficulty.champion ? 0.62 : 0.28)
+          : learnedResponse == 'block'
+              ? 0.08
+              : (difficulty == AiDifficulty.champion ? 0.62 : 0.28);
+      final shouldCounter = learnedResponse == 'block'
+          ? false
+          : _random.nextDouble() <
+              (learnedResponse == null ? parryChance : learnedChance + 0.2);
+      if (shouldCounter && self.performParry()) {
+        _actionCooldown = 0.24;
+        return;
       } else {
         self.block();
       }
@@ -130,6 +150,8 @@ class CombatAi {
   void reset() {
     _decisionTimer = 0;
     _actionCooldown = 0;
+    _lastObservedAttackState = null;
+    patterns.reset();
     self.unblock();
   }
 }

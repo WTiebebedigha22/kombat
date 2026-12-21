@@ -5,6 +5,7 @@ on:
   pull_request:
     branches:
       - master
+      - feature/boss-stage-transitions
     paths:
       - "lib/**"
       - "assets/**"

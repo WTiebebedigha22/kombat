@@ -25,6 +25,8 @@ on:
       - feature/combat-evolution
       - feature/tournament-mode
       - feature/boss-challenge
+      - feature/boss-stage-transitions
+      - feature/combat-ai-cinematics-apk
   pull_request:
     branches:
       - master
@@ -32,6 +34,7 @@ on:
       - feature/asset-import-3d-arenas
       - feature/fighter-animation-combat-final
       - feature/expanded-roster-story-mode
+      - feature/boss-stage-transitions
 
 permissions:
   contents: write

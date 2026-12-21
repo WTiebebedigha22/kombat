@@ -958,6 +958,50 @@ class FightScreen extends StatelessWidget {
                 );
               },
             ),
+            ValueListenableBuilder<StoryChapter?>(
+              valueListenable: game.storyChapterVictory,
+              builder: (context, chapter, _) {
+                if (chapter == null) return const SizedBox.shrink();
+                return Positioned.fill(
+                  child: ColoredBox(
+                    color: const Color(0xF209090D),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.emoji_events_rounded, color: _gold, size: 54),
+                              const SizedBox(height: 16),
+                              Text('CHAPTER ${chapter.number.toString().padLeft(2, '0')} COMPLETE',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: _gold, fontSize: 19, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                              const SizedBox(height: 16),
+                              Text(chapter.victoryLine,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: Colors.white70, fontSize: 15, height: 1.6)),
+                              const SizedBox(height: 26),
+                              FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: _gold,
+                                  foregroundColor: _ink,
+                                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                                ),
+                                onPressed: () => game.storyChapterVictory.value = null,
+                                icon: const Icon(Icons.arrow_forward_rounded),
+                                label: const Text('CONTINUE', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
             ValueListenableBuilder<bool>(
               valueListenable: game.storyFailed,
               builder: (context, failed, _) {
