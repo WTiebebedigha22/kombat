@@ -3,10 +3,14 @@ name: Rig original mythology roster
 on:
   workflow_dispatch:
   pull_request:
+    branches:
+      - master
+      - feature/boss-stage-transitions
     paths:
       - tool/blender/rig_static_characters.py
       - tool/blender/rig_profiles.json
       - .github/workflows/rig-original-roster.yml
+      - assets/models/original/**
 
 permissions:
   contents: read
