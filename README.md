@@ -65,7 +65,7 @@ Story mode introduces **The Shattered Crown**, an original eight-chapter campaig
 
 ## Boss Challenge
 
-Boss Challenge is a five-guardian solo gauntlet featuring Anubis, Ṣàngó, Amanirenas, Mansa Musa and Nana Buluku. Each guardian has a rising health and damage profile, a named encounter banner and an increasingly difficult CPU opponent. Wins advance to the next guardian; a loss ends the run. Progress is saved locally and can be resumed from the mode menu. The encounter roster and stat scaling are defined in `lib/models/boss_challenge.dart`; these are gameplay profiles built on existing fighter models, not claims of canonical lore or new bespoke boss animations.
+Boss Challenge is a five-guardian solo gauntlet featuring Anubis, Ṣàngó, Amanirenas, Mansa Musa and Nana Buluku. Each guardian has a rising health and damage profile, a named encounter banner, a themed arena transition and an increasingly difficult CPU opponent. The gauntlet moves through the Kingdom of Kush, Storm Throne, Great Rift, Ancestral Baobab and Ile-Ife Courtyard. Wins advance to the next guardian; a loss ends the run. Progress is saved locally and can be resumed from the mode menu. Every encounter arena ID is validated against the registered arena catalogue. The encounter roster and stat scaling are defined in `lib/models/boss_challenge.dart`; these are gameplay profiles built on existing fighter models, not claims of canonical lore or new bespoke boss animations.
 
 ## Tournament mode
 
