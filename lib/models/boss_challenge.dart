@@ -24,10 +24,10 @@ class BossEncounter {
 
 class BossChallenge {
   static const encounters = <BossEncounter>[
-    BossEncounter(fighterId: 'anubis', title: 'GATEKEEPER OF THE DUAT', arenaId: 'pyramid-sanctum', introduction: 'The first seal is guarded by the keeper of the scales.', healthMultiplier: 1.25, damageMultiplier: 1.08),
+    BossEncounter(fighterId: 'anubis', title: 'GATEKEEPER OF THE DUAT', arenaId: 'kingdom-of-kush', introduction: 'The first seal is guarded by the keeper of the scales.', healthMultiplier: 1.25, damageMultiplier: 1.08),
     BossEncounter(fighterId: 'sango', title: 'LORD OF THE THUNDER CROWN', arenaId: 'storm-throne', introduction: 'Thunder answers every careless step. Hold your ground.', healthMultiplier: 1.4, damageMultiplier: 1.15),
-    BossEncounter(fighterId: 'amanirenas', title: 'THE UNBROKEN KANDAKE', arenaId: 'royal-citadel', introduction: 'A sovereign tactician stands between you and the final trials.', healthMultiplier: 1.55, damageMultiplier: 1.22),
-    BossEncounter(fighterId: 'mansa-musa', title: 'THE GOLDEN SOVEREIGN', arenaId: 'ancestral-baobab', introduction: 'The wealth of an empire becomes the weight of your challenge.', healthMultiplier: 1.7, damageMultiplier: 1.3),
+    BossEncounter(fighterId: 'amanirenas', title: 'THE UNBROKEN KANDAKE', arenaId: 'great-rift', introduction: 'A sovereign tactician stands between you and the final trials.', healthMultiplier: 1.55, damageMultiplier: 1.22),
+    BossEncounter(fighterId: 'mansa-musa', title: 'THE GOLDEN SOVEREIGN', arenaId: 'baobab-ancestral-ground', introduction: 'The wealth of an empire becomes the weight of your challenge.', healthMultiplier: 1.7, damageMultiplier: 1.3),
     BossEncounter(fighterId: 'nana-buluku', title: 'THE FIRST DAWN', arenaId: 'ile-ife-courtyard', introduction: 'The final guardian tests every lesson learned in the gauntlet.', healthMultiplier: 1.9, damageMultiplier: 1.38),
   ];
 

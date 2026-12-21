@@ -88,8 +88,11 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
 
   @override
   Future<void> onLoad() async {
+    final initialArenaId = rules.mode == GameMode.bossChallenge
+        ? BossChallenge.encounterAt(bossStartIndex).arenaId
+        : arenaId;
     final selectedArena = arenas.firstWhere(
-      (item) => item.id == arenaId,
+      (item) => item.id == initialArenaId,
       orElse: () => arenas.first,
     );
     arena = ArenaComponent(arena: selectedArena);
@@ -131,7 +134,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       final encounter = BossChallenge.encounterAt(bossStartIndex);
       bossRoundLabel.value = encounter.title;
       await bossProgressStore.save(BossChallengeProgress(
-        championId: player1CharacterId, arenaId: arenaId,
+        championId: player1CharacterId, arenaId: arena.arena.id,
         difficulty: rules.difficulty.name, nextBossIndex: bossStartIndex,
         victories: bossStartIndex,
       ));
@@ -322,7 +325,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         if (completed) bossResult.value = 'CHAMPION';
         if (failed) bossResult.value = 'DEFEATED';
         await bossProgressStore.save(BossChallengeProgress(
-          championId: player1CharacterId, arenaId: arenaId,
+          championId: player1CharacterId, arenaId: arena.arena.id,
           difficulty: rules.difficulty.name,
           nextBossIndex: modeProgression.opponentIndex.clamp(0, BossChallenge.encounters.length - 1),
           victories: bossStartIndex + modeProgression.roundsWon,
@@ -368,6 +371,18 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       }
 
       finisher.resetForRound();
+      if (rules.mode == GameMode.bossChallenge) {
+        final nextEncounter = BossChallenge.encounterAt(modeProgression.opponentIndex);
+        final nextArena = arenas.firstWhere(
+          (item) => item.id == nextEncounter.arenaId,
+          orElse: () => arenas.first,
+        );
+        arena.removeFromParent();
+        arena = ArenaComponent(arena: nextArena);
+        await add(arena);
+        arenaHazards = ArenaHazardController(arena: nextArena);
+      }
+
       final nextData = characterRoster.firstWhere(
         (character) => character.id == modeProgression.currentOpponentId,
       );

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kombat/models/boss_challenge.dart';
+import 'package:kombat/models/arena_data.dart';
 import 'package:kombat/models/character_data.dart';
 import 'package:kombat/game/mode_progression.dart';
 import 'package:kombat/models/game_mode.dart';
@@ -14,6 +15,17 @@ void main() {
             greaterThan(BossChallenge.encounters[i - 1].healthMultiplier));
         expect(BossChallenge.encounters[i].damageMultiplier,
             greaterThan(BossChallenge.encounters[i - 1].damageMultiplier));
+      }
+    });
+
+    test('every guardian references a registered arena', () {
+      final arenaIds = arenas.map((arena) => arena.id).toSet();
+      for (final encounter in BossChallenge.encounters) {
+        expect(
+          arenaIds,
+          contains(encounter.arenaId),
+          reason: '${encounter.title} must use a registered arena',
+        );
       }
     });
 
