@@ -46,6 +46,8 @@ jobs:
           cache: true
       - name: Regenerate Android platform files
         run: flutter create --platforms=android --project-name kombat .
+      - name: Remove Flutter's generated placeholder widget test
+        run: rm -f test/widget_test.dart
       - name: Verify Android scaffold
         run: |
           test -f android/gradlew
