@@ -61,8 +61,8 @@ jobs:
               raise SystemExit("Android app Gradle file was not generated")
 
           source = gradle_file.read_text()
-          pattern = r"(?m)^(\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?)(?:flutter\\.compileSdkVersion|\\d+)\\b"
-          updated, count = re.subn(pattern, r"\\g<1>35", source, count=1)
+          pattern = r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)\b"
+          updated, count = re.subn(pattern, r"\g<1>35", source, count=1)
           if count != 1:
               raise SystemExit(f"Could not safely locate compileSdk declaration in {gradle_file}")
           gradle_file.write_text(updated)
@@ -75,7 +75,7 @@ jobs:
           test -f android/gradlew
           test -f android/gradle/wrapper/gradle-wrapper.properties
           test -f android/app/build.gradle.kts || test -f android/app/build.gradle
-          grep -Eq '^\\s*compileSdk(Version)?\\s*(=\\s*)?35\\b' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
+          grep -Eq '^\s*compileSdk(Version)?\s*(=\s*)?35\b' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
