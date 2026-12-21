@@ -50,6 +50,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   final ValueNotifier<String> gamepadStatus = ValueNotifier('SEARCHING FOR CONTROLLERS');
   final ValueNotifier<String?> storyEnding = ValueNotifier(null);
   final ValueNotifier<StoryChapter?> storyChapterIntro = ValueNotifier(null);
+  final ValueNotifier<StoryChapter?> storyChapterVictory = ValueNotifier(null);
   final ValueNotifier<bool> storyFailed = ValueNotifier(false);
   final StoryProgressStore storyProgressStore = StoryProgressStore();
   final TournamentProgressStore tournamentProgressStore = TournamentProgressStore();
@@ -241,6 +242,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     gamepadStatus.dispose();
     storyEnding.dispose();
     storyChapterIntro.dispose();
+    storyChapterVictory.dispose();
     storyFailed.dispose();
     tournamentRoundLabel.dispose();
     tournamentResult.dispose();
@@ -314,10 +316,16 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         matchManager.startMatch();
         return;
       }
+      final playerWon = matchManager.player1Wins > matchManager.player2Wins;
       if (modeProgression.status == ModeSessionStatus.active) {
-        modeProgression.completeRound(
-          playerWon: matchManager.player1Wins > matchManager.player2Wins,
-        );
+        modeProgression.completeRound(playerWon: playerWon);
+      }
+      if (rules.mode == GameMode.story && playerWon) {
+        final chapterIndex = storyStartIndex + modeProgression.roundsWon - 1;
+        final chapters = StoryCampaign.chaptersFor(player1CharacterId);
+        if (chapterIndex >= 0 && chapterIndex < chapters.length) {
+          storyChapterVictory.value = chapters[chapterIndex];
+        }
       }
       if (rules.mode == GameMode.bossChallenge) {
         final completed = modeProgression.status == ModeSessionStatus.completed;
