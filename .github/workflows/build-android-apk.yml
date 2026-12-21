@@ -46,7 +46,7 @@ jobs:
           cache: true
       - name: Regenerate Android platform files
         run: flutter create --platforms=android --project-name kombat .
-      - name: Set Android compile SDK to 35
+      - name: Set Android compile SDK to 36
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -66,7 +66,7 @@ jobs:
           if count != 1:
               raise SystemExit(f"Could not safely locate compileSdk declaration in {gradle_file}")
           gradle_file.write_text(updated)
-          print(f"Set {gradle_file} compileSdk to 35")
+          print(f"Set {gradle_file} compileSdk to 36")
           PY
       - name: Remove Flutter's generated placeholder widget test
         run: rm -f test/widget_test.dart
@@ -75,7 +75,7 @@ jobs:
           test -f android/gradlew
           test -f android/gradle/wrapper/gradle-wrapper.properties
           test -f android/app/build.gradle.kts || test -f android/app/build.gradle
-          grep -Eq '^\s*compileSdk(Version)?\s*(=\s*)?35\b' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
+          grep -Eq '^\s*compileSdk(Version)?\s*(=\s*)?36\b' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
