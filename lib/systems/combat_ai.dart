@@ -93,8 +93,10 @@ class CombatAi {
           : learnedResponse == 'block'
               ? 0.08
               : (difficulty == AiDifficulty.champion ? 0.62 : 0.28);
-      final shouldCounter = _random.nextDouble() <
-          (learnedResponse == null ? parryChance : learnedChance + 0.2);
+      final shouldCounter = learnedResponse == 'block'
+          ? false
+          : _random.nextDouble() <
+              (learnedResponse == null ? parryChance : learnedChance + 0.2);
       if (shouldCounter && self.performParry()) {
         _actionCooldown = 0.24;
         return;
