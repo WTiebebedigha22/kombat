@@ -46,6 +46,28 @@ jobs:
           cache: true
       - name: Regenerate Android platform files
         run: flutter create --platforms=android --project-name kombat .
+      - name: Set Android compile SDK to 35
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = [
+              Path("android/app/build.gradle.kts"),
+              Path("android/app/build.gradle"),
+          ]
+          gradle_file = next((path for path in candidates if path.is_file()), None)
+          if gradle_file is None:
+              raise SystemExit("Android app Gradle file was not generated")
+
+          source = gradle_file.read_text()
+          pattern = r"(?m)^(\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?)(?:flutter\\.compileSdkVersion|\\d+)\\b"
+          updated, count = re.subn(pattern, r"\\g<1>35", source, count=1)
+          if count != 1:
+              raise SystemExit(f"Could not safely locate compileSdk declaration in {gradle_file}")
+          gradle_file.write_text(updated)
+          print(f"Set {gradle_file} compileSdk to 35")
+          PY
       - name: Remove Flutter's generated placeholder widget test
         run: rm -f test/widget_test.dart
       - name: Verify Android scaffold
@@ -53,6 +75,7 @@ jobs:
           test -f android/gradlew
           test -f android/gradle/wrapper/gradle-wrapper.properties
           test -f android/app/build.gradle.kts || test -f android/app/build.gradle
+          grep -Eq '^\\s*compileSdk(Version)?\\s*(=\\s*)?35\\b' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
