@@ -62,7 +62,7 @@ jobs:
 
           source = gradle_file.read_text()
           pattern = r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)\b"
-          updated, count = re.subn(pattern, r"\g<1>35", source, count=1)
+          updated, count = re.subn(pattern, r"\g<1>36", source, count=1)
           if count != 1:
               raise SystemExit(f"Could not safely locate compileSdk declaration in {gradle_file}")
           gradle_file.write_text(updated)
