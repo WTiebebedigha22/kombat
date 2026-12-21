@@ -22,3 +22,14 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// Keep Android library plugins aligned with the app compile SDK. Some Flutter
+// plugins otherwise retain an older default (for example API 33), which fails
+// AAR metadata checks for current AndroidX dependencies.
+subprojects {
+    plugins.withId("com.android.library") {
+        extensions.configure<com.android.build.api.dsl.LibraryExtension> {
+            compileSdk = 36
+        }
+    }
+}

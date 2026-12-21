@@ -83,4 +83,44 @@ const Map<String, List<CharacterComboRoute>> characterComboRoutes = {
   'pharaoh': [
     CharacterComboRoute(name: 'Sun Court', inputs: ['KICK', 'LAUNCHER', 'SPECIAL'], note: 'Heavy launch into a solar ender.'),
   ],
+  'sango': [
+    CharacterComboRoute(name: 'Thunderclap', inputs: ['PUNCH', 'LAUNCHER', 'SPECIAL'], note: 'Confirm a rising strike into a thunder ender.'),
+    CharacterComboRoute(name: 'Storm Verdict', inputs: ['KICK', 'PUNCH', 'SPECIAL'], note: 'Punish a missed attack with a fast close-range route.'),
+  ],
+  'oshun': [
+    CharacterComboRoute(name: 'River Dance', inputs: ['PUNCH', 'KICK', 'PUNCH', 'SPECIAL'], note: 'A flowing route that rewards clean timing.'),
+    CharacterComboRoute(name: 'Mirror Current', inputs: ['LAUNCHER', 'KICK', 'SPECIAL'], note: 'Convert an aerial launch into a ranged ender.'),
+  ],
+  'oya': [
+    CharacterComboRoute(name: 'Crosswind', inputs: ['PUNCH', 'PUNCH', 'KICK', 'SPECIAL'], note: 'Build rushdown pressure before the storm ender.'),
+    CharacterComboRoute(name: 'Tempest Lift', inputs: ['LAUNCHER', 'SPECIAL'], note: 'A quick launcher conversion.'),
+  ],
+  'anansi': [
+    CharacterComboRoute(name: 'Eight-Leg Feint', inputs: ['PUNCH', 'KICK', 'PUNCH', 'SPECIAL'], note: 'A deceptive close-range sequence.'),
+    CharacterComboRoute(name: 'Thread the Needle', inputs: ['PARRY', 'PUNCH', 'SPECIAL'], note: 'Turn a successful read into a counter route.'),
+  ],
+  'mami-wata': [
+    CharacterComboRoute(name: 'Tidal Sequence', inputs: ['KICK', 'PUNCH', 'SPECIAL'], note: 'Use measured spacing to secure the wave ender.'),
+    CharacterComboRoute(name: 'Undertow', inputs: ['LAUNCHER', 'KICK', 'SPECIAL'], note: 'A controlled launch into a long-reaching finish.'),
+  ],
+  'nana-buluku': [
+    CharacterComboRoute(name: 'First Pulse', inputs: ['PUNCH', 'KICK', 'LAUNCHER', 'SPECIAL'], note: 'A deliberate heavy route with a strong launch.'),
+    CharacterComboRoute(name: 'Origin Break', inputs: ['PARRY', 'KICK', 'SPECIAL'], note: 'A high-commitment punish after a defensive read.'),
+  ],
+  'yemoja': [
+    CharacterComboRoute(name: 'Mother Tide', inputs: ['BLOCK', 'PARRY', 'PUNCH', 'SPECIAL'], note: 'Defend first, then answer with a protective surge.'),
+    CharacterComboRoute(name: 'Deep Current', inputs: ['KICK', 'LAUNCHER', 'SPECIAL'], note: 'A defensive launch conversion.'),
+  ],
+  'queen-amina': [
+    CharacterComboRoute(name: 'Zazzau Advance', inputs: ['PUNCH', 'KICK', 'SPECIAL'], note: 'A disciplined advancing sequence.'),
+    CharacterComboRoute(name: 'Queen’s Guard', inputs: ['PARRY', 'PUNCH', 'KICK', 'SPECIAL'], note: 'Turn a precise parry into a royal counter.'),
+  ],
+  'amanirenas': [
+    CharacterComboRoute(name: 'Kandake’s Answer', inputs: ['PARRY', 'KICK', 'SPECIAL'], note: 'A counter-focused punish route.'),
+    CharacterComboRoute(name: 'Lioness Rise', inputs: ['LAUNCHER', 'PUNCH', 'SPECIAL'], note: 'Convert a launch into a decisive royal ender.'),
+  ],
+  'mansa-musa': [
+    CharacterComboRoute(name: 'Golden Procession', inputs: ['PUNCH', 'PUNCH', 'KICK', 'SPECIAL'], note: 'A measured staff sequence into Golden Caravan.'),
+    CharacterComboRoute(name: 'Caravan Break', inputs: ['KICK', 'LAUNCHER', 'SPECIAL'], note: 'A sweeping launch conversion.'),
+  ],
 };

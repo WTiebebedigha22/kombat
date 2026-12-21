@@ -51,10 +51,25 @@ class StoryCampaign {
     StoryChapter(number: 8, title: 'A New Accord', setting: 'The Ancestral Convergence', narration: 'The final champion stands before the fractured crown. The last battle will decide whether the realms are ruled by one will or bound by a freely chosen accord.', opponentId: 'sango', rivalDialogue: 'The crown is broken, but its fire remains. Will you rule through fear or stand with the realms?', victoryLine: 'The champions choose a new accord, and the realms begin to rebuild.'),
   ];
 
-  /// Removes a mirror match and keeps chapter numbering contiguous.
+  /// A reserve encounter keeps the campaign at eight fights when the
+  /// selected champion is one of the eight primary rivals.
+  static const reserveChapters = <StoryChapter>[
+    StoryChapter(
+      number: 9,
+      title: 'The Last Witness',
+      setting: 'The Walls of Zazzau',
+      narration: 'A final witness has guarded the last passage to the Convergence. Their challenge will decide whether the champion is ready to face the Crown.',
+      opponentId: 'queen-amina',
+      rivalDialogue: 'A realm is strongest when its people stand together. Show me the strength behind your promise.',
+      victoryLine: 'The final witness opens the road to the Ancestral Convergence.',
+    ),
+  ];
+
+  /// Excludes mirror matches and always presents eight distinct encounters.
   static List<StoryChapter> chaptersFor(String protagonistId) {
-    final selected = chapters
+    final selected = [...chapters, ...reserveChapters]
         .where((chapter) => chapter.opponentId != protagonistId)
+        .take(8)
         .toList();
     return [
       for (var index = 0; index < selected.length; index++)
@@ -64,6 +79,29 @@ class StoryCampaign {
 
   static List<String> opponentIdsFor(String protagonistId) =>
       chaptersFor(protagonistId).map((chapter) => chapter.opponentId).toList();
+
+  static String endingFor(String protagonistId) {
+    const endings = <String, String>{
+      'horus': 'Horus returns the Crown to the open sky, pledging that no throne will own the horizon.',
+      'anubis': 'Anubis becomes keeper of the new accord, ensuring every realm is heard before judgment.',
+      'maasai-warrior': 'The Maasai champion carries the accord home as a promise of courage shared, not commanded.',
+      'zulu-warrior': 'The Zulu champion turns the final victory into a vow to defend every realm equally.',
+      'african-king': 'The Royal Champion lays down the crown and earns a greater title: guardian of the people.',
+      'pharaoh': 'The Pharaoh rejects absolute rule and rebuilds the accord as a covenant between equals.',
+      'sango': 'Sango tempers the crown’s fire into a beacon, powerful enough to guide but never to enslave.',
+      'oshun': 'Ọ̀ṣun restores the broken bonds between the realms, letting diplomacy triumph over domination.',
+      'oya': 'Ọya opens a new path through the storm, and the realms choose change on their own terms.',
+      'anansi': 'Anansi tells a new story in which no single hero owns the ending.',
+      'mami-wata': 'Mami Wata returns the fragments to the waters, where every realm may approach in peace.',
+      'nana-buluku': 'Nana Buluku entrusts the future to the champions, allowing creation to begin again.',
+      'yemoja': 'Yemoja gathers the realms beneath a shared tide, protecting the fragile peace they chose.',
+      'queen-amina': 'Queen Amina forges a federation of equals, joining strength with responsibility.',
+      'amanirenas': 'Amanirenas secures the accord through resolve and mutual respect, not conquest.',
+      'mansa-musa': 'Mansa Musa funds roads, schools and meeting places so the accord can endure beyond its champions.',
+    };
+    return endings[protagonistId] ??
+        'The chosen champion returns the Crown of Accord to the people and begins a new age of shared purpose.';
+  }
 
   static String opponentName(String id) => characterRoster
       .firstWhere((character) => character.id == id,

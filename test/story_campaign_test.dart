@@ -18,11 +18,19 @@ void main() {
       for (final fighter in characterRoster) {
         final chapters = StoryCampaign.chaptersFor(fighter.id);
         final opponents = chapters.map((chapter) => chapter.opponentId).toList();
-        expect(opponents, isNotEmpty);
+        expect(chapters, hasLength(8), reason: fighter.id);
+        expect(opponents, hasLength(8), reason: fighter.id);
         expect(opponents, isNot(contains(fighter.id)));
-        expect(chapters.map((chapter) => chapter.number),
+        expect(chapters.map((chapter) => chapter.number).toList(),
             List<int>.generate(chapters.length, (index) => index + 1));
       }
+    });
+
+    test('each playable champion receives a distinct campaign ending', () {
+      final endings = characterRoster
+          .map((fighter) => StoryCampaign.endingFor(fighter.id))
+          .toSet();
+      expect(endings, hasLength(characterRoster.length));
     });
 
     test('expanded roster has sixteen unique fighters', () {

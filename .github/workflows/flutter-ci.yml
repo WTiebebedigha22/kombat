@@ -21,11 +21,20 @@ on:
       - feature/air-recovery-tech-clean
       - feature/bluetooth-gamepad-support
       - feature/expanded-african-mythology-roster
+      - feature/expanded-roster-story-mode
+      - feature/combat-evolution
+      - feature/tournament-mode
+      - feature/boss-challenge
+      - feature/boss-stage-transitions
+      - feature/combat-ai-cinematics-apk
   pull_request:
     branches:
       - master
+      - feature/tournament-mode
       - feature/asset-import-3d-arenas
       - feature/fighter-animation-combat-final
+      - feature/expanded-roster-story-mode
+      - feature/boss-stage-transitions
 
 permissions:
   contents: write

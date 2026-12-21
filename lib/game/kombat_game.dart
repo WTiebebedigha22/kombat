@@ -12,6 +12,7 @@ import '../models/game_mode.dart';
 import '../models/arena_data.dart';
 import '../models/character_data.dart';
 import '../models/story_campaign.dart';
+import '../models/boss_challenge.dart';
 import '../systems/combat_ai.dart';
 import '../systems/input_handler.dart';
 import '../systems/combo_tracker.dart';
@@ -20,6 +21,8 @@ import '../systems/arena_hazard_controller.dart';
 import 'match_manager.dart';
 import 'finisher_controller.dart';
 import 'mode_progression.dart';
+import 'story_progress_store.dart';
+import 'tournament_progress_store.dart';
 import '../systems/kombat_audio_manager.dart';
 
 enum PracticeDummyGuardMode { passive, alwaysGuard, timedGuard }
@@ -29,6 +32,10 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   final String arenaId;
   final String player1CharacterId;
   final String player2CharacterId;
+  final int storyStartIndex;
+  final int tournamentSize;
+  final int tournamentStartIndex;
+  final int bossStartIndex;
   late GenericFighter player1;
   late GenericFighter player2;
   late ArenaComponent arena;
@@ -41,6 +48,17 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   final KombatAudioManager audio = KombatAudioManager();
   bool _handlingMatchEnd = false;
   final ValueNotifier<String> gamepadStatus = ValueNotifier('SEARCHING FOR CONTROLLERS');
+  final ValueNotifier<String?> storyEnding = ValueNotifier(null);
+  final ValueNotifier<StoryChapter?> storyChapterIntro = ValueNotifier(null);
+  final ValueNotifier<StoryChapter?> storyChapterVictory = ValueNotifier(null);
+  final ValueNotifier<bool> storyFailed = ValueNotifier(false);
+  final StoryProgressStore storyProgressStore = StoryProgressStore();
+  final TournamentProgressStore tournamentProgressStore = TournamentProgressStore();
+  final BossChallengeProgressStore bossProgressStore = BossChallengeProgressStore();
+  final ValueNotifier<String> bossRoundLabel = ValueNotifier('BOSS CHALLENGE');
+  final ValueNotifier<String?> bossResult = ValueNotifier(null);
+  final ValueNotifier<String> tournamentRoundLabel = ValueNotifier('TOURNAMENT');
+  final ValueNotifier<String?> tournamentResult = ValueNotifier(null);
   bool _finisherCameraActive = false;
   int _observedMatchRound = 1;
   double practiceDamageDealt = 0;
@@ -63,12 +81,19 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     this.arenaId = 'ile-ife-courtyard',
     this.player1CharacterId = 'horus',
     this.player2CharacterId = 'anubis',
+    this.storyStartIndex = 0,
+    this.tournamentSize = 8,
+    this.tournamentStartIndex = 0,
+    this.bossStartIndex = 0,
   }) : rules = GameRules.forMode(mode, difficulty: difficulty);
 
   @override
   Future<void> onLoad() async {
+    final initialArenaId = rules.mode == GameMode.bossChallenge
+        ? BossChallenge.encounterAt(bossStartIndex).arenaId
+        : arenaId;
     final selectedArena = arenas.firstWhere(
-      (item) => item.id == arenaId,
+      (item) => item.id == initialArenaId,
       orElse: () => arenas.first,
     );
     arena = ArenaComponent(arena: selectedArena);
@@ -77,10 +102,20 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
 
     final isLadderMode = rules.mode == GameMode.story ||
         rules.mode == GameMode.arcade ||
+        rules.mode == GameMode.tournament ||
+        rules.mode == GameMode.bossChallenge ||
         rules.mode == GameMode.survival ||
         rules.mode == GameMode.timeAttack;
     final opponents = rules.mode == GameMode.story
         ? StoryCampaign.opponentIdsFor(player1CharacterId)
+        : rules.mode == GameMode.bossChallenge
+        ? BossChallenge.opponentIds
+        : rules.mode == GameMode.tournament
+        ? TournamentBracket.opponentsFor(
+            rosterIds: characterRoster.map((character) => character.id).toList(),
+            championId: player1CharacterId,
+            size: tournamentSize,
+          )
         : isLadderMode
         ? characterRoster
             .where((character) => character.id != player1CharacterId)
@@ -91,7 +126,40 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       mode: rules.mode,
       opponentIds: opponents,
       timeLimit: rules.timeLimit ?? const Duration(seconds: 99),
+      startingOpponentIndex: rules.mode == GameMode.story
+          ? storyStartIndex
+          : rules.mode == GameMode.tournament ? tournamentStartIndex
+          : rules.mode == GameMode.bossChallenge ? bossStartIndex : 0,
     );
+    if (rules.mode == GameMode.bossChallenge) {
+      final encounter = BossChallenge.encounterAt(bossStartIndex);
+      bossRoundLabel.value = encounter.title;
+      await bossProgressStore.save(BossChallengeProgress(
+        championId: player1CharacterId, arenaId: arena.arena.id,
+        difficulty: rules.difficulty.name, nextBossIndex: bossStartIndex,
+        victories: bossStartIndex,
+      ));
+    }
+    if (rules.mode == GameMode.tournament) {
+      tournamentRoundLabel.value = TournamentBracket.roundName(tournamentSize, tournamentStartIndex);
+      await tournamentProgressStore.save(TournamentProgress(
+        championId: player1CharacterId,
+        arenaId: arenaId,
+        difficulty: rules.difficulty.name,
+        size: tournamentSize,
+        nextMatchIndex: tournamentStartIndex,
+        victories: tournamentStartIndex,
+      ));
+    }
+    if (rules.mode == GameMode.story) {
+      await storyProgressStore.save(StoryProgress(
+        protagonistId: player1CharacterId,
+        arenaId: arenaId,
+        difficulty: rules.difficulty.name,
+        nextChapterIndex: storyStartIndex,
+        victories: storyStartIndex,
+      ));
+    }
 
     final fighter1Data = characterRoster.firstWhere(
       (character) => character.id == player1CharacterId,
@@ -103,7 +171,10 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     );
     player1 = GenericFighter(side: FighterSide.left, character: fighter1Data);
     await add(player1);
-    player2 = GenericFighter(side: FighterSide.right, character: fighter2Data);
+    final initialOpponent = rules.mode == GameMode.bossChallenge
+        ? BossChallenge.empoweredFighter(fighter2Data, bossStartIndex)
+        : fighter2Data;
+    player2 = GenericFighter(side: FighterSide.right, character: initialOpponent);
     await add(player2);
     player2.infiniteHealth = rules.mode == GameMode.practice && dummyInfiniteHealth;
     player2.incomingDamageMultiplier = practiceDamageScale;
@@ -157,7 +228,11 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
 
     modeProgression.start();
     unawaited(audio.startMusic());
-    matchManager.startMatch();
+    if (rules.mode == GameMode.story) {
+      storyChapterIntro.value = StoryCampaign.chaptersFor(player1CharacterId)[storyStartIndex];
+    } else {
+      matchManager.startMatch();
+    }
   }
 
   @override
@@ -165,7 +240,22 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     inputHandler.dispose();
     unawaited(audio.dispose());
     gamepadStatus.dispose();
+    storyEnding.dispose();
+    storyChapterIntro.dispose();
+    storyChapterVictory.dispose();
+    storyFailed.dispose();
+    tournamentRoundLabel.dispose();
+    tournamentResult.dispose();
+    bossRoundLabel.dispose();
+    bossResult.dispose();
     super.onRemove();
+  }
+
+  void continueStoryChapterIntro() {
+    if (storyChapterIntro.value == null ||
+        (matchManager.state != MatchState.ready && matchManager.state != MatchState.matchEnd)) return;
+    storyChapterIntro.value = null;
+    matchManager.startMatch();
   }
 
   @override
@@ -226,23 +316,93 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         matchManager.startMatch();
         return;
       }
+      final playerWon = matchManager.player1Wins > matchManager.player2Wins;
       if (modeProgression.status == ModeSessionStatus.active) {
-        modeProgression.completeRound(
-          playerWon: matchManager.player1Wins > matchManager.player2Wins,
-        );
+        modeProgression.completeRound(playerWon: playerWon);
       }
-      if (modeProgression.status != ModeSessionStatus.active) return;
+      if (rules.mode == GameMode.story && playerWon) {
+        final chapterIndex = storyStartIndex + modeProgression.roundsWon - 1;
+        final chapters = StoryCampaign.chaptersFor(player1CharacterId);
+        if (chapterIndex >= 0 && chapterIndex < chapters.length) {
+          storyChapterVictory.value = chapters[chapterIndex];
+        }
+      }
+      if (rules.mode == GameMode.bossChallenge) {
+        final completed = modeProgression.status == ModeSessionStatus.completed;
+        final failed = modeProgression.status == ModeSessionStatus.failed;
+        if (completed) bossResult.value = 'CHAMPION';
+        if (failed) bossResult.value = 'DEFEATED';
+        await bossProgressStore.save(BossChallengeProgress(
+          championId: player1CharacterId, arenaId: arena.arena.id,
+          difficulty: rules.difficulty.name,
+          nextBossIndex: modeProgression.opponentIndex.clamp(0, BossChallenge.encounters.length - 1),
+          victories: bossStartIndex + modeProgression.roundsWon,
+          failed: failed, completed: completed,
+        ));
+      }
+      if (rules.mode == GameMode.tournament) {
+        final completed = modeProgression.status == ModeSessionStatus.completed;
+        final failed = modeProgression.status == ModeSessionStatus.failed;
+        if (completed) tournamentResult.value = 'CHAMPION';
+        if (failed) tournamentResult.value = 'ELIMINATED';
+        await tournamentProgressStore.save(TournamentProgress(
+          championId: player1CharacterId,
+          arenaId: arenaId,
+          difficulty: rules.difficulty.name,
+          size: tournamentSize,
+          nextMatchIndex: modeProgression.opponentIndex.clamp(0, tournamentSize - 2),
+          victories: tournamentStartIndex + modeProgression.roundsWon,
+          failed: failed,
+          completed: completed,
+        ));
+      }
+      if (rules.mode == GameMode.story) {
+        final completed = modeProgression.status == ModeSessionStatus.completed;
+        final failed = modeProgression.status == ModeSessionStatus.failed;
+        final ending = completed ? StoryCampaign.endingFor(player1CharacterId) : null;
+        if (completed) storyEnding.value = ending;
+        if (failed) storyFailed.value = true;
+        await storyProgressStore.save(StoryProgress(
+          protagonistId: player1CharacterId,
+          arenaId: arenaId,
+          difficulty: rules.difficulty.name,
+          nextChapterIndex: modeProgression.opponentIndex,
+          victories: storyStartIndex + modeProgression.roundsWon,
+          failed: failed,
+          completed: completed,
+          ending: ending,
+        ));
+      }
+      if (modeProgression.status != ModeSessionStatus.active) {
+        if (rules.mode == GameMode.story || rules.mode == GameMode.tournament) matchManager.state = MatchState.ready;
+        return;
+      }
 
       finisher.resetForRound();
+      if (rules.mode == GameMode.bossChallenge) {
+        final nextEncounter = BossChallenge.encounterAt(modeProgression.opponentIndex);
+        final nextArena = arenas.firstWhere(
+          (item) => item.id == nextEncounter.arenaId,
+          orElse: () => arenas.first,
+        );
+        arena.removeFromParent();
+        arena = ArenaComponent(arena: nextArena);
+        await add(arena);
+        arenaHazards = ArenaHazardController(arena: nextArena);
+      }
+
       final nextData = characterRoster.firstWhere(
         (character) => character.id == modeProgression.currentOpponentId,
       );
       final previousOpponent = player2;
       previousOpponent.removeFromParent();
 
+      final nextOpponent = rules.mode == GameMode.bossChallenge
+          ? BossChallenge.empoweredFighter(nextData, modeProgression.opponentIndex)
+          : nextData;
       player2 = GenericFighter(
         side: FighterSide.right,
-        character: nextData,
+        character: nextOpponent,
       );
       await add(player2);
       matchManager.fighter2 = player2;
@@ -252,7 +412,19 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         opponent: player1,
         difficulty: modeProgression.currentDifficulty,
       );
-      matchManager.startMatch();
+      if (rules.mode == GameMode.bossChallenge) {
+        bossRoundLabel.value = BossChallenge.encounterAt(modeProgression.opponentIndex).title;
+      }
+      if (rules.mode == GameMode.tournament) {
+        tournamentRoundLabel.value = TournamentBracket.roundName(tournamentSize, modeProgression.opponentIndex);
+      }
+      if (rules.mode == GameMode.story) {
+        matchManager.state = MatchState.ready;
+        final chapters = StoryCampaign.chaptersFor(player1CharacterId);
+        storyChapterIntro.value = chapters[modeProgression.opponentIndex];
+      } else {
+        matchManager.startMatch();
+      }
     } finally {
       _handlingMatchEnd = false;
     }
