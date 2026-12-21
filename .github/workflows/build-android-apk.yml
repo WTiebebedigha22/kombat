@@ -44,6 +44,13 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Regenerate Android platform files
+        run: flutter create --platforms=android --project-name kombat .
+      - name: Verify Android scaffold
+        run: |
+          test -f android/gradlew
+          test -f android/gradle/wrapper/gradle-wrapper.properties
+          test -f android/app/build.gradle.kts || test -f android/app/build.gradle
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
