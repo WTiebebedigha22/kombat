@@ -95,10 +95,21 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Run tests
         run: flutter test
-      - name: Build universal Android APK
-        run: flutter build apk --release
-      - name: Verify APK output
+      - name: Build universal Android APK with Gradle
         run: |
+          cd android
+          ./gradlew --no-daemon --stacktrace assembleRelease
+      - name: Normalize and verify APK output
+        run: |
+          set -euo pipefail
+          mkdir -p build/app/outputs/flutter-apk
+          apk="$(find android/app/build/outputs/apk/release -type f -name '*.apk' -print -quit)"
+          if [ -z "$apk" ]; then
+            echo "Gradle completed but no release APK was found."
+            find android/app/build/outputs -maxdepth 6 -type f -print || true
+            exit 1
+          fi
+          cp "$apk" build/app/outputs/flutter-apk/app-release.apk
           test -s build/app/outputs/flutter-apk/app-release.apk
           sha256sum build/app/outputs/flutter-apk/app-release.apk | tee build/app/outputs/flutter-apk/SHA256SUMS.txt
           ls -lh build/app/outputs/flutter-apk/app-release.apk
