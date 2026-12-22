@@ -46,6 +46,35 @@ jobs:
           cache: true
       - name: Regenerate Android platform files
         run: flutter create --platforms=android --project-name kombat .
+      - name: Configure Android landscape and Flutter GPU
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          source = path.read_text()
+          activity = re.search(r"<activity\b[^>]*>", source)
+          if activity is None:
+              raise SystemExit("Android launcher activity was not generated")
+          tag = activity.group(0)
+          if "android:screenOrientation=" not in tag:
+              tag = tag[:-1] + ' android:screenOrientation="landscape">'
+              source = source[:activity.start()] + tag + source[activity.end():]
+          required = {
+              "EnableFlutterGPU": "true",
+          }
+          for key, value in required.items():
+              marker = f"io.flutter.embedding.android.{key}"
+              if marker not in source:
+                  metadata = (
+                      f'        <meta-data android:name="{marker}" '
+                      f'android:value="{value}" />\n'
+                  )
+                  source = source.replace("</application>", metadata + "    </application>", 1)
+          path.write_text(source)
+          print("Configured landscape orientation and Flutter GPU in Android manifest")
+          PY
       - name: Set Android compile SDK to 36
         run: |
           python3 - <<'PY'
