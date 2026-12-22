@@ -125,8 +125,8 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Run tests
         run: flutter test
-      - name: Build universal Android APK with Flutter GPU enabled
-        run: flutter build apk --release --enable-flutter-gpu
+      - name: Build universal Android APK
+        run: flutter build apk --release
       - name: Normalize and verify APK output
         run: |
           set -euo pipefail
