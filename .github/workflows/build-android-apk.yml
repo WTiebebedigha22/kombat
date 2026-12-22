@@ -54,7 +54,7 @@ jobs:
 
           path = Path("android/app/src/main/AndroidManifest.xml")
           source = path.read_text()
-          activity = re.search(r"<activity\\b[^>]*>", source)
+          activity = re.search(r"<activity\b[^>]*>", source)
           if activity is None:
               raise SystemExit("Android launcher activity was not generated")
           tag = activity.group(0)
@@ -69,7 +69,7 @@ jobs:
               if marker not in source:
                   metadata = (
                       f'        <meta-data android:name="{marker}" '
-                      f'android:value="{value}" />\\n'
+                      f'android:value="{value}" />\n'
                   )
                   source = source.replace("</application>", metadata + "    </application>", 1)
           path.write_text(source)
