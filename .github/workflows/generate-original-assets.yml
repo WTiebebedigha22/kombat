@@ -74,5 +74,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/models/original assets/audio/sfx assets/audio/music
+          if git diff --cached --quiet; then
+            echo "No generated asset changes"
+            exit 0
+          fi
           git commit -m "Generate original KomBat fighter models and audio assets"
+          git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin HEAD:$GITHUB_REF_NAME
