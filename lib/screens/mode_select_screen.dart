@@ -732,11 +732,6 @@ class FightScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.4)),
-        backgroundColor: const Color(0xFF15131A),
-        foregroundColor: Colors.white,
-      ),
       body: Builder(builder: (context) {
         final game = KombatGame(
           mode: mode,
@@ -752,10 +747,88 @@ class FightScreen extends StatelessWidget {
         return Stack(
           fit: StackFit.expand,
           children: [
-            GameWidget(game: game),
+            GameWidget(
+              game: game,
+              backgroundBuilder: (_) => const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF1B0B10), Color(0xFF08070A)],
+                  ),
+                ),
+              ),
+              loadingBuilder: (_) => const Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(color: Color(0xFFE7B15B)),
+                    SizedBox(height: 14),
+                    Text('PREPARING THE ARENA', style: TextStyle(
+                      color: Color(0xFFE7B15B), fontWeight: FontWeight.w900,
+                      letterSpacing: 2, decoration: TextDecoration.none,
+                    )),
+                  ],
+                ),
+              ),
+              errorBuilder: (_, error) => Center(
+                child: Container(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  margin: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF171116),
+                    border: Border.all(color: const Color(0xFFB9232D)),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('ARENA INITIALIZATION FAILED', textAlign: TextAlign.center,
+                        style: TextStyle(color: Color(0xFFE7B15B), fontWeight: FontWeight.w900,
+                          letterSpacing: 1.5, decoration: TextDecoration.none)),
+                      const SizedBox(height: 12),
+                      SelectableText(error.toString(), textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white70, fontSize: 12,
+                          decoration: TextDecoration.none)),
+                      const SizedBox(height: 18),
+                      FilledButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('RETURN TO MENU'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 4,
+              left: 8,
+              child: SafeArea(
+                child: IconButton(
+                  tooltip: 'Return to menu',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  style: IconButton.styleFrom(
+                    backgroundColor: const Color(0xCC171116),
+                    side: const BorderSide(color: Color(0x66E7B15B)),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 12,
+              left: 64,
+              child: SafeArea(
+                child: Text(title, style: const TextStyle(
+                  color: Colors.white, fontWeight: FontWeight.w900,
+                  letterSpacing: 1.8, fontSize: 13,
+                )),
+              ),
+            ),
             Positioned.fill(child: HitboxDebugOverlay(game: game)),
             Positioned(
-              top: 58,
+              top: 54,
               left: 12,
               child: ValueListenableBuilder<String>(
                 valueListenable: game.gamepadStatus,
@@ -841,7 +914,7 @@ class FightScreen extends StatelessWidget {
               ),
             if (mode == GameMode.bossChallenge)
               Positioned(
-                top: 94, left: 12,
+                top: 92, left: 12,
                 child: ValueListenableBuilder<String>(
                   valueListenable: game.bossRoundLabel,
                   builder: (context, label, _) => DecoratedBox(

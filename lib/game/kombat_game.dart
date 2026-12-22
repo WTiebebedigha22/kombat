@@ -47,6 +47,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   final FinisherController finisher = FinisherController();
   final KombatAudioManager audio = KombatAudioManager();
   bool _handlingMatchEnd = false;
+  bool _inputHandlerInitialized = false;
   final ValueNotifier<String> gamepadStatus = ValueNotifier('SEARCHING FOR CONTROLLERS');
   final ValueNotifier<String?> storyEnding = ValueNotifier(null);
   final ValueNotifier<StoryChapter?> storyChapterIntro = ValueNotifier(null);
@@ -200,6 +201,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
         }
       },
     );
+    _inputHandlerInitialized = true;
     await inputHandler.initializeGamepads();
     if (rules.cpuControlledPlayerTwo) {
       cpu = CombatAi(
@@ -237,7 +239,9 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
 
   @override
   void onRemove() {
-    inputHandler.dispose();
+    if (_inputHandlerInitialized) {
+      unawaited(inputHandler.dispose());
+    }
     unawaited(audio.dispose());
     gamepadStatus.dispose();
     storyEnding.dispose();
