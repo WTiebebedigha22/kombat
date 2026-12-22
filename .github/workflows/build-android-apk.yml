@@ -54,7 +54,7 @@ jobs:
 
           path = Path("android/app/src/main/AndroidManifest.xml")
           source = path.read_text()
-          activity = re.search(r"<activity\b[^>]*>", source)
+          activity = re.search(r"<activity\\b[^>]*>", source)
           if activity is None:
               raise SystemExit("Android launcher activity was not generated")
           tag = activity.group(0)
@@ -70,7 +70,7 @@ jobs:
               if marker not in source:
                   metadata = (
                       f'        <meta-data android:name="{marker}" '
-                      f'android:value="{value}" />\n'
+                      f'android:value="{value}" />\\n'
                   )
                   source = source.replace("</application>", metadata + "    </application>", 1)
           path.write_text(source)
@@ -91,8 +91,8 @@ jobs:
               raise SystemExit("Android app Gradle file was not generated")
 
           source = gradle_file.read_text()
-          pattern = r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)\b"
-          updated, count = re.subn(pattern, r"\g<1>36", source, count=1)
+          pattern = r"(?m)^(\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?)(?:flutter\\.compileSdkVersion|\\d+)\\b"
+          updated, count = re.subn(pattern, r"\\g<1>36", source, count=1)
           if count != 1:
               raise SystemExit(f"Could not safely locate compileSdk declaration in {gradle_file}")
           gradle_file.write_text(updated)
@@ -118,7 +118,7 @@ jobs:
           test -f android/gradlew
           test -f android/gradle/wrapper/gradle-wrapper.properties
           test -f android/app/build.gradle.kts || test -f android/app/build.gradle
-          grep -Eq '^\s*compileSdk(Version)?\s*(=\s*)?36\b' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
+          grep -Eq '^\\s*compileSdk(Version)?\\s*(=\\s*)?36\\b' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
@@ -126,15 +126,26 @@ jobs:
       - name: Run tests
         run: flutter test
       - name: Build universal Android APK
-        run: flutter build apk --release
+        run: |
+          set -o pipefail
+          flutter build apk --release --verbose 2>&1 | tee /tmp/kombat-apk-build.log
+      - name: Diagnose failed or misplaced APK output
+        if: always()
+        run: |
+          echo "APK files found in workspace:"
+          find . -type f -name '*.apk' -printf '%p (%s bytes)\\n' 2>/dev/null || true
+          echo "Gradle release output tree:"
+          find android/app/build/outputs -maxdepth 8 -type f -printf '%p (%s bytes)\\n' 2>/dev/null || true
+          echo "Gradle build task summary:"
+          grep -E 'BUILD (SUCCESSFUL|FAILED)|What went wrong:|Execution failed for task| e: | error:' /tmp/kombat-apk-build.log 2>/dev/null | tail -n 100 || true
       - name: Normalize and verify APK output
         run: |
           set -euo pipefail
           mkdir -p build/app/outputs/flutter-apk
           apk="$(find android/app/build/outputs/apk/release -type f -name '*.apk' -print -quit)"
           if [ -z "$apk" ]; then
-            echo "Gradle completed but no release APK was found."
-            find android/app/build/outputs -maxdepth 6 -type f -print || true
+            echo "No release APK was found in the expected Gradle output directory."
+            find . -type f -name '*.apk' -print || true
             exit 1
           fi
           cp "$apk" build/app/outputs/flutter-apk/app-release.apk
