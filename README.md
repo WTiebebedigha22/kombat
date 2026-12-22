@@ -2,59 +2,84 @@
 
 **An original 3D fighting game inspired by African mythology, built with Flutter, Dart and Flame 3D.**
 
-KomBat brings a growing roster of legendary champions into fast, readable one-on-one combat. Choose a fighter, master their moves, challenge a CPU rival, progress through a campaign or compete in a knockout tournament.
+Choose a champion, learn their moves and fight across a growing roster of legendary characters and distinctive arenas. KomBat combines arcade-style one-on-one combat with story progression, tournaments, boss encounters and local multiplayer.
 
 KomBat is an original project. It does not use Mortal Kombat characters, storylines, names, music, animations, interface assets or other proprietary game content.
 
-## At a glance
+## Highlights
 
-- **16 playable fighters** drawing on Ancient Egyptian, Yoruba, Maasai, Zulu, Akan/Asante, Fon/Dahomey and West/Central African water-spirit traditions.
-- **Five arenas** combining procedural 3D environments with African and Egyptian architectural references.
-- **Multiple ways to fight:** Story, Arcade, Tournament, Boss Challenge, Versus CPU, Local Versus, Practice, Survival and Time Attack.
-- **A responsive combat system** with timed attacks, blocks, throws, launchers, parries, specials, finishers, hit confirms and combo chains.
-- **Adaptive CPU opponents** with selectable difficulty and match-local attack-pattern recognition.
-- **Local progression saves** for supported campaign, tournament and challenge modes.
+- **16 selectable fighters** inspired by distinct African and Egyptian histories and traditions.
+- **Five arenas** with procedural 3D architecture, imported landmarks and selected stage hazards.
+- **Nine game modes**, including Story, Arcade, Tournament, Boss Challenge, Versus CPU, Local Versus, Practice, Survival and Time Attack.
+- **Character-specific specials** with individual names, damage profiles, reach and frame data.
+- **Advanced combat** with hit confirms, combo chains, launchers, throws, parries, finishers and air recovery.
+- **Adaptive CPU opponents** with Novice, Adept and Champion difficulty profiles.
+- **Local progression saves** for supported story, tournament and boss-challenge runs.
+- **Keyboard, touchscreen and gamepad input paths**, depending on platform.
 
 ## Game modes
 
-| Mode | What to expect |
+| Mode | Description |
 | --- | --- |
-| **Story** | Play *The Shattered Crown*, an original eight-chapter campaign with chapter briefings, rival dialogue, saved progress and champion-specific endings. |
-| **Arcade** | Fight through a sequence of CPU opponents and pursue a high-score run. |
-| **Tournament** | Enter an eight- or sixteen-fighter knockout bracket. Results and the next match are saved locally so a run can be resumed. |
-| **Boss Challenge** | Take on a five-guardian gauntlet featuring Anubis, Ṣàngó, Amanirenas, Mansa Musa and Nana Buluku. Each encounter raises the challenge. |
-| **Versus CPU** | Choose a fighter and test your skills against a computer-controlled opponent. |
-| **Local Versus** | Play head-to-head using the two-player keyboard layout. |
-| **Practice** | Work on movement, timing and attack sequences without the pressure of a standard progression run. |
-| **Survival** | See how long you can last against successive opposition. |
-| **Time Attack** | Take on the challenge against the clock. |
+| **Story — The Shattered Crown** | An original eight-chapter campaign. Choose a champion, read each chapter briefing, fight a curated sequence of rivals and unlock a champion-specific epilogue. Progress is saved locally and can be resumed. |
+| **Arcade** | Take on a sequence of CPU opponents in a classic single-player run. |
+| **Tournament** | Enter an eight- or sixteen-fighter single-elimination bracket. Choose your champion, arena and difficulty; tournament progress is saved locally for resuming. |
+| **Boss Challenge** | Fight through five guardians: Anubis, Ṣàngó, Amanirenas, Mansa Musa and Nana Buluku. Each encounter increases the challenge and moves the fight to a themed arena. |
+| **Versus CPU** | Select a fighter and challenge a computer-controlled opponent. |
+| **Local Versus** | Play head-to-head on one device using the two-player keyboard layout or supported controllers. |
+| **Practice** | Train against a stationary dummy. Configure dummy defence, health, damage scaling and positioning; review hitboxes and frame data; track damage, clean hits, throws and combo records. |
+| **Survival** | Test how long you can last against successive opponents. |
+| **Time Attack** | Complete the challenge against the clock. |
 
-Mode availability and individual mechanics continue to evolve as development progresses.
+Story, tournament and boss-challenge runs store their progression locally on the device. Starting a new run may replace the active run for that mode.
 
-## Combat
+## Combat systems
 
-KomBat uses explicit startup, active and recovery timing for attacks. Hitboxes are active only during the appropriate attack frames and follow the fighter during movement.
+KomBat uses explicit startup, active and recovery timing for attacks. Hitboxes are enabled during active frames and follow the fighter during movement.
 
-The combat systems include:
+Current combat systems include:
 
 - Punches, kicks, blocking, jumping and knockback.
-- Character specials, launchers, throws, parries and finishers.
-- Hit-confirm windows for eligible follow-up attacks.
-- Combo tracking, escalating combo damage and a capped damage bonus.
-- Round scoring and timed transitions between rounds.
-- CPU reaction profiles for Novice, Adept and Champion difficulty.
-- Adaptive CPU defence that responds to patterns observed during a match.
-- Arena-specific presentation and hazard systems.
+- Character-specific specials and super meter.
+- Launchers, throws, parries, finishers and air recovery.
+- Hit-confirm cancel windows for eligible follow-up attacks.
+- Combo tracking, combo damage scaling and bounded juggle extensions.
+- Round scoring and timed round transitions.
+- Character-tuned attack frame data and parry/counter profiles.
+- Arena hazard cycles in selected stages.
+- CPU reaction profiles and match-local opponent pattern recognition.
 
-Attack inputs are edge-triggered: release an attack key before pressing it again. Movement and block inputs are held while the key remains down.
+### Meter, combos and finishers
 
-## Keyboard controls
+Clean hits build super meter; blocked hits grant a smaller amount. Character specials consume meter and use their own attack timing and hitbox profiles.
 
-### Player 1
+Consecutive clean hits form a combo inside a short link window. Follow-up damage is scaled to reward confirms without allowing unbounded damage, and airborne juggle extensions are capped. Throws that connect at the same time at close range can resolve as a throw tech.
+
+A finisher is available when the opponent is at low health, the attacker has enough meter and the fighters are within range. Finishers are model-independent cinematic sequences, are limited per round and are disabled in Practice.
+
+### Parry and air recovery
+
+Parry is a timing action rather than a held guard. A successful parry interrupts the incoming attack, applies the defender's counter damage and grants meter. CPU parry decisions are influenced by difficulty.
+
+A launched fighter can attempt one air recovery during the early launch window. A successful recovery returns the fighter to the arena floor, resets the active combo/juggle tracking for that launch and provides a short recovery window.
+
+### Adaptive CPU
+
+CPU fighters observe attack-state transitions during a match and track repeated punches, kicks and specials. Repeated quick attacks encourage stronger guard responses; repeated heavy attacks or specials can increase the chance of a timed parry. The adaptation is match-local and bounded by the selected difficulty—it is not persistent player profiling or machine-learning training.
+
+### Arena hazards
+
+The Storm Throne and Ancestral Baobab include deterministic floor-hazard cycles: a warning phase, a short active danger lane and a cooldown. The danger alternates between left and right lanes. Fighters in the active lane can be hit; airborne fighters avoid floor hazards. Other arenas remain hazard-free.
+
+## Controls
+
+### Keyboard — Player 1
 
 | Action | Key |
 | --- | --- |
-| Move | W / A / S / D |
+| Jump | W |
+| Move left / right | A / D |
+| Air recovery | S |
 | Punch | J |
 | Kick | K |
 | Block | L |
@@ -64,11 +89,13 @@ Attack inputs are edge-triggered: release an attack key before pressing it again
 | Parry | I |
 | Finisher | O |
 
-### Player 2
+### Keyboard — Player 2
 
 | Action | Key |
 | --- | --- |
-| Move | Arrow keys |
+| Jump | Arrow Up |
+| Move left / right | Arrow Left / Arrow Right |
+| Air recovery | Arrow Down |
 | Punch | Numpad 1 |
 | Kick | Numpad 2 |
 | Block | Numpad 3 |
@@ -78,13 +105,58 @@ Attack inputs are edge-triggered: release an attack key before pressing it again
 | Parry | Numpad 7 |
 | Finisher | Numpad 8 |
 
-The two-player layout is intended for a keyboard with a numeric keypad. Gamepad input is also part of the project; actual device mappings depend on the controller and platform.
+The Player 2 layout requires a keyboard with a numeric keypad. Attack inputs are edge-triggered: release an attack key before pressing it again. Movement and block are held inputs.
+
+### Touch controls
+
+On supported phone and tablet layouts, on-screen controls provide movement, attacks, parry, finisher and air recovery actions for Player 1.
+
+### Gamepads
+
+KomBat detects supported Bluetooth and USB HID controllers where the operating system exposes them to the app. The first connected controller controls Player 1; in Local Versus, a second controller can control Player 2.
+
+| Gamepad input | Action |
+| --- | --- |
+| Left stick / D-pad | Move, jump and air recovery |
+| A / Cross | Punch |
+| B / Circle | Kick |
+| X / Square (hold) | Block |
+| Y / Triangle | Character special |
+| Left bumper / L1 | Launcher |
+| Right bumper / R1 | Throw |
+| Left trigger / L2 | Parry |
+| Right trigger / R2 | Finisher |
+
+Controller labels use the standard Xbox layout; PlayStation equivalents are shown alongside them. Device mappings can vary by controller and platform.
+
+## Fighter roster
+
+The selectable roster is defined in the game data and currently includes:
+
+- Horus
+- Anubis
+- Maasai Warrior
+- Zulu Warrior
+- The Royal Champion
+- The Pharaoh
+- Ṣàngó
+- Ọ̀ṣun
+- Ọya
+- Anansi
+- Mami Wata
+- Nana Buluku
+- Yemoja
+- Queen Amina
+- Amanirenas
+- Mansa Musa
+
+The roster represents different traditions and character archetypes rather than treating Africa as a single mythology. Mami Wata represents diverse regional water-spirit traditions; Anansi is a storytelling trickster; warrior archetypes are not presented as deities. See [docs/CHARACTER_LORE_NOTES.md](docs/CHARACTER_LORE_NOTES.md) for the cultural framing.
 
 ## Technology
 
-- **Flutter / Dart** — application and game integration.
+- **Flutter and Dart** — application and game integration.
 - **Flame 3D** — game loop, world and 3D rendering.
-- **Shared Preferences** — local campaign, tournament and challenge progress.
+- **Shared Preferences** — local mode progression.
 - **Audioplayers** — music and sound playback.
 - **Gamepads** — controller input integration.
 - **Vector Math** — 3D movement and spatial calculations.
@@ -94,17 +166,17 @@ The two-player layout is intended for a keyboard with a numeric keypad. Gamepad 
 ### Requirements
 
 - Flutter SDK with Dart **3.12.2 or newer**.
-- A supported Flutter development target (Android, desktop or web).
-- Android Studio / Android SDK when running on Android.
 - Git.
+- Android Studio and Android SDK when developing for Android.
+- A supported Flutter target for the platform you intend to run.
 
-Check the local Flutter installation first:
+Check the local Flutter installation:
 
 ~~~bash
 flutter doctor
 ~~~
 
-### Set up the project
+### Set up
 
 ~~~bash
 git clone https://github.com/WTiebebedigha22/kombat.git
@@ -113,7 +185,7 @@ flutter pub get
 flutter run
 ~~~
 
-If more than one device is connected, list the available targets and select one:
+If more than one device is connected, list available targets and select one:
 
 ~~~bash
 flutter devices
@@ -122,14 +194,26 @@ flutter run -d <device-id>
 
 ### Validate changes
 
-Run static analysis and the automated test suite before submitting changes:
+Run analysis and the automated test suite before submitting changes:
 
 ~~~bash
 flutter analyze --no-fatal-infos
 flutter test
 ~~~
 
-The GitHub Actions workflows also run Flutter validation and an Android release build. The Android workflow regenerates the platform scaffold before building so the checked-in Flutter source remains the source of truth for generated Android project files.
+GitHub Actions also runs Flutter validation and an Android release build. The Android workflow regenerates the platform scaffold before building so generated Android project files do not need to be maintained by hand.
+
+## Assets and 3D pipeline
+
+- Imported CC0 model sources are recorded in [assets/ASSET_SOURCES.md](assets/ASSET_SOURCES.md).
+- Original fighter models are stored under assets/models/original/.
+- Arena and generic character models are stored under assets/models/arena/ and assets/models/generic/.
+- Music and sound effects are stored under assets/audio/.
+- The original roster and audio generation tools are under tool/.
+
+Several imported and original character models are static, unrigged meshes. A Blender draft-rigging tool is available for experimentation, but its generated skeletons, weights and animation clips are not production-ready. Inspect deformations, accessories and model-specific anatomy before treating a rigged draft as a final character asset. See tool/blender/README.md for the rigging workflow.
+
+Review the source and licence records before redistributing third-party assets. The visual direction draws on African and Egyptian history, mythology and design traditions; character interpretations and gameplay abilities are original creative work.
 
 ## Repository layout
 
@@ -152,22 +236,16 @@ kombat/
 └── pubspec.yaml               # Dependencies and Flutter asset declarations
 ~~~
 
-## Assets and creative direction
-
-KomBat combines original generated character assets with imported environment and model assets. The repository includes the tools and source manifests used by the project; review those records before redistributing individual third-party assets. Audio assets are stored under assets/audio/, and GLB models are organised under assets/models/.
-
-The visual direction draws on African and Egyptian history, mythology and design traditions. Character lore is documented in [docs/CHARACTER_LORE_NOTES.md](docs/CHARACTER_LORE_NOTES.md), while planned gameplay work is tracked in [docs/GAMEPLAY_ROADMAP.md](docs/GAMEPLAY_ROADMAP.md).
-
 ## Contributing
 
 1. Create a focused feature or fix branch from the latest master.
-2. Keep gameplay changes deterministic and cover important rules with tests.
+2. Keep gameplay rules deterministic and cover important behavior with tests.
 3. Run flutter analyze --no-fatal-infos and flutter test.
-4. Describe player-facing changes, validation performed and any asset/licensing implications in the pull request.
+4. Describe player-facing changes, validation performed and asset/licensing implications in the pull request.
 
 ## Project status
 
-KomBat is actively being developed. Features, balance, platform support and presentation may change between revisions. The automated checks are the best indicator of the current repository health.
+KomBat is actively being developed. Balance, animation quality, platform support and presentation may change between revisions. The [gameplay roadmap](docs/GAMEPLAY_ROADMAP.md) tracks planned work; automated checks are the best indicator of current repository health.
 
 ---
 
