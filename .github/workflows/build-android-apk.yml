@@ -70,7 +70,8 @@ jobs:
           PY
       - name: Apply compile SDK 36 to Android app and plugin modules
         run: |
-          cat > "$RUNNER_TEMP/android-compile-sdk.init.gradle" <<'GRADLE'
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/android-compile-sdk.gradle" <<'GRADLE'
           allprojects {
               afterEvaluate {
                   def androidExtension = extensions.findByName("android")
@@ -80,7 +81,6 @@ jobs:
               }
           }
           GRADLE
-          echo "GRADLE_OPTS=${GRADLE_OPTS:-} -I $RUNNER_TEMP/android-compile-sdk.init.gradle" >> "$GITHUB_ENV"
       - name: Remove Flutter's generated placeholder widget test
         run: rm -f test/widget_test.dart
       - name: Verify Android scaffold
