@@ -63,7 +63,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF201722), _ink, Color(0xFF080A10)],
+            colors: [Color(0xFF2B1018), Color(0xFF100C12), _ink, Color(0xFF050609)],
           ),
         ),
         child: SafeArea(
@@ -577,41 +577,58 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
     }
   }
 
-  Widget _buildBrand() => const Column(
+  Widget _buildBrand() => Column(
     children: [
-      Text('KOMBAT', textAlign: TextAlign.center, style: TextStyle(
-        color: _gold, fontSize: 42, fontWeight: FontWeight.w900,
-        letterSpacing: 9, height: 1.05,
+      Container(width: 54, height: 54,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const LinearGradient(colors: [Color(0xFFE7B15B), Color(0xFF8C2029)]),
+          boxShadow: [BoxShadow(color: const Color(0xFFB9232D).withValues(alpha: .35), blurRadius: 24, spreadRadius: 2)],
+          border: Border.all(color: const Color(0xFFFFD98A), width: 1.2),
+        ),
+        child: const Icon(Icons.local_fire_department_rounded, color: Color(0xFF160B0D), size: 31),
+      ),
+      const SizedBox(height: 10),
+      const Text('KOMBAT', textAlign: TextAlign.center, style: TextStyle(
+        color: _gold, fontSize: 43, fontWeight: FontWeight.w900, letterSpacing: 10, height: 1.0,
+        shadows: [Shadow(color: Color(0xFFB9232D), blurRadius: 20)],
       )),
-      SizedBox(height: 7),
-      Text('LEGENDS OF THE ANCESTORS', textAlign: TextAlign.center, style: TextStyle(
-        color: Colors.white70, fontSize: 11, letterSpacing: 3.2, fontWeight: FontWeight.w600,
+      const SizedBox(height: 7),
+      const Text('LEGENDS OF THE ANCESTORS', textAlign: TextAlign.center, style: TextStyle(
+        color: Colors.white70, fontSize: 10, letterSpacing: 3.5, fontWeight: FontWeight.w700,
+      )),
+      const SizedBox(height: 13),
+      Container(width: 150, height: 1, decoration: const BoxDecoration(
+        gradient: LinearGradient(colors: [Colors.transparent, _gold, Colors.transparent]),
       )),
     ],
   );
 
   Widget _buildHero() => Container(
-    padding: const EdgeInsets.all(20),
+    padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: _gold.withValues(alpha: .35)),
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF3B2630), Color(0xFF19151E), Color(0xFF10131B)],
-      ),
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 24, offset: const Offset(0, 12))],
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: _gold.withValues(alpha: .48)),
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xFF4A1720), Color(0xFF211018), Color(0xFF100D12)]),
+      boxShadow: [BoxShadow(color: const Color(0xFF9D1E2B).withValues(alpha: .18), blurRadius: 28, offset: const Offset(0, 12))],
     ),
-    child: const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('LEGENDS RISE.', style: TextStyle(color: _gold, fontSize: 10, letterSpacing: 2.5, fontWeight: FontWeight.w800)),
-        SizedBox(height: 8),
-        Text('Choose your champion.', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, height: 1.1)),
-        SizedBox(height: 7),
-        Text('Enter an original fighting world inspired by the stories, spirits and heroes of African traditions.', style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.45)),
-      ],
-    ),
+    child: Row(children: [
+      Container(width: 5, height: 104, decoration: BoxDecoration(
+        color: const Color(0xFFE7B15B), borderRadius: BorderRadius.circular(5),
+        boxShadow: [BoxShadow(color: _gold.withValues(alpha: .45), blurRadius: 12)],
+      )),
+      const SizedBox(width: 16),
+      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('THE ANCESTORS AWAKEN', style: TextStyle(color: _gold, fontSize: 10, letterSpacing: 2.4, fontWeight: FontWeight.w900)),
+        SizedBox(height: 9),
+        Text('CHOOSE YOUR\\nCHAMPION.', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900, height: 1.0, letterSpacing: .8)),
+        SizedBox(height: 9),
+        Text('A mythic combat saga. One arena. No surrender.', style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.4)),
+      ])),
+      const SizedBox(width: 8),
+      const Icon(Icons.shield_moon_rounded, size: 58, color: Color(0x66E7B15B)),
+    ]),
   );
 
   Widget _sectionTitle(String title, String subtitle) => Column(
@@ -669,20 +686,29 @@ class _ModeCard extends StatelessWidget {
     color: Colors.transparent,
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(8),
       child: Ink(
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          color: _panel,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF76502E).withValues(alpha: .65)),
+          gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
+            colors: [Color(0xFF26141A), Color(0xFF151218), Color(0xFF111016)]),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color(0xFF8E5D3C).withValues(alpha: .58)),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 12, offset: const Offset(0, 6))],
         ),
-        child: Row(
-          children: [
+        child: Row(children: [
+            Container(width: 4, height: 54, decoration: BoxDecoration(
+              color: const Color(0xFFB9232D), borderRadius: BorderRadius.circular(4),
+            )),
+            const SizedBox(width: 10),
             Container(
               width: 42,
               height: 42,
-              decoration: BoxDecoration(color: _gold.withValues(alpha: .12), borderRadius: BorderRadius.circular(11)),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [_gold.withValues(alpha: .22), const Color(0xFFB9232D).withValues(alpha: .12)]),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: _gold.withValues(alpha: .22)),
+              ),
               child: Icon(icon, color: _gold, size: 21),
             ),
             const SizedBox(width: 12),
