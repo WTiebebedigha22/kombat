@@ -46,21 +46,70 @@ jobs:
           cache: true
       - name: Regenerate Android platform files
         run: flutter create --platforms=android --project-name kombat .
+      - name: Set Android compile SDK to 36
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = [
+              Path("android/app/build.gradle.kts"),
+              Path("android/app/build.gradle"),
+          ]
+          gradle_file = next((path for path in candidates if path.is_file()), None)
+          if gradle_file is None:
+              raise SystemExit("Android app Gradle file was not generated")
+
+          source = gradle_file.read_text()
+          pattern = r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)\b"
+          updated, count = re.subn(pattern, r"\g<1>36", source, count=1)
+          if count != 1:
+              raise SystemExit(f"Could not safely locate compileSdk declaration in {gradle_file}")
+          gradle_file.write_text(updated)
+          print(f"Set {gradle_file} compileSdk to 36")
+          PY
+      - name: Apply compile SDK 36 to Android app and plugin modules
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/android-compile-sdk.gradle" <<'GRADLE'
+          allprojects {
+              afterEvaluate {
+                  def androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      androidExtension.compileSdk = 36
+                  }
+              }
+          }
+          GRADLE
+      - name: Remove Flutter's generated placeholder widget test
+        run: rm -f test/widget_test.dart
       - name: Verify Android scaffold
         run: |
           test -f android/gradlew
           test -f android/gradle/wrapper/gradle-wrapper.properties
           test -f android/app/build.gradle.kts || test -f android/app/build.gradle
+          grep -Eq '^\s*compileSdk(Version)?\s*(=\s*)?36\b' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null
       - name: Resolve dependencies
         run: flutter pub get
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Run tests
         run: flutter test
-      - name: Build universal Android APK
-        run: flutter build apk --release
-      - name: Verify APK output
+      - name: Build universal Android APK with Gradle
         run: |
+          cd android
+          ./gradlew --no-daemon --stacktrace assembleRelease
+      - name: Normalize and verify APK output
+        run: |
+          set -euo pipefail
+          mkdir -p build/app/outputs/flutter-apk
+          apk="$(find android/app/build/outputs/apk/release -type f -name '*.apk' -print -quit)"
+          if [ -z "$apk" ]; then
+            echo "Gradle completed but no release APK was found."
+            find android/app/build/outputs -maxdepth 6 -type f -print || true
+            exit 1
+          fi
+          cp "$apk" build/app/outputs/flutter-apk/app-release.apk
           test -s build/app/outputs/flutter-apk/app-release.apk
           sha256sum build/app/outputs/flutter-apk/app-release.apk | tee build/app/outputs/flutter-apk/SHA256SUMS.txt
           ls -lh build/app/outputs/flutter-apk/app-release.apk
