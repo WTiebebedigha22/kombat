@@ -40,7 +40,7 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
           ])),
           Row(children: [
             Text(one.name.toUpperCase(), style: const TextStyle(color: blue, fontWeight: FontWeight.w900)),
-            const Spacer(), const Text('SELECTING P${activePlayer}', style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: 2)),
+            const Spacer(), Text('SELECTING P${activePlayer}', style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: 2)),
             const Spacer(), Text(two.name.toUpperCase(), style: const TextStyle(color: red, fontWeight: FontWeight.w900)),
           ]),
           const SizedBox(height: 7),
