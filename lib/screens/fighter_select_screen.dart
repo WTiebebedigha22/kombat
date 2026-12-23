@@ -27,6 +27,9 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
       decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xFF38202A), Color(0xFF160F16), Color(0xFF07070A)], radius: 1.2)),
       child: SafeArea(child: LayoutBuilder(builder: (context, c) {
         final compact = c.maxHeight < 520;
+        final rosterHeight = (c.maxHeight * .30).clamp(96.0, 240.0).toDouble();
+        final rosterTileWidth = (c.maxWidth - 64) / 9;
+        final rosterAspectRatio = rosterTileWidth / ((rosterHeight - 5) / 2);
         return Padding(padding: const EdgeInsets.all(12), child: Column(children: [
           Row(children: [
             IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: Colors.white70)),
@@ -44,9 +47,9 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
             const Spacer(), Text(two.name.toUpperCase(), style: const TextStyle(color: red, fontWeight: FontWeight.w900)),
           ]),
           const SizedBox(height: 7),
-          SizedBox(height: (c.maxHeight * .30).clamp(96.0, 240.0), child: GridView.builder(
+          SizedBox(height: rosterHeight, child: GridView.builder(
             physics: const NeverScrollableScrollPhysics(), itemCount: characterRoster.length + 1,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 9, crossAxisSpacing: 5, mainAxisSpacing: 5, childAspectRatio: 1.5),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 9, crossAxisSpacing: 5, mainAxisSpacing: 5, childAspectRatio: rosterAspectRatio),
             itemBuilder: (context, i) => i == 13 ? _randomTile() : _tile(characterRoster[i > 13 ? i - 1 : i]),
           )),
         ]));
