@@ -125,37 +125,19 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Run tests
         run: flutter test
-      - name: Build universal Android APK
-        run: |
-          set -o pipefail
-          if flutter build apk --release --verbose 2>&1 | tee /tmp/kombat-apk-build.log; then
-            echo "Flutter reported a successful APK build."
-          else
-            echo "::warning::Flutter's wrapper returned a non-zero exit code; the workflow will verify whether Gradle produced a valid APK."
-          fi
-      - name: Diagnose failed or misplaced APK output
-        if: always()
-        run: |
-          echo "APK files found in workspace:"
-          find . -type f -name '*.apk' -printf '%p (%s bytes)\n' 2>/dev/null || true
-          echo "Gradle release output tree:"
-          find android/app/build/outputs -maxdepth 8 -type f -printf '%p (%s bytes)\n' 2>/dev/null || true
-          echo "Gradle build task summary:"
-          grep -E 'BUILD (SUCCESSFUL|FAILED)|What went wrong:|Execution failed for task| e: | error:' /tmp/kombat-apk-build.log 2>/dev/null | tail -n 100 || true
-      - name: Normalize and verify APK output
+      - name: Build release APK with Flutter
+        run: flutter build apk --release
+      - name: Verify release APK
         run: |
           set -euo pipefail
-          mkdir -p build/app/outputs/flutter-apk
-          apk="$(find android/app/build/outputs -type f -name '*.apk' \( -path '*/apk/release/*' -o -path '*/flutter-apk/*' \) -print -quit)"
-          if [ -z "$apk" ]; then
-            echo "No release APK was found in the expected Gradle output directory."
-            find . -type f -name '*.apk' -print || true
+          apk="build/app/outputs/flutter-apk/app-release.apk"
+          if [ ! -s "$apk" ]; then
+            echo "Flutter build did not produce a non-empty APK at $apk"
             exit 1
           fi
-          cp "$apk" build/app/outputs/flutter-apk/app-release.apk
-          test -s build/app/outputs/flutter-apk/app-release.apk
-          sha256sum build/app/outputs/flutter-apk/app-release.apk | tee build/app/outputs/flutter-apk/SHA256SUMS.txt
-          ls -lh build/app/outputs/flutter-apk/app-release.apk
+          unzip -t "$apk"
+          sha256sum "$apk" | tee build/app/outputs/flutter-apk/SHA256SUMS.txt
+          ls -lh "$apk"
       - name: Upload installable test APK
         uses: actions/upload-artifact@v4
         with:
