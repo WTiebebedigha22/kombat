@@ -1,0 +1,84 @@
+import 'package:flutter/material.dart';
+import '../models/character_data.dart';
+
+typedef FighterSelection = ({String player1Id, String player2Id});
+
+class FighterSelectScreen extends StatefulWidget {
+  const FighterSelectScreen({super.key, required this.player1Id, required this.player2Id});
+  final String player1Id;
+  final String player2Id;
+  @override
+  State<FighterSelectScreen> createState() => _FighterSelectScreenState();
+}
+
+class _FighterSelectScreenState extends State<FighterSelectScreen> {
+  static const blue = Color(0xFF39A9FF), red = Color(0xFFE34C55), gold = Color(0xFFE7B15B);
+  late String p1, p2;
+  @override
+  void initState() { super.initState(); p1 = widget.player1Id; p2 = widget.player2Id; }
+  CharacterData get one => characterRoster.firstWhere((f) => f.id == p1, orElse: () => characterRoster.first);
+  CharacterData get two => characterRoster.firstWhere((f) => f.id == p2, orElse: () => characterRoster[1]);
+  void select(String id, int player) => setState(() { if (player == 1) { p1 = id; } else { p2 = id; } });
+  void random() { final pool = characterRoster.where((f) => f.id != p2).toList()..shuffle(); if (pool.isNotEmpty) select(pool.first.id, 1); }
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: const Color(0xFF08070B),
+    body: DecoratedBox(
+      decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xFF38202A), Color(0xFF160F16), Color(0xFF07070A)], radius: 1.2)),
+      child: SafeArea(child: LayoutBuilder(builder: (context, c) {
+        final compact = c.maxHeight < 520;
+        return Padding(padding: const EdgeInsets.all(12), child: Column(children: [
+          Row(children: [
+            IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: Colors.white70)),
+            const Spacer(), const Text('CHOOSE YOUR CHAMPION', style: TextStyle(color: gold, fontWeight: FontWeight.w900, letterSpacing: 2)), const Spacer(),
+            TextButton(onPressed: () => Navigator.pop(context, (player1Id: p1, player2Id: p2)), child: const Text('CONFIRM ›', style: TextStyle(color: gold))),
+          ]),
+          Expanded(child: Row(children: [
+            Expanded(child: _preview(one, 'P1', blue, compact)),
+            const SizedBox(width: 12),
+            Expanded(child: _preview(two, 'P2', red, compact)),
+          ])),
+          Row(children: [
+            Text(one.name.toUpperCase(), style: const TextStyle(color: blue, fontWeight: FontWeight.w900)),
+            const Spacer(), const Text('FIGHTER ROSTER', style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: 2)),
+            const Spacer(), Text(two.name.toUpperCase(), style: const TextStyle(color: red, fontWeight: FontWeight.w900)),
+          ]),
+          const SizedBox(height: 7),
+          SizedBox(height: compact ? 76 : 96, child: GridView.builder(
+            physics: const NeverScrollableScrollPhysics(), itemCount: characterRoster.length + 1,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 9, crossAxisSpacing: 5, mainAxisSpacing: 5, childAspectRatio: 1.02),
+            itemBuilder: (context, i) => i == characterRoster.length ? _randomTile() : _tile(characterRoster[i]),
+          )),
+        ]));
+      })),
+    ),
+  );
+  Widget _preview(CharacterData f, String tag, Color accent, bool compact) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 240),
+    child: Column(key: ValueKey(f.id), mainAxisAlignment: MainAxisAlignment.center, children: [
+      Container(width: compact ? 110 : 160, height: compact ? 110 : 160, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent, width: 2), boxShadow: [BoxShadow(color: accent.withValues(alpha: .3), blurRadius: 25)]), child: ClipOval(child: _portrait(f))),
+      const SizedBox(height: 8), Text(tag, style: TextStyle(color: accent, fontWeight: FontWeight.w900, letterSpacing: 2)),
+      Text(f.name.toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18), textAlign: TextAlign.center),
+      Text(f.culture.toUpperCase(), style: const TextStyle(color: Colors.white54, fontSize: 9), textAlign: TextAlign.center),
+      Text(f.specialMoveName.toUpperCase(), style: const TextStyle(color: gold, fontSize: 9), textAlign: TextAlign.center),
+    ]),
+  );
+  Widget _portrait(CharacterData f) => f.portraitPath.isEmpty
+    ? Center(child: Text(f.name.characters.first.toUpperCase(), style: const TextStyle(color: gold, fontSize: 42, fontWeight: FontWeight.w900)))
+    : Image.asset(f.portraitPath, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Center(child: Text(f.name.characters.first.toUpperCase(), style: const TextStyle(color: gold, fontSize: 42))));
+  Widget _tile(CharacterData f) {
+    final a = f.id == p1, b = f.id == p2, dual = a && b;
+    final color = dual ? gold : a ? blue : b ? red : Colors.white24;
+    return InkWell(onTap: () { if (a && !b) { select(f.id, 2); } else { select(f.id, 1); } },
+      child: AnimatedContainer(duration: const Duration(milliseconds: 150), padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(color: const Color(0xFF17131A), border: Border.all(color: color, width: a || b ? 2 : 1)),
+        child: Column(children: [
+          Expanded(child: ClipRect(child: _portrait(f))),
+          Text(f.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 7)),
+          if (a || b) Text(dual ? 'P1/P2' : a ? 'P1' : 'P2', style: TextStyle(color: color, fontSize: 7, fontWeight: FontWeight.w900)),
+        ]),
+      ),
+    );
+  }
+  Widget _randomTile() => InkWell(onTap: random, child: Container(decoration: BoxDecoration(color: const Color(0xFF21171A), border: Border.all(color: gold)), child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('?', style: TextStyle(color: gold, fontSize: 28, fontWeight: FontWeight.w900)), Text('RANDOM', style: TextStyle(color: Colors.white70, fontSize: 7))])));
+}
