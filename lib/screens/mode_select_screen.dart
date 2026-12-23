@@ -808,7 +808,21 @@ class FightScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              loadingBuilder: (_) => const KombatLoadingScreen(),
+              loadingBuilder: (_) => ValueListenableBuilder<double>(
+                valueListenable: game.loadProgress,
+                builder: (context, progress, _) => KombatLoadingScreen(
+                  progress: progress,
+                  status: progress < .3
+                      ? 'LOADING ARENA'
+                      : progress < .55
+                          ? 'LOADING PLAYER ONE'
+                          : progress < .75
+                              ? 'LOADING PLAYER TWO'
+                              : progress < 1
+                                  ? 'INITIALIZING COMBAT'
+                                  : 'ENTERING THE ARENA',
+                ),
+              ),
               errorBuilder: (_, error) => Center(
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 560),
