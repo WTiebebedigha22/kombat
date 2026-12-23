@@ -56,7 +56,7 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
   Widget _preview(CharacterData f, String tag, Color accent, bool compact) => AnimatedSwitcher(
     duration: const Duration(milliseconds: 240),
     child: Column(key: ValueKey(f.id), mainAxisAlignment: MainAxisAlignment.center, children: [
-      Container(width: compact ? 110 : 160, height: compact ? 110 : 160, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent, width: 2), boxShadow: [BoxShadow(color: accent.withValues(alpha: .3), blurRadius: 25)]), child: ClipOval(child: _portrait(f))),
+      Container(width: compact ? 84 : 160, height: compact ? 84 : 160, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent, width: 2), boxShadow: [BoxShadow(color: accent.withValues(alpha: .3), blurRadius: 25)]), child: ClipOval(child: _portrait(f))),
       const SizedBox(height: 8), Text(tag, style: TextStyle(color: accent, fontWeight: FontWeight.w900, letterSpacing: 2)),
       Text(f.name.toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18), textAlign: TextAlign.center),
       Text(f.culture.toUpperCase(), style: const TextStyle(color: Colors.white54, fontSize: 9), textAlign: TextAlign.center),
