@@ -2,6 +2,8 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
 import '../game/kombat_game.dart';
+import 'fighter_select_screen.dart';
+import '../widgets/kombat_loading_screen.dart';
 import '../models/arena_data.dart';
 import '../models/character_data.dart';
 import '../models/game_mode.dart';
@@ -662,25 +664,34 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
   );
 
   Widget _fighterSelector(String playerLabel, String selected, ValueChanged<String> onChanged) {
-  final fighter = characterRoster.firstWhere((item) => item.id == selected, orElse: () => characterRoster.first);
-  return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Row(children: [Expanded(child: Text(fighter.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFFFD36A), fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.1))), Text('${characterRoster.indexOf(fighter) + 1}/${characterRoster.length}', style: const TextStyle(color: _muted, fontSize: 10, fontWeight: FontWeight.w800))]),
-    const SizedBox(height: 4),
-    Text(fighter.culture.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 9, letterSpacing: 1.2)),
-    const SizedBox(height: 12),
-    SizedBox(height: 116, child: ListView.separated(scrollDirection: Axis.horizontal, physics: const BouncingScrollPhysics(), itemCount: characterRoster.length, separatorBuilder: (_, __) => const SizedBox(width: 8), itemBuilder: (context, index) {
-      final item = characterRoster[index]; final active = item.id == selected;
-      return Semantics(button: true, selected: active, label: '${item.name}, ${item.culture}', child: Material(color: Colors.transparent, child: InkWell(onTap: () => onChanged(item.id), borderRadius: BorderRadius.circular(8), child: AnimatedContainer(duration: const Duration(milliseconds: 180), width: 82, padding: const EdgeInsets.fromLTRB(5, 7, 5, 6), decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: active ? const [Color(0xFF76501F), Color(0xFF302018)] : const [Color(0xFF29232B), Color(0xFF151219)]), border: Border.all(color: active ? const Color(0xFFFFD36A) : Colors.white12, width: active ? 2 : 1), boxShadow: active ? [BoxShadow(color: const Color(0xFFFFC34D).withValues(alpha: .22), blurRadius: 12)] : const []), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Expanded(child: Stack(alignment: Alignment.center, children: [Container(width: 54, height: 54, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0D0B10), border: Border.all(color: active ? const Color(0xFFFFD36A) : Colors.white24)), child: item.portraitPath.isNotEmpty ? ClipOval(child: Image.asset(item.portraitPath, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _fighterInitial(item))) : _fighterInitial(item)), if (active) const Positioned(right: 0, bottom: 0, child: Icon(Icons.check_circle, color: Color(0xFFFFD36A), size: 16))] )),
-        const SizedBox(height: 5), Text(item.name.toUpperCase(), maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(color: active ? const Color(0xFFFFD36A) : Colors.white70, fontSize: 9, height: 1.05, fontWeight: FontWeight.w900)),
-      ])))));
-    })),
-    const SizedBox(height: 10),
-    Text(fighter.specialMoveName.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
-    const SizedBox(height: 3),
-    Text(fighter.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60, fontSize: 10, height: 1.25)),
-  ]);
-}
+    final fighter = characterRoster.firstWhere((item) => item.id == selected, orElse: () => characterRoster.first);
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        icon: Icon(Icons.sports_martial_arts_rounded, color: playerLabel == 'PLAYER ONE' ? const Color(0xFF39A9FF) : const Color(0xFFE34C55)),
+        label: Text('OPEN FIGHTER SELECT  •  ${fighter.name.toUpperCase()}'),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Colors.white,
+          side: BorderSide(color: playerLabel == 'PLAYER ONE' ? const Color(0xFF39A9FF) : const Color(0xFFE34C55)),
+          padding: const EdgeInsets.symmetric(vertical: 13),
+        ),
+        onPressed: () async {
+          final result = await Navigator.of(context).push<FighterSelection>(
+            MaterialPageRoute(builder: (_) => FighterSelectScreen(
+              player1Id: player1CharacterId,
+              player2Id: player2CharacterId,
+            )),
+          );
+          if (result != null && mounted) {
+            setState(() {
+              player1CharacterId = result.player1Id;
+              player2CharacterId = result.player2Id;
+            });
+          }
+        },
+      ),
+    );
+  }
 
 }
 
@@ -797,19 +808,7 @@ class FightScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              loadingBuilder: (_) => const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(color: Color(0xFFE7B15B)),
-                    SizedBox(height: 14),
-                    Text('PREPARING THE ARENA', style: TextStyle(
-                      color: Color(0xFFE7B15B), fontWeight: FontWeight.w900,
-                      letterSpacing: 2, decoration: TextDecoration.none,
-                    )),
-                  ],
-                ),
-              ),
+              loadingBuilder: (_) => const KombatLoadingScreen(),
               errorBuilder: (_, error) => Center(
                 child: Container(
                   constraints: const BoxConstraints(maxWidth: 560),
