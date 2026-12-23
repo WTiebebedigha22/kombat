@@ -44,9 +44,9 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
             const Spacer(), Text(two.name.toUpperCase(), style: const TextStyle(color: red, fontWeight: FontWeight.w900)),
           ]),
           const SizedBox(height: 7),
-          SizedBox(height: compact ? 76 : 96, child: GridView.builder(
+          SizedBox(height: (c.maxHeight * .30).clamp(96.0, 240.0), child: GridView.builder(
             physics: const NeverScrollableScrollPhysics(), itemCount: characterRoster.length + 1,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 9, crossAxisSpacing: 5, mainAxisSpacing: 5, childAspectRatio: 1.02),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 9, crossAxisSpacing: 5, mainAxisSpacing: 5, childAspectRatio: 1.5),
             itemBuilder: (context, i) => i == characterRoster.length ? _randomTile() : _tile(characterRoster[i]),
           )),
         ]));
