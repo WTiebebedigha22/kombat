@@ -89,6 +89,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   }) : rules = GameRules.forMode(mode, difficulty: difficulty);
 
   @override
+  final ValueNotifier<double> loadProgress = ValueNotifier<double>(0.04);
+
   Future<void> onLoad() async {
     final initialArenaId = rules.mode == GameMode.bossChallenge
         ? BossChallenge.encounterAt(bossStartIndex).arenaId
@@ -100,6 +102,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     arena = ArenaComponent(arena: selectedArena);
     arenaHazards = ArenaHazardController(arena: selectedArena);
     await add(arena);
+    loadProgress.value = 0.22;
 
     final isLadderMode = rules.mode == GameMode.story ||
         rules.mode == GameMode.arcade ||
@@ -172,11 +175,13 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     );
     player1 = GenericFighter(side: FighterSide.left, character: fighter1Data);
     await add(player1);
+    loadProgress.value = 0.48;
     final initialOpponent = rules.mode == GameMode.bossChallenge
         ? BossChallenge.empoweredFighter(fighter2Data, bossStartIndex)
         : fighter2Data;
     player2 = GenericFighter(side: FighterSide.right, character: initialOpponent);
     await add(player2);
+    loadProgress.value = 0.68;
     player2.infiniteHealth = rules.mode == GameMode.practice && dummyInfiniteHealth;
     player2.incomingDamageMultiplier = practiceDamageScale;
 
@@ -203,6 +208,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     );
     _inputHandlerInitialized = true;
     await inputHandler.initializeGamepads();
+    loadProgress.value = 0.84;
     if (rules.cpuControlledPlayerTwo) {
       cpu = CombatAi(
         self: player2,
@@ -229,6 +235,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     ));
 
     modeProgression.start();
+    loadProgress.value = 1.0;
     unawaited(audio.startMusic());
     if (rules.mode == GameMode.story) {
       storyChapterIntro.value = StoryCampaign.chaptersFor(player1CharacterId)[storyStartIndex];
@@ -244,6 +251,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     }
     unawaited(audio.dispose());
     gamepadStatus.dispose();
+    loadProgress.dispose();
     storyEnding.dispose();
     storyChapterIntro.dispose();
     storyChapterVictory.dispose();
