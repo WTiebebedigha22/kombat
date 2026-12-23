@@ -96,12 +96,12 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                           SizedBox(width: itemWidth, child: _selectorCard(
                             icon: Icons.shield_rounded,
                             label: 'PLAYER ONE',
-                            child: _fighterDropdown(player1CharacterId, (value) => setState(() => player1CharacterId = value)),
+                            child: _fighterSelector('PLAYER ONE', player1CharacterId, (value) => setState(() => player1CharacterId = value)),
                           )),
                           SizedBox(width: itemWidth, child: _selectorCard(
                             icon: Icons.sports_kabaddi_rounded,
                             label: 'PLAYER TWO',
-                            child: _fighterDropdown(player2CharacterId, (value) => setState(() => player2CharacterId = value)),
+                            child: _fighterSelector('PLAYER TWO', player2CharacterId, (value) => setState(() => player2CharacterId = value)),
                           )),
                           SizedBox(width: itemWidth, child: _selectorCard(
                             icon: Icons.account_tree_rounded,
@@ -661,17 +661,28 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
     ),
   );
 
-  Widget _fighterDropdown(String selected, ValueChanged<String> onChanged) => DropdownButtonHideUnderline(
-    child: DropdownButton<String>(
-      value: selected,
-      isExpanded: true,
-      dropdownColor: _panel,
-      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
-      items: [for (final fighter in characterRoster) DropdownMenuItem(value: fighter.id, child: Text(fighter.name, overflow: TextOverflow.ellipsis))],
-      onChanged: (value) { if (value != null) onChanged(value); },
-    ),
-  );
+  Widget _fighterSelector(String playerLabel, String selected, ValueChanged<String> onChanged) {
+  final fighter = characterRoster.firstWhere((item) => item.id == selected, orElse: () => characterRoster.first);
+  return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Row(children: [Expanded(child: Text(fighter.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFFFD36A), fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.1))), Text('${characterRoster.indexOf(fighter) + 1}/${characterRoster.length}', style: const TextStyle(color: _muted, fontSize: 10, fontWeight: FontWeight.w800))]),
+    const SizedBox(height: 4),
+    Text(fighter.culture.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 9, letterSpacing: 1.2)),
+    const SizedBox(height: 12),
+    SizedBox(height: 116, child: ListView.separated(scrollDirection: Axis.horizontal, physics: const BouncingScrollPhysics(), itemCount: characterRoster.length, separatorBuilder: (_, __) => const SizedBox(width: 8), itemBuilder: (context, index) {
+      final item = characterRoster[index]; final active = item.id == selected;
+      return Semantics(button: true, selected: active, label: '${item.name}, ${item.culture}', child: Material(color: Colors.transparent, child: InkWell(onTap: () => onChanged(item.id), borderRadius: BorderRadius.circular(8), child: AnimatedContainer(duration: const Duration(milliseconds: 180), width: 82, padding: const EdgeInsets.fromLTRB(5, 7, 5, 6), decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: active ? const [Color(0xFF76501F), Color(0xFF302018)] : const [Color(0xFF29232B), Color(0xFF151219)]), border: Border.all(color: active ? const Color(0xFFFFD36A) : Colors.white12, width: active ? 2 : 1), boxShadow: active ? [BoxShadow(color: const Color(0xFFFFC34D).withValues(alpha: .22), blurRadius: 12)] : const []), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Expanded(child: Stack(alignment: Alignment.center, children: [Container(width: 54, height: 54, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF0D0B10), border: Border.all(color: active ? const Color(0xFFFFD36A) : Colors.white24)), child: item.portraitPath.isNotEmpty ? ClipOval(child: Image.asset(item.portraitPath, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _fighterInitial(item))) : _fighterInitial(item)), if (active) const Positioned(right: 0, bottom: 0, child: Icon(Icons.check_circle, color: Color(0xFFFFD36A), size: 16))] )),
+        const SizedBox(height: 5), Text(item.name.toUpperCase(), maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(color: active ? const Color(0xFFFFD36A) : Colors.white70, fontSize: 9, height: 1.05, fontWeight: FontWeight.w900)),
+      ])))));
+    })),
+    const SizedBox(height: 10),
+    Text(fighter.specialMoveName.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _gold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
+    const SizedBox(height: 3),
+    Text(fighter.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60, fontSize: 10, height: 1.25)),
+  ]);
 }
+
+Widget _fighterInitial(CharacterData fighter) => Center(child: Text(fighter.name.characters.first.toUpperCase(), style: const TextStyle(color: Color(0xFFFFD36A), fontSize: 25, fontWeight: FontWeight.w900)));
 
 class _ModeCard extends StatelessWidget {
   final String title;
