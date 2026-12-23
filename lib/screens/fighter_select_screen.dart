@@ -14,12 +14,13 @@ class FighterSelectScreen extends StatefulWidget {
 class _FighterSelectScreenState extends State<FighterSelectScreen> {
   static const blue = Color(0xFF39A9FF), red = Color(0xFFE34C55), gold = Color(0xFFE7B15B);
   late String p1, p2;
+  int activePlayer = 1;
   @override
   void initState() { super.initState(); p1 = widget.player1Id; p2 = widget.player2Id; }
   CharacterData get one => characterRoster.firstWhere((f) => f.id == p1, orElse: () => characterRoster.first);
   CharacterData get two => characterRoster.firstWhere((f) => f.id == p2, orElse: () => characterRoster[1]);
   void select(String id, int player) => setState(() { if (player == 1) { p1 = id; } else { p2 = id; } });
-  void random() { final pool = characterRoster.where((f) => f.id != p2).toList()..shuffle(); if (pool.isNotEmpty) select(pool.first.id, 1); }
+  void random() { final pool = characterRoster.where((f) => f.id != (activePlayer == 1 ? p2 : p1)).toList()..shuffle(); if (pool.isNotEmpty) setState(() { if (activePlayer == 1) { p1 = pool.first.id; } else { p2 = pool.first.id; } activePlayer = activePlayer == 1 ? 2 : 1; }); }
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFF08070B),
@@ -40,7 +41,7 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
           ])),
           Row(children: [
             Text(one.name.toUpperCase(), style: const TextStyle(color: blue, fontWeight: FontWeight.w900)),
-            const Spacer(), const Text('FIGHTER ROSTER', style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: 2)),
+            const Spacer(), const Text('SELECTING P${activePlayer}', style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: 2)),
             const Spacer(), Text(two.name.toUpperCase(), style: const TextStyle(color: red, fontWeight: FontWeight.w900)),
           ]),
           const SizedBox(height: 7),
@@ -69,7 +70,7 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
   Widget _tile(CharacterData f) {
     final a = f.id == p1, b = f.id == p2, dual = a && b;
     final color = dual ? gold : a ? blue : b ? red : Colors.white24;
-    return InkWell(onTap: () { if (a && !b) { select(f.id, 2); } else { select(f.id, 1); } },
+    return InkWell(onTap: () => setState(() { if (activePlayer == 1) { p1 = f.id; } else { p2 = f.id; } activePlayer = activePlayer == 1 ? 2 : 1; }),
       child: AnimatedContainer(duration: const Duration(milliseconds: 150), padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(color: const Color(0xFF17131A), border: Border.all(color: color, width: a || b ? 2 : 1)),
         child: Column(children: [
