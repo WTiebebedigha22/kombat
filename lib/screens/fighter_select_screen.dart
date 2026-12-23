@@ -19,7 +19,6 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
   void initState() { super.initState(); p1 = widget.player1Id; p2 = widget.player2Id; }
   CharacterData get one => characterRoster.firstWhere((f) => f.id == p1, orElse: () => characterRoster.first);
   CharacterData get two => characterRoster.firstWhere((f) => f.id == p2, orElse: () => characterRoster[1]);
-  void select(String id, int player) => setState(() { if (player == 1) { p1 = id; } else { p2 = id; } });
   void random() { final pool = characterRoster.where((f) => f.id != (activePlayer == 1 ? p2 : p1)).toList()..shuffle(); if (pool.isNotEmpty) setState(() { if (activePlayer == 1) { p1 = pool.first.id; } else { p2 = pool.first.id; } activePlayer = activePlayer == 1 ? 2 : 1; }); }
   @override
   Widget build(BuildContext context) => Scaffold(
