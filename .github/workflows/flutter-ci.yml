@@ -119,3 +119,5 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Run tests
         run: flutter test
+      - name: Build web with WebGPU entrypoint
+        run: flutter build web --release

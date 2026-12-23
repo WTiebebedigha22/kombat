@@ -2,6 +2,8 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
 import '../game/kombat_game.dart';
+import 'fighter_select_screen.dart';
+import '../widgets/kombat_loading_screen.dart';
 import '../models/arena_data.dart';
 import '../models/character_data.dart';
 import '../models/game_mode.dart';
@@ -63,7 +65,7 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF201722), _ink, Color(0xFF080A10)],
+            colors: [Color(0xFF2B1018), Color(0xFF100C12), _ink, Color(0xFF050609)],
           ),
         ),
         child: SafeArea(
@@ -96,12 +98,12 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
                           SizedBox(width: itemWidth, child: _selectorCard(
                             icon: Icons.shield_rounded,
                             label: 'PLAYER ONE',
-                            child: _fighterDropdown(player1CharacterId, (value) => setState(() => player1CharacterId = value)),
+                            child: _fighterSelector('PLAYER ONE', player1CharacterId, (value) => setState(() => player1CharacterId = value)),
                           )),
                           SizedBox(width: itemWidth, child: _selectorCard(
                             icon: Icons.sports_kabaddi_rounded,
                             label: 'PLAYER TWO',
-                            child: _fighterDropdown(player2CharacterId, (value) => setState(() => player2CharacterId = value)),
+                            child: _fighterSelector('PLAYER TWO', player2CharacterId, (value) => setState(() => player2CharacterId = value)),
                           )),
                           SizedBox(width: itemWidth, child: _selectorCard(
                             icon: Icons.account_tree_rounded,
@@ -577,41 +579,58 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
     }
   }
 
-  Widget _buildBrand() => const Column(
+  Widget _buildBrand() => Column(
     children: [
-      Text('KOMBAT', textAlign: TextAlign.center, style: TextStyle(
-        color: _gold, fontSize: 42, fontWeight: FontWeight.w900,
-        letterSpacing: 9, height: 1.05,
+      Container(width: 54, height: 54,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const LinearGradient(colors: [Color(0xFFE7B15B), Color(0xFF8C2029)]),
+          boxShadow: [BoxShadow(color: const Color(0xFFB9232D).withValues(alpha: .35), blurRadius: 24, spreadRadius: 2)],
+          border: Border.all(color: const Color(0xFFFFD98A), width: 1.2),
+        ),
+        child: const Icon(Icons.local_fire_department_rounded, color: Color(0xFF160B0D), size: 31),
+      ),
+      const SizedBox(height: 10),
+      const Text('KOMBAT', textAlign: TextAlign.center, style: TextStyle(
+        color: _gold, fontSize: 43, fontWeight: FontWeight.w900, letterSpacing: 10, height: 1.0,
+        shadows: [Shadow(color: Color(0xFFB9232D), blurRadius: 20)],
       )),
-      SizedBox(height: 7),
-      Text('LEGENDS OF THE ANCESTORS', textAlign: TextAlign.center, style: TextStyle(
-        color: Colors.white70, fontSize: 11, letterSpacing: 3.2, fontWeight: FontWeight.w600,
+      const SizedBox(height: 7),
+      const Text('LEGENDS OF THE ANCESTORS', textAlign: TextAlign.center, style: TextStyle(
+        color: Colors.white70, fontSize: 10, letterSpacing: 3.5, fontWeight: FontWeight.w700,
+      )),
+      const SizedBox(height: 13),
+      Container(width: 150, height: 1, decoration: const BoxDecoration(
+        gradient: LinearGradient(colors: [Colors.transparent, _gold, Colors.transparent]),
       )),
     ],
   );
 
   Widget _buildHero() => Container(
-    padding: const EdgeInsets.all(20),
+    padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: _gold.withValues(alpha: .35)),
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF3B2630), Color(0xFF19151E), Color(0xFF10131B)],
-      ),
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 24, offset: const Offset(0, 12))],
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: _gold.withValues(alpha: .48)),
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xFF4A1720), Color(0xFF211018), Color(0xFF100D12)]),
+      boxShadow: [BoxShadow(color: const Color(0xFF9D1E2B).withValues(alpha: .18), blurRadius: 28, offset: const Offset(0, 12))],
     ),
-    child: const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('LEGENDS RISE.', style: TextStyle(color: _gold, fontSize: 10, letterSpacing: 2.5, fontWeight: FontWeight.w800)),
-        SizedBox(height: 8),
-        Text('Choose your champion.', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, height: 1.1)),
-        SizedBox(height: 7),
-        Text('Enter an original fighting world inspired by the stories, spirits and heroes of African traditions.', style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.45)),
-      ],
-    ),
+    child: Row(children: [
+      Container(width: 5, height: 104, decoration: BoxDecoration(
+        color: const Color(0xFFE7B15B), borderRadius: BorderRadius.circular(5),
+        boxShadow: [BoxShadow(color: _gold.withValues(alpha: .45), blurRadius: 12)],
+      )),
+      const SizedBox(width: 16),
+      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('THE ANCESTORS AWAKEN', style: TextStyle(color: _gold, fontSize: 10, letterSpacing: 2.4, fontWeight: FontWeight.w900)),
+        SizedBox(height: 9),
+        Text('CHOOSE YOUR\\nCHAMPION.', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900, height: 1.0, letterSpacing: .8)),
+        SizedBox(height: 9),
+        Text('A mythic combat saga. One arena. No surrender.', style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.4)),
+      ])),
+      const SizedBox(width: 8),
+      const Icon(Icons.shield_moon_rounded, size: 58, color: Color(0x66E7B15B)),
+    ]),
   );
 
   Widget _sectionTitle(String title, String subtitle) => Column(
@@ -644,16 +663,36 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
     ),
   );
 
-  Widget _fighterDropdown(String selected, ValueChanged<String> onChanged) => DropdownButtonHideUnderline(
-    child: DropdownButton<String>(
-      value: selected,
-      isExpanded: true,
-      dropdownColor: _panel,
-      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
-      items: [for (final fighter in characterRoster) DropdownMenuItem(value: fighter.id, child: Text(fighter.name, overflow: TextOverflow.ellipsis))],
-      onChanged: (value) { if (value != null) onChanged(value); },
-    ),
-  );
+  Widget _fighterSelector(String playerLabel, String selected, ValueChanged<String> onChanged) {
+    final fighter = characterRoster.firstWhere((item) => item.id == selected, orElse: () => characterRoster.first);
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        icon: Icon(Icons.sports_martial_arts_rounded, color: playerLabel == 'PLAYER ONE' ? const Color(0xFF39A9FF) : const Color(0xFFE34C55)),
+        label: Text('OPEN FIGHTER SELECT  •  ${fighter.name.toUpperCase()}'),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Colors.white,
+          side: BorderSide(color: playerLabel == 'PLAYER ONE' ? const Color(0xFF39A9FF) : const Color(0xFFE34C55)),
+          padding: const EdgeInsets.symmetric(vertical: 13),
+        ),
+        onPressed: () async {
+          final result = await Navigator.of(context).push<FighterSelection>(
+            MaterialPageRoute(builder: (_) => FighterSelectScreen(
+              player1Id: player1CharacterId,
+              player2Id: player2CharacterId,
+            )),
+          );
+          if (result != null && mounted) {
+            setState(() {
+              player1CharacterId = result.player1Id;
+              player2CharacterId = result.player2Id;
+            });
+          }
+        },
+      ),
+    );
+  }
+
 }
 
 class _ModeCard extends StatelessWidget {
@@ -669,20 +708,29 @@ class _ModeCard extends StatelessWidget {
     color: Colors.transparent,
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(8),
       child: Ink(
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          color: _panel,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF76502E).withValues(alpha: .65)),
+          gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
+            colors: [Color(0xFF26141A), Color(0xFF151218), Color(0xFF111016)]),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color(0xFF8E5D3C).withValues(alpha: .58)),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .24), blurRadius: 12, offset: const Offset(0, 6))],
         ),
-        child: Row(
-          children: [
+        child: Row(children: [
+            Container(width: 4, height: 54, decoration: BoxDecoration(
+              color: const Color(0xFFB9232D), borderRadius: BorderRadius.circular(4),
+            )),
+            const SizedBox(width: 10),
             Container(
               width: 42,
               height: 42,
-              decoration: BoxDecoration(color: _gold.withValues(alpha: .12), borderRadius: BorderRadius.circular(11)),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [_gold.withValues(alpha: .22), const Color(0xFFB9232D).withValues(alpha: .12)]),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: _gold.withValues(alpha: .22)),
+              ),
               child: Icon(icon, color: _gold, size: 21),
             ),
             const SizedBox(width: 12),
@@ -732,11 +780,6 @@ class FightScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.4)),
-        backgroundColor: const Color(0xFF15131A),
-        foregroundColor: Colors.white,
-      ),
       body: Builder(builder: (context) {
         final game = KombatGame(
           mode: mode,
@@ -752,10 +795,90 @@ class FightScreen extends StatelessWidget {
         return Stack(
           fit: StackFit.expand,
           children: [
-            GameWidget(game: game),
+            GameWidget(
+              game: game,
+              backgroundBuilder: (_) => const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF1B0B10), Color(0xFF08070A)],
+                  ),
+                ),
+              ),
+              loadingBuilder: (_) => ValueListenableBuilder<double>(
+                valueListenable: game.loadProgress,
+                builder: (context, progress, _) => KombatLoadingScreen(
+                  progress: progress,
+                  status: progress < .3
+                      ? 'LOADING ARENA'
+                      : progress < .55
+                          ? 'LOADING PLAYER ONE'
+                          : progress < .75
+                              ? 'LOADING PLAYER TWO'
+                              : progress < 1
+                                  ? 'INITIALIZING COMBAT'
+                                  : 'ENTERING THE ARENA',
+                ),
+              ),
+              errorBuilder: (_, error) => Center(
+                child: Container(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  margin: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF171116),
+                    border: Border.all(color: const Color(0xFFB9232D)),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('ARENA INITIALIZATION FAILED', textAlign: TextAlign.center,
+                        style: TextStyle(color: Color(0xFFE7B15B), fontWeight: FontWeight.w900,
+                          letterSpacing: 1.5, decoration: TextDecoration.none)),
+                      const SizedBox(height: 12),
+                      SelectableText(error.toString(), textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white70, fontSize: 12,
+                          decoration: TextDecoration.none)),
+                      const SizedBox(height: 18),
+                      FilledButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('RETURN TO MENU'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 4,
+              left: 8,
+              child: SafeArea(
+                child: IconButton(
+                  tooltip: 'Return to menu',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  style: IconButton.styleFrom(
+                    backgroundColor: const Color(0xCC171116),
+                    side: const BorderSide(color: Color(0x66E7B15B)),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 12,
+              left: 64,
+              child: SafeArea(
+                child: Text(title, style: const TextStyle(
+                  color: Colors.white, fontWeight: FontWeight.w900,
+                  letterSpacing: 1.8, fontSize: 13,
+                )),
+              ),
+            ),
             Positioned.fill(child: HitboxDebugOverlay(game: game)),
             Positioned(
-              top: 58,
+              top: 54,
               left: 12,
               child: ValueListenableBuilder<String>(
                 valueListenable: game.gamepadStatus,
@@ -841,7 +964,7 @@ class FightScreen extends StatelessWidget {
               ),
             if (mode == GameMode.bossChallenge)
               Positioned(
-                top: 94, left: 12,
+                top: 92, left: 12,
                 child: ValueListenableBuilder<String>(
                   valueListenable: game.bossRoundLabel,
                   builder: (context, label, _) => DecoratedBox(
