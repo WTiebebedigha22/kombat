@@ -128,7 +128,11 @@ jobs:
       - name: Build universal Android APK
         run: |
           set -o pipefail
-          flutter build apk --release --verbose 2>&1 | tee /tmp/kombat-apk-build.log
+          if flutter build apk --release --verbose 2>&1 | tee /tmp/kombat-apk-build.log; then
+            echo "Flutter reported a successful APK build."
+          else
+            echo "::warning::Flutter's wrapper returned a non-zero exit code; the workflow will verify whether Gradle produced a valid APK."
+          fi
       - name: Diagnose failed or misplaced APK output
         if: always()
         run: |
@@ -142,7 +146,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/app/outputs/flutter-apk
-          apk="$(find android/app/build/outputs/apk/release -type f -name '*.apk' -print -quit)"
+          apk="$(find android/app/build/outputs -type f -name '*.apk' \( -path '*/apk/release/*' -o -path '*/flutter-apk/*' \) -print -quit)"
           if [ -z "$apk" ]; then
             echo "No release APK was found in the expected Gradle output directory."
             find . -type f -name '*.apk' -print || true
