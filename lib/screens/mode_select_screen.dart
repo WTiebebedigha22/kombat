@@ -682,6 +682,8 @@ class _ModeSelectScreenState extends State<ModeSelectScreen> {
   ]);
 }
 
+}
+
 Widget _fighterInitial(CharacterData fighter) => Center(child: Text(fighter.name.characters.first.toUpperCase(), style: const TextStyle(color: Color(0xFFFFD36A), fontSize: 25, fontWeight: FontWeight.w900)));
 
 class _ModeCard extends StatelessWidget {
