@@ -5,6 +5,7 @@ on:
   pull_request:
     branches:
       - master
+      - feature/13-procedural-arena-catalog
       - feature/boss-stage-transitions
     paths:
       - "lib/**"
