@@ -197,7 +197,7 @@ class ProceduralArenaStage extends ArenaStage {
       intensity: style.ambientIntensity,
     ));
     trackNode(world, MeshComponent(
-      position: Vector3(0, -.25, 0),
+      position: Vector3(0, -style.floorSize.y / 2, 0),
       mesh: CuboidMesh(
         size: style.floorSize,
         material: SpatialMaterial(albedoColor: style.floor),
