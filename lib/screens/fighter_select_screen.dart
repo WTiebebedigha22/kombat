@@ -55,7 +55,7 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
           SizedBox(height: rosterHeight, child: GridView.builder(
             physics: const NeverScrollableScrollPhysics(), itemCount: characterRoster.length + 1,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 9, crossAxisSpacing: 5, mainAxisSpacing: 5, childAspectRatio: rosterAspectRatio),
-            itemBuilder: (context, i) => i == 13 ? _randomTile() : _tile(characterRoster[i > 13 ? i - 1 : i]),
+            itemBuilder: (context, i) => i == 13 ? _randomTile(compact: compact) : _tile(characterRoster[i > 13 ? i - 1 : i], compact: compact),
           )),
         ]));
       })),
@@ -74,19 +74,25 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
   Widget _portrait(CharacterData f) => f.portraitPath.isEmpty
     ? Center(child: Text(f.name.characters.first.toUpperCase(), style: const TextStyle(color: gold, fontSize: 42, fontWeight: FontWeight.w900)))
     : Image.asset(f.portraitPath, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Center(child: Text(f.name.characters.first.toUpperCase(), style: const TextStyle(color: gold, fontSize: 42))));
-  Widget _tile(CharacterData f) {
+  Widget _tile(CharacterData f, {bool compact = false}) {
     final a = f.id == p1, b = f.id == p2, dual = a && b;
     final color = dual ? gold : a ? blue : b ? red : Colors.white24;
     return InkWell(key: ValueKey('fighter-${f.id}'), onTap: () => setState(() { if (activePlayer == 1) { p1 = f.id; } else { p2 = f.id; } activePlayer = activePlayer == 1 ? 2 : 1; }),
       child: AnimatedContainer(duration: const Duration(milliseconds: 150), padding: EdgeInsets.zero,
         decoration: BoxDecoration(color: const Color(0xFF17131A), border: Border.all(color: color, width: a || b ? 2 : 1)),
-        child: Column(children: [
-          Expanded(child: ClipRect(child: FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: 56, height: 56, child: _portrait(f))))),
-          Text(f.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 5)),
-          if (a || b) Text(dual ? 'P1/P2' : a ? 'P1' : 'P2', style: TextStyle(color: color, fontSize: 5, height: 1, fontWeight: FontWeight.w900)),
-        ]),
+        child: compact
+          ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(f.name.characters.first.toUpperCase(), style: const TextStyle(color: gold, fontSize: 9, height: 1, fontWeight: FontWeight.w900)),
+              Text(f.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 5, height: 1)),
+              if (a || b) Text(dual ? 'P1/P2' : a ? 'P1' : 'P2', style: TextStyle(color: color, fontSize: 5, height: 1, fontWeight: FontWeight.w900)),
+            ])
+          : Column(children: [
+              Expanded(child: ClipRect(child: FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: 56, height: 56, child: _portrait(f))))),
+              Text(f.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 5)),
+              if (a || b) Text(dual ? 'P1/P2' : a ? 'P1' : 'P2', style: TextStyle(color: color, fontSize: 5, height: 1, fontWeight: FontWeight.w900)),
+            ]),
       ),
     );
   }
-  Widget _randomTile() => InkWell(onTap: random, child: Container(decoration: BoxDecoration(color: const Color(0xFF21171A), border: Border.all(color: gold)), child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('?', style: TextStyle(color: gold, fontSize: 28, fontWeight: FontWeight.w900)), Text('RANDOM', style: TextStyle(color: Colors.white70, fontSize: 7))])));
+  Widget _randomTile({bool compact = false}) => InkWell(onTap: random, child: Container(decoration: BoxDecoration(color: const Color(0xFF21171A), border: Border.all(color: gold)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('?', style: TextStyle(color: gold, fontSize: compact ? 10 : 28, height: 1, fontWeight: FontWeight.w900)), Text('RANDOM', style: TextStyle(color: Colors.white70, fontSize: compact ? 5 : 7, height: 1))])));
 }
