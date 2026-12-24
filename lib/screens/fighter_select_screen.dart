@@ -27,7 +27,7 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
       decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xFF38202A), Color(0xFF160F16), Color(0xFF07070A)], radius: 1.2)),
       child: SafeArea(child: LayoutBuilder(builder: (context, c) {
         final compact = c.maxHeight < 520;
-        final rosterHeight = (c.maxHeight * (compact ? .25 : .30)).clamp(compact ? 84.0 : 96.0, 240.0).toDouble();
+        final rosterHeight = (c.maxHeight * (compact ? .19 : .30)).clamp(compact ? 64.0 : 96.0, 240.0).toDouble();
         final rosterTileWidth = (c.maxWidth - 64) / 9;
         // Leave a small vertical safety margin for fractional-pixel rounding in
         // compact landscape layouts (especially the selected-player labels).
@@ -43,12 +43,12 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
             const SizedBox(width: 12),
             Expanded(child: _preview(two, 'P2', red, compact)),
           ])),
-          Row(children: [
+          if (!compact) Row(children: [
             Text(one.name.toUpperCase(), style: const TextStyle(color: blue, fontWeight: FontWeight.w900)),
             const Spacer(), Text('SELECTING P${activePlayer}', style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: 2)),
             const Spacer(), Text(two.name.toUpperCase(), style: const TextStyle(color: red, fontWeight: FontWeight.w900)),
           ]),
-          SizedBox(height: compact ? 4 : 7),
+          SizedBox(height: compact ? 2 : 7),
           SizedBox(height: rosterHeight, child: GridView.builder(
             physics: const NeverScrollableScrollPhysics(), itemCount: characterRoster.length + 1,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 9, crossAxisSpacing: 5, mainAxisSpacing: 5, childAspectRatio: rosterAspectRatio),
@@ -75,12 +75,12 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
     final a = f.id == p1, b = f.id == p2, dual = a && b;
     final color = dual ? gold : a ? blue : b ? red : Colors.white24;
     return InkWell(key: ValueKey('fighter-${f.id}'), onTap: () => setState(() { if (activePlayer == 1) { p1 = f.id; } else { p2 = f.id; } activePlayer = activePlayer == 1 ? 2 : 1; }),
-      child: AnimatedContainer(duration: const Duration(milliseconds: 150), padding: const EdgeInsets.all(1),
+      child: AnimatedContainer(duration: const Duration(milliseconds: 150), padding: EdgeInsets.zero,
         decoration: BoxDecoration(color: const Color(0xFF17131A), border: Border.all(color: color, width: a || b ? 2 : 1)),
         child: Column(children: [
           Expanded(child: ClipRect(child: _portrait(f))),
-          Text(f.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 6)),
-          if (a || b) Text(dual ? 'P1/P2' : a ? 'P1' : 'P2', style: TextStyle(color: color, fontSize: 6, fontWeight: FontWeight.w900)),
+          Text(f.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 5)),
+          if (a || b) Text(dual ? 'P1/P2' : a ? 'P1' : 'P2', style: TextStyle(color: color, fontSize: 5, height: 1, fontWeight: FontWeight.w900)),
         ]),
       ),
     );
