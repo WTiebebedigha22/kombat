@@ -61,9 +61,9 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
   Widget _preview(CharacterData f, String tag, Color accent, bool compact) => AnimatedSwitcher(
     duration: const Duration(milliseconds: 240),
     child: Column(key: ValueKey(f.id), mainAxisAlignment: MainAxisAlignment.center, children: [
-      Container(width: compact ? 68 : 160, height: compact ? 68 : 160, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent, width: 2), boxShadow: [BoxShadow(color: accent.withValues(alpha: .3), blurRadius: 25)]), child: ClipOval(child: _portrait(f))),
-      const SizedBox(height: 4), Text(tag, style: TextStyle(color: accent, fontWeight: FontWeight.w900, letterSpacing: 2)),
-      Text(f.name.toUpperCase(), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: compact ? 15 : 18), textAlign: TextAlign.center),
+      Container(width: compact ? 56 : 160, height: compact ? 56 : 160, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent, width: 2), boxShadow: [BoxShadow(color: accent.withValues(alpha: .3), blurRadius: 25)]), child: ClipOval(child: _portrait(f))),
+      SizedBox(height: compact ? 2 : 4), Text(tag, style: TextStyle(color: accent, fontWeight: FontWeight.w900, letterSpacing: 2)),
+      Text(f.name.toUpperCase(), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: compact ? 14 : 18), textAlign: TextAlign.center),
       if (!compact) Text(f.culture.toUpperCase(), style: const TextStyle(color: Colors.white54, fontSize: 9), textAlign: TextAlign.center),
       if (!compact) Text(f.specialMoveName.toUpperCase(), style: const TextStyle(color: gold, fontSize: 9), textAlign: TextAlign.center),
     ]),
