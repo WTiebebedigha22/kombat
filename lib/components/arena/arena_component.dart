@@ -31,6 +31,9 @@ class ArenaComponent extends Component3D {
   }
 
   Future<void> _buildStage() async {
+    // Procedural stages are mounted by ArenaLoader; this component remains as
+    // the arena metadata/hazard anchor without drawing a duplicate base stage.
+    if (arena.environment.startsWith('procedural_')) return;
     final stone = arena.palette;
     const darkStone = 0xFF29232B;
     const trim = 0xFFE2B66D;
