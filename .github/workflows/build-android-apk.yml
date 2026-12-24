@@ -135,8 +135,8 @@ jobs:
           expected="build/app/outputs/flutter-apk/app-release.apk"
           if [ ! -s "$expected" ]; then
             echo "Flutter did not place the APK at its standard output path; searching build outputs."
-            find build -type f -name '*.apk' -print 2>/dev/null || true
-            candidate="$(find build -type f -name '*.apk' -size +0c -print -quit 2>/dev/null || true)"
+            find build android/app/build -type f -name '*.apk' -print 2>/dev/null || true
+            candidate="$(find build android/app/build -type f -name '*.apk' -size +0c -print -quit 2>/dev/null || true)"
             if [ -n "$candidate" ]; then
               mkdir -p "$(dirname "$expected")"
               cp "$candidate" "$expected"
