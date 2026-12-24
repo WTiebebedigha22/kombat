@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - feature/13-procedural-arena-catalog
       - feature/asset-import-3d-arenas
       - feature/fighter-animation-combat-foundation
       - feature/fighter-animation-combat-final
