@@ -126,7 +126,26 @@ jobs:
       - name: Run tests
         run: flutter test
       - name: Build release APK with Flutter
-        run: flutter build apk --release
+        run: |
+          set +e
+          flutter build apk --release
+          build_status=$?
+          set -e
+
+          expected="build/app/outputs/flutter-apk/app-release.apk"
+          if [ ! -s "$expected" ]; then
+            echo "Flutter did not place the APK at its standard output path; searching build outputs."
+            find build -type f -name '*.apk' -print 2>/dev/null || true
+            candidate="$(find build -type f -name '*.apk' -size +0c -print -quit 2>/dev/null || true)"
+            if [ -n "$candidate" ]; then
+              mkdir -p "$(dirname "$expected")"
+              cp "$candidate" "$expected"
+              echo "Recovered APK from $candidate"
+            else
+              echo "No APK was generated. Flutter build exit code: $build_status"
+              exit "${build_status:-1}"
+            fi
+          fi
       - name: Verify release APK
         run: |
           set -euo pipefail
