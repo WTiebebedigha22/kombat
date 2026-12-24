@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flame_3d/components.dart';
 import 'package:flame_3d/core.dart';
 import 'package:flame_3d/game.dart';
@@ -26,7 +24,6 @@ enum ArenaId {
 abstract class ArenaStage {
   final List<Component3D> _nodes = <Component3D>[];
   final List<LightComponent> _lights = <LightComponent>[];
-  World3D? _world;
   bool _mounted = false;
 
   ArenaId get id;
@@ -45,7 +42,6 @@ abstract class ArenaStage {
 
   Future<void> mount(World3D world) async {
     if (_mounted) return;
-    _world = world;
     try {
       await onMount(world);
       for (final node in _nodes) {
@@ -63,17 +59,16 @@ abstract class ArenaStage {
 
   Future<void> dispose() async {
     final mountedComponents = <Component3D>[..._nodes, ..._lights];
+    final removals = <Future<void>>[];
     for (final component in mountedComponents) {
-      if (component.isMounted) component.removeFromParent();
+      if (component.isMounted) {
+        removals.add(component.removed);
+        component.removeFromParent();
+      }
     }
-    await Future.wait(
-      mountedComponents
-          .where((component) => component.isMounted)
-          .map((component) => component.removed),
-    );
+    await Future.wait(removals);
     _nodes.clear();
     _lights.clear();
-    _world = null;
     _mounted = false;
   }
 }
