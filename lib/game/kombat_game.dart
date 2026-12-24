@@ -88,9 +88,9 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     this.bossStartIndex = 0,
   }) : rules = GameRules.forMode(mode, difficulty: difficulty);
 
-  @override
   final ValueNotifier<double> loadProgress = ValueNotifier<double>(0.04);
 
+  @override
   Future<void> onLoad() async {
     final initialArenaId = rules.mode == GameMode.bossChallenge
         ? BossChallenge.encounterAt(bossStartIndex).arenaId
