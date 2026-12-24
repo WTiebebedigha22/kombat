@@ -43,11 +43,14 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
             const SizedBox(width: 12),
             Expanded(child: _preview(two, 'P2', red, compact)),
           ])),
-          if (!compact) Row(children: [
-            Text(one.name.toUpperCase(), style: const TextStyle(color: blue, fontWeight: FontWeight.w900)),
-            const Spacer(), Text('SELECTING P${activePlayer}', style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: 2)),
-            const Spacer(), Text(two.name.toUpperCase(), style: const TextStyle(color: red, fontWeight: FontWeight.w900)),
-          ]),
+          if (compact)
+            Text('SELECTING P${activePlayer}', style: const TextStyle(color: Colors.white38, fontSize: 8, letterSpacing: 1.5, height: 1))
+          else
+            Row(children: [
+              Text(one.name.toUpperCase(), style: const TextStyle(color: blue, fontWeight: FontWeight.w900)),
+              const Spacer(), Text('SELECTING P${activePlayer}', style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: 2)),
+              const Spacer(), Text(two.name.toUpperCase(), style: const TextStyle(color: red, fontWeight: FontWeight.w900)),
+            ]),
           SizedBox(height: compact ? 2 : 7),
           SizedBox(height: rosterHeight, child: GridView.builder(
             physics: const NeverScrollableScrollPhysics(), itemCount: characterRoster.length + 1,
