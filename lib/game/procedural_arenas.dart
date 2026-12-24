@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flame_3d/camera.dart';
 import 'package:flame_3d/components.dart';
 import 'package:flame_3d/core.dart';
 import 'package:flame_3d/game.dart';
@@ -22,13 +23,12 @@ class _StageStyle {
     required this.keyPosition,
     required this.props,
     Vector3? floorSize,
-    this.keyIntensity = 1.2,
-    this.ambientIntensity = .5,
   }) : floorSize = floorSize ?? Vector3(18, .5, 11);
   final Color floor, keyColor, ambientColor;
   final Vector3 keyPosition, floorSize;
   final List<_Prop> props;
-  final double keyIntensity, ambientIntensity;
+  final double keyIntensity = 1.2;
+  final double ambientIntensity = .5;
 }
 
 final _styles = <ArenaId, _StageStyle>{
