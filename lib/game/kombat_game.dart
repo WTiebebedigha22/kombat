@@ -19,6 +19,8 @@ import '../systems/combo_tracker.dart';
 import '../systems/combat_rules.dart';
 import '../systems/arena_hazard_controller.dart';
 import 'match_manager.dart';
+import 'arena_stage.dart';
+import 'arena_loader.dart';
 import 'finisher_controller.dart';
 import 'mode_progression.dart';
 import 'story_progress_store.dart';
@@ -40,6 +42,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
   late GenericFighter player2;
   late ArenaComponent arena;
   late ArenaHazardController arenaHazards;
+  ArenaLoader? arenaLoader;
+  bool _hasProceduralArena = false;
   late MatchManager matchManager;
   late InputHandler inputHandler;
   late ModeProgression modeProgression;
@@ -102,6 +106,13 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
     arena = ArenaComponent(arena: selectedArena);
     arenaHazards = ArenaHazardController(arena: selectedArena);
     await add(arena);
+    if (selectedArena.environment.startsWith('procedural_')) {
+      final stageName = selectedArena.environment.substring('procedural_'.length);
+      final stageId = ArenaId.values.firstWhere((item) => item.name == stageName);
+      arenaLoader = ArenaLoader();
+      await arenaLoader!.load(world, stageId);
+      _hasProceduralArena = true;
+    }
     loadProgress.value = 0.22;
 
     final isLadderMode = rules.mode == GameMode.story ||
@@ -219,6 +230,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
 
     camera.position = Vector3(0, 4, 10);
     camera.target = Vector3(0, 1, 0);
+    if (!_hasProceduralArena) {
     add(LightComponent.point(
       position: Vector3(10, 20, 10),
       color: const Color(0xFFFFFFFF),
@@ -233,6 +245,7 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       color: const Color(0xFFFFFFFF),
       intensity: 0.3,
     ));
+    }
 
     modeProgression.start();
     loadProgress.value = 1.0;
@@ -250,6 +263,8 @@ class KombatGame extends FlameGame3D<World3D, CameraComponent3D> {
       unawaited(inputHandler.dispose());
     }
     unawaited(audio.dispose());
+    final activeArenaLoader = arenaLoader;
+    if (activeArenaLoader != null) unawaited(activeArenaLoader.dispose());
     gamepadStatus.dispose();
     loadProgress.dispose();
     storyEnding.dispose();
