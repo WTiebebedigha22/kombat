@@ -21,10 +21,10 @@ class _StageStyle {
     required this.ambientColor,
     required this.keyPosition,
     required this.props,
-    this.floorSize = Vector3(18, .5, 11),
+    Vector3? floorSize,
     this.keyIntensity = 1.2,
     this.ambientIntensity = .5,
-  });
+  }) : floorSize = floorSize ?? Vector3(18, .5, 11);
   final Color floor, keyColor, ambientColor;
   final Vector3 keyPosition, floorSize;
   final List<_Prop> props;
