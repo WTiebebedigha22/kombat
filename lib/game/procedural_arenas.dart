@@ -103,7 +103,7 @@ final _styles = <ArenaId, _StageStyle>{
     ambientColor: Color(0xFF28422B), keyPosition: Vector3(5, 14, 6),
     props: [
       _Prop(Vector3(0, .03, 0), Vector3(10, .06, 5.5), Color(0xFF8E9189)),
-      for (var x = -7; x <= 7; x += 2)
+      for (final x in [-7, -5, -3, -1, 1, 3, 5, 7])
         _Prop(Vector3(x.toDouble(), 3.1, -5.2), Vector3(.32, 6.2, .32), Color(0xFF6B8E23)),
     ],
   ),
@@ -153,7 +153,7 @@ final _styles = <ArenaId, _StageStyle>{
     floor: Color(0xFF2B2F2B), keyColor: Color(0xFFB8C9E8),
     ambientColor: Color(0xFF1F2937), keyPosition: Vector3(4, 12, 8),
     props: [
-      for (var x = -8.0; x <= 8.0; x += 2.0)
+      for (final x in [-8.0, -6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0, 8.0])
         _Prop(Vector3(x, 1.4, -5.2), Vector3(.22, 2.8, .22), Color(0xFF111315)),
       _Prop(Vector3(-5.2, .7, -4.2), Vector3(.8, 1.4, .25), Color(0xFF6B7280)),
       _Prop(Vector3(-1.8, .55, -4.5), Vector3(.8, 1.1, .25), Color(0xFF6B7280)),
