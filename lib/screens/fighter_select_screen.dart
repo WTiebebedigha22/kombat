@@ -29,7 +29,9 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
         final compact = c.maxHeight < 520;
         final rosterHeight = (c.maxHeight * .30).clamp(96.0, 240.0).toDouble();
         final rosterTileWidth = (c.maxWidth - 64) / 9;
-        final rosterAspectRatio = rosterTileWidth / ((rosterHeight - 5) / 2);
+        // Leave a small vertical safety margin for fractional-pixel rounding in
+        // compact landscape layouts (especially the selected-player labels).
+        final rosterAspectRatio = (rosterTileWidth / ((rosterHeight - 5) / 2)) * 1.04;
         return Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Column(children: [
           Row(children: [
             IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: Colors.white70)),
