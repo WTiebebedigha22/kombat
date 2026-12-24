@@ -27,7 +27,7 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
       decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xFF38202A), Color(0xFF160F16), Color(0xFF07070A)], radius: 1.2)),
       child: SafeArea(child: LayoutBuilder(builder: (context, c) {
         final compact = c.maxHeight < 520;
-        final rosterHeight = (c.maxHeight * .30).clamp(96.0, 240.0).toDouble();
+        final rosterHeight = (c.maxHeight * (compact ? .25 : .30)).clamp(compact ? 84.0 : 96.0, 240.0).toDouble();
         final rosterTileWidth = (c.maxWidth - 64) / 9;
         // Leave a small vertical safety margin for fractional-pixel rounding in
         // compact landscape layouts (especially the selected-player labels).
@@ -48,7 +48,7 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
             const Spacer(), Text('SELECTING P${activePlayer}', style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: 2)),
             const Spacer(), Text(two.name.toUpperCase(), style: const TextStyle(color: red, fontWeight: FontWeight.w900)),
           ]),
-          const SizedBox(height: 7),
+          SizedBox(height: compact ? 4 : 7),
           SizedBox(height: rosterHeight, child: GridView.builder(
             physics: const NeverScrollableScrollPhysics(), itemCount: characterRoster.length + 1,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 9, crossAxisSpacing: 5, mainAxisSpacing: 5, childAspectRatio: rosterAspectRatio),
