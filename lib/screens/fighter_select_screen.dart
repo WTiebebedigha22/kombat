@@ -30,7 +30,7 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
         final rosterHeight = (c.maxHeight * .30).clamp(96.0, 240.0).toDouble();
         final rosterTileWidth = (c.maxWidth - 64) / 9;
         final rosterAspectRatio = rosterTileWidth / ((rosterHeight - 5) / 2);
-        return Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), child: Column(children: [
+        return Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Column(children: [
           Row(children: [
             IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: Colors.white70)),
             const Spacer(), const Text('CHOOSE YOUR CHAMPION', style: TextStyle(color: gold, fontWeight: FontWeight.w900, letterSpacing: 2)), const Spacer(),
