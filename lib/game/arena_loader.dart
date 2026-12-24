@@ -1,5 +1,4 @@
 import 'package:flame_3d/camera.dart';
-import 'package:flame_3d/game.dart';
 
 import 'arena_stage.dart';
 import 'procedural_arenas.dart';
