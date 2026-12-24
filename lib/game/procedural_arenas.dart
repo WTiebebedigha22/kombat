@@ -8,20 +8,20 @@ import 'package:flame_3d/resources.dart';
 import 'arena_stage.dart';
 
 class _Prop {
-  const _Prop(this.position, this.size, this.color);
+  _Prop(this.position, this.size, this.color);
   final Vector3 position;
   final Vector3 size;
   final Color color;
 }
 
 class _StageStyle {
-  const _StageStyle({
+  _StageStyle({
     required this.floor,
     required this.keyColor,
     required this.ambientColor,
     required this.keyPosition,
     required this.props,
-    this.floorSize = const Vector3(18, .5, 11),
+    this.floorSize = Vector3(18, .5, 11),
     this.keyIntensity = 1.2,
     this.ambientIntensity = .5,
   });
@@ -31,7 +31,7 @@ class _StageStyle {
   final double keyIntensity, ambientIntensity;
 }
 
-const _styles = <ArenaId, _StageStyle>{
+final _styles = <ArenaId, _StageStyle>{
   ArenaId.trainingDojo: _StageStyle(
     floor: Color(0xFF72513A), keyColor: Color(0xFFFFE0B2),
     ambientColor: Color(0xFF4B3628), keyPosition: Vector3(4, 12, 7),
