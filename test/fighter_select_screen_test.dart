@@ -9,11 +9,11 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: FighterSelectScreen(player1Id: 'horus', player2Id: 'anubis')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('ZULU WARRIOR').last);
+    await tester.tap(find.byKey(const ValueKey('fighter-zulu-warrior')));
     await tester.pumpAndSettle();
     expect(find.text('ZULU WARRIOR'), findsWidgets);
 
-    await tester.tap(find.text('SANGO').last);
+    await tester.tap(find.byKey(const ValueKey('fighter-sango')));
     await tester.pumpAndSettle();
     expect(find.text('SANGO'), findsWidgets);
     expect(find.text('SELECTING P1'), findsOneWidget);
