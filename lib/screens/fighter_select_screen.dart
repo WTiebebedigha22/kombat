@@ -59,11 +59,11 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
   Widget _preview(CharacterData f, String tag, Color accent, bool compact) => AnimatedSwitcher(
     duration: const Duration(milliseconds: 240),
     child: Column(key: ValueKey(f.id), mainAxisAlignment: MainAxisAlignment.center, children: [
-      Container(width: compact ? 84 : 160, height: compact ? 84 : 160, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent, width: 2), boxShadow: [BoxShadow(color: accent.withValues(alpha: .3), blurRadius: 25)]), child: ClipOval(child: _portrait(f))),
-      const SizedBox(height: 8), Text(tag, style: TextStyle(color: accent, fontWeight: FontWeight.w900, letterSpacing: 2)),
-      Text(f.name.toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18), textAlign: TextAlign.center),
-      Text(f.culture.toUpperCase(), style: const TextStyle(color: Colors.white54, fontSize: 9), textAlign: TextAlign.center),
-      Text(f.specialMoveName.toUpperCase(), style: const TextStyle(color: gold, fontSize: 9), textAlign: TextAlign.center),
+      Container(width: compact ? 68 : 160, height: compact ? 68 : 160, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent, width: 2), boxShadow: [BoxShadow(color: accent.withValues(alpha: .3), blurRadius: 25)]), child: ClipOval(child: _portrait(f))),
+      const SizedBox(height: 4), Text(tag, style: TextStyle(color: accent, fontWeight: FontWeight.w900, letterSpacing: 2)),
+      Text(f.name.toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: compact ? 15 : 18), textAlign: TextAlign.center),
+      if (!compact) Text(f.culture.toUpperCase(), style: const TextStyle(color: Colors.white54, fontSize: 9), textAlign: TextAlign.center),
+      if (!compact) Text(f.specialMoveName.toUpperCase(), style: const TextStyle(color: gold, fontSize: 9), textAlign: TextAlign.center),
     ]),
   );
   Widget _portrait(CharacterData f) => f.portraitPath.isEmpty
@@ -72,13 +72,13 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
   Widget _tile(CharacterData f) {
     final a = f.id == p1, b = f.id == p2, dual = a && b;
     final color = dual ? gold : a ? blue : b ? red : Colors.white24;
-    return InkWell(onTap: () => setState(() { if (activePlayer == 1) { p1 = f.id; } else { p2 = f.id; } activePlayer = activePlayer == 1 ? 2 : 1; }),
-      child: AnimatedContainer(duration: const Duration(milliseconds: 150), padding: const EdgeInsets.all(2),
+    return InkWell(key: ValueKey('fighter-${f.id}'), onTap: () => setState(() { if (activePlayer == 1) { p1 = f.id; } else { p2 = f.id; } activePlayer = activePlayer == 1 ? 2 : 1; }),
+      child: AnimatedContainer(duration: const Duration(milliseconds: 150), padding: const EdgeInsets.all(1),
         decoration: BoxDecoration(color: const Color(0xFF17131A), border: Border.all(color: color, width: a || b ? 2 : 1)),
         child: Column(children: [
           Expanded(child: ClipRect(child: _portrait(f))),
-          Text(f.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 7)),
-          if (a || b) Text(dual ? 'P1/P2' : a ? 'P1' : 'P2', style: TextStyle(color: color, fontSize: 7, fontWeight: FontWeight.w900)),
+          Text(f.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 6)),
+          if (a || b) Text(dual ? 'P1/P2' : a ? 'P1' : 'P2', style: TextStyle(color: color, fontSize: 6, fontWeight: FontWeight.w900)),
         ]),
       ),
     );
