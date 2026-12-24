@@ -27,12 +27,12 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
       decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xFF38202A), Color(0xFF160F16), Color(0xFF07070A)], radius: 1.2)),
       child: SafeArea(child: LayoutBuilder(builder: (context, c) {
         final compact = c.maxHeight < 520;
-        final rosterHeight = (c.maxHeight * (compact ? .19 : .30)).clamp(compact ? 64.0 : 96.0, 240.0).toDouble();
+        final rosterHeight = (c.maxHeight * (compact ? .16 : .30)).clamp(compact ? 52.0 : 96.0, 240.0).toDouble();
         final rosterTileWidth = (c.maxWidth - 64) / 9;
         // Leave a small vertical safety margin for fractional-pixel rounding in
         // compact landscape layouts (especially the selected-player labels).
         final rosterAspectRatio = (rosterTileWidth / ((rosterHeight - 5) / 2)) * 1.04;
-        return Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Column(children: [
+        return Padding(padding: EdgeInsets.symmetric(horizontal: 12, vertical: compact ? 3 : 8), child: Column(children: [
           Row(children: [
             IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: Colors.white70)),
             const Spacer(), const Text('CHOOSE YOUR CHAMPION', style: TextStyle(color: gold, fontWeight: FontWeight.w900, letterSpacing: 2)), const Spacer(),
@@ -61,9 +61,9 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
   Widget _preview(CharacterData f, String tag, Color accent, bool compact) => AnimatedSwitcher(
     duration: const Duration(milliseconds: 240),
     child: Column(key: ValueKey(f.id), mainAxisAlignment: MainAxisAlignment.center, children: [
-      Container(width: compact ? 56 : 160, height: compact ? 56 : 160, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent, width: 2), boxShadow: [BoxShadow(color: accent.withValues(alpha: .3), blurRadius: 25)]), child: ClipOval(child: _portrait(f))),
-      SizedBox(height: compact ? 2 : 4), Text(tag, style: TextStyle(color: accent, fontWeight: FontWeight.w900, letterSpacing: 2)),
-      Text(f.name.toUpperCase(), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: compact ? 14 : 18), textAlign: TextAlign.center),
+      Container(width: compact ? 36 : 160, height: compact ? 36 : 160, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: accent, width: 2), boxShadow: [BoxShadow(color: accent.withValues(alpha: .3), blurRadius: 25)]), child: ClipOval(child: _portrait(f))),
+      SizedBox(height: compact ? 1 : 4), Text(tag, style: TextStyle(color: accent, fontWeight: FontWeight.w900, letterSpacing: 2, fontSize: compact ? 9 : 14, height: 1)),
+      Text(f.name.toUpperCase(), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: compact ? 10 : 18, height: compact ? 1 : null), textAlign: TextAlign.center),
       if (!compact) Text(f.culture.toUpperCase(), style: const TextStyle(color: Colors.white54, fontSize: 9), textAlign: TextAlign.center),
       if (!compact) Text(f.specialMoveName.toUpperCase(), style: const TextStyle(color: gold, fontSize: 9), textAlign: TextAlign.center),
     ]),
@@ -78,7 +78,7 @@ class _FighterSelectScreenState extends State<FighterSelectScreen> {
       child: AnimatedContainer(duration: const Duration(milliseconds: 150), padding: EdgeInsets.zero,
         decoration: BoxDecoration(color: const Color(0xFF17131A), border: Border.all(color: color, width: a || b ? 2 : 1)),
         child: Column(children: [
-          Expanded(child: ClipRect(child: _portrait(f))),
+          Expanded(child: ClipRect(child: FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: 56, height: 56, child: _portrait(f))))),
           Text(f.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 5)),
           if (a || b) Text(dual ? 'P1/P2' : a ? 'P1' : 'P2', style: TextStyle(color: color, fontSize: 5, height: 1, fontWeight: FontWeight.w900)),
         ]),
