@@ -15,7 +15,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('fighter-sango')));
     await tester.pumpAndSettle();
-    expect(find.text('SANGO'), findsWidgets);
+    expect(find.text('ṢÀNGÓ'), findsWidgets);
     expect(find.text('SELECTING P1'), findsOneWidget);
   });
 
